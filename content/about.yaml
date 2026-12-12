@@ -1,0 +1,56 @@
+# Facts for the About page timeline. Prose about me lives in content/pages/about.mdx.
+# Dates: YYYY-MM, YYYY, or "present".
+
+experience:
+  - org: Globant
+    role: AI Engineering Intern
+    where: Remote
+    start: 2026-08
+    end: 2027-01
+    expected: true
+    summary: Enterprise AI assistants and RAG workflows, built and evaluated with a client-delivery team.
+  - org: University at Buffalo, Department of Computer Science and Engineering
+    role: Research Assistant, Security and Privacy in Physical AI
+    where: Buffalo, NY
+    start: 2026
+    end: present
+    summary: Failure modes and attack surfaces of LLM and VLM agents.
+  - org: PwC
+    role: Software Engineer, AI and Data
+    where: Hyderabad, India
+    start: 2024-09
+    end: 2025-07
+    summary: Retrieval and agent systems for enterprise clients, RAG over messy document sets, and Python and SQL data pipelines.
+
+education:
+  - school: University at Buffalo, SUNY
+    degree: M.S., Artificial Intelligence
+    where: Buffalo, NY
+    start: 2025-08
+    end: 2026-12
+  - school: Jawaharlal Nehru Technological University
+    degree: B.Tech, Computer Science and Engineering
+    where: Hyderabad, India
+    start: 2021-12
+    end: 2025-05
+
+publications:
+  - title: Federated deep learning for leukocyte classification
+    venue: Research Square (preprint)
+    url: https://www.researchsquare.com/article/rs-9183195/v1
+  - title: "The Future of Smart Factories: real-time automation and analytics for Industry 4.0 plants"
+    venue: IEEE Xplore
+    url: https://ieeexplore.ieee.org/document/10726023
+
+projects:
+  - name: XploreMore
+    summary: A news engine with hybrid search, a LambdaMART reranker and offline evals with confidence intervals. The search posts here are about it.
+    code: https://github.com/dilipna/xploremore-engine
+  - name: Pro2Pro
+    summary: A multi-agent system that takes a problem statement to a deployed product, with a human approval gate before any agent acts.
+    url: https://protopro.vercel.app
+    code: https://github.com/dilipna/Pro2ProAgent
+  - name: World Cup 2026 forecasts
+    summary: An unattended retrain-simulate-publish pipeline (Airflow, MLflow, drift checks) behind a daily Monte Carlo forecast.
+    url: https://fifa2026mlops.vercel.app
+    code: https://github.com/dilipna/wc26-mlops

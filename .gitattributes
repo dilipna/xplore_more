@@ -1,0 +1,8 @@
+# The host has core.autocrlf=true. Normalize everything to LF so scripts, content and
+# snapshots are byte-identical on Windows, Linux CI and Vercel.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff binary
+*.woff2 binary

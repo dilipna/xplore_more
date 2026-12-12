@@ -1,0 +1,35 @@
+name: Links
+
+# Weekly check that the external links written into content and code still resolve.
+
+on:
+  schedule:
+    - cron: "41 7 * * 1" # Mondays 07:41 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lychee:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          # LinkedIn answers bots with HTTP 999; localhost only appears in dev defaults.
+          args: >-
+            --no-progress
+            --max-concurrency 8
+            --accept 200,206,429
+            --exclude-loopback
+            --exclude linkedin\.com
+            --exclude-path content/data
+            './content/**/*.mdx'
+            './content/**/*.yaml'
+            './content/oss/snapshot.json'
+            './src/**/*.ts'
+            './src/**/*.tsx'
+            './README.md'
+          fail: true

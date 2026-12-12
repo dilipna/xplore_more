@@ -1,0 +1,463 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/* Theme is a data attribute set before first paint by the inline script in layout.tsx. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------------------------------------------------------------- tokens */
+:root {
+  --paper: #fbfaf7;
+  --surface: #ffffff;
+  --ink: #1c1b19;
+  --muted: #5d5a53;
+  --faint: #74706a; /* 4.7:1 on paper */
+  --line: #e4e0d6;
+  --line-strong: #cfc9bb;
+  --accent: #1f5f4a;
+  --accent-soft: #e3f0ea;
+  --warn: #8a5a00;
+  --warn-soft: #f7ecd2;
+  --blue: #2b4f8f;
+  --blue-soft: #e4ebf7;
+  --code-bg: #f6f5f0; /* the light code theme's comment colour clears 4.5:1 on this */
+  --mark: #fff2b8;
+  /* chart series: validated with the dataviz palette checker on this surface */
+  --viz-1: #257de0;
+  --viz-2: #f47230;
+  --viz-muted: #8a867c;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --paper: #151512;
+  --surface: #1d1d19;
+  --ink: #efece4;
+  --muted: #a8a399;
+  --faint: #8c887e; /* 5.2:1 on paper, 4.8:1 on surface */
+  --line: #34322b;
+  --line-strong: #4a473e;
+  --accent: #7fcfb0;
+  --accent-soft: #1f3a30;
+  --warn: #e6c067;
+  --warn-soft: #3a3118;
+  --blue: #9db9ec;
+  --blue-soft: #1f2a42;
+  --code-bg: #1b1b17;
+  --mark: #4a3f12;
+  --viz-1: #338ced;
+  --viz-2: #e76624;
+  --viz-muted: #7d796f;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-blue: var(--blue);
+  --color-blue-soft: var(--blue-soft);
+  --color-code: var(--code-bg);
+  --color-viz-1: var(--viz-1);
+  --color-viz-2: var(--viz-2);
+  --color-viz-muted: var(--viz-muted);
+
+  --font-serif: var(--font-source-serif), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* ---------------------------------------------------------------- base */
+@layer base {
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "kern";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100dvh;
+  }
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+  hr {
+    border-color: var(--line);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------- utilities */
+@utility tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+@utility link {
+  color: var(--accent);
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  &:hover {
+    text-decoration-color: var(--accent);
+  }
+}
+
+@utility card-link {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- prose */
+.prose {
+  --tw-prose-body: var(--ink);
+  --tw-prose-headings: var(--ink);
+  --tw-prose-lead: var(--muted);
+  --tw-prose-links: var(--accent);
+  --tw-prose-bold: var(--ink);
+  --tw-prose-counters: var(--muted);
+  --tw-prose-bullets: var(--faint);
+  --tw-prose-hr: var(--line);
+  --tw-prose-quotes: var(--ink);
+  --tw-prose-quote-borders: var(--accent);
+  --tw-prose-captions: var(--muted);
+  --tw-prose-kbd: var(--ink);
+  --tw-prose-code: var(--ink);
+  --tw-prose-pre-code: var(--ink);
+  --tw-prose-pre-bg: var(--code-bg);
+  --tw-prose-th-borders: var(--line-strong);
+  --tw-prose-td-borders: var(--line);
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  line-height: 1.72;
+  max-width: none;
+}
+
+.prose :where(h2, h3, h4) {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 5rem;
+}
+.prose :where(h2) {
+  font-size: 1.5rem;
+  line-height: 1.3;
+  margin-top: 2.4em;
+  margin-bottom: 0.7em;
+}
+.prose :where(h3) {
+  font-size: 1.2rem;
+  margin-top: 1.9em;
+}
+.prose :where(h2, h3) a.heading-link {
+  color: inherit;
+  text-decoration: none;
+  font-weight: inherit;
+}
+.prose :where(h2, h3) a.heading-link:hover::after {
+  content: " #";
+  color: var(--faint);
+  font-weight: 400;
+}
+
+.prose :where(a):not(.heading-link, .metric, .pr-chip) {
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  text-underline-offset: 0.18em;
+  font-weight: 500;
+}
+.prose :where(a):not(.heading-link, .metric, .pr-chip):hover {
+  text-decoration-color: var(--accent);
+}
+
+.prose :where(p) {
+  margin-top: 1.1em;
+  margin-bottom: 1.1em;
+}
+
+.prose :where(blockquote) {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--muted);
+  border-left-width: 3px;
+}
+.prose :where(blockquote p:first-of-type)::before,
+.prose :where(blockquote p:last-of-type)::after {
+  content: none;
+}
+
+/* inline code */
+.prose :where(:not(pre) > code) {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  font-weight: 500;
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+  white-space: break-spaces;
+  overflow-wrap: anywhere;
+}
+.prose :where(code)::before,
+.prose :where(code)::after {
+  content: none;
+}
+
+.prose :where(table) {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+.prose .table-scroll {
+  overflow-x: auto;
+  margin: 1.6em 0;
+  border-radius: 4px;
+}
+.prose :where(thead th) {
+  font-weight: 600;
+  color: var(--muted);
+}
+.prose :where(td, th) {
+  white-space: nowrap;
+}
+
+.prose :where(kbd) {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+}
+
+.prose :where(img, video, figure) {
+  border-radius: 6px;
+}
+
+.prose :where(figcaption) {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.prose :where(ul > li)::marker {
+  color: var(--faint);
+}
+
+.prose :where(hr) {
+  margin-top: 2.5em;
+  margin-bottom: 2.5em;
+}
+
+.prose mark {
+  background: var(--mark);
+  color: inherit;
+  padding: 0 0.15em;
+  border-radius: 2px;
+}
+
+/* footnotes (remark-gfm) */
+.prose :where(.footnotes) {
+  font-size: 0.95rem;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  margin-top: 3rem;
+}
+.prose :where(.footnotes h2) {
+  font-size: 0.75rem;
+  font-family: var(--font-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.prose :where([data-footnote-ref])::before {
+  content: "[";
+}
+.prose :where([data-footnote-ref])::after {
+  content: "]";
+}
+
+/* ---------------------------------------------------------------- code blocks (rehype-pretty-code) */
+.prose figure[data-rehype-pretty-code-figure] {
+  margin: 1.6em 0;
+}
+.code-block {
+  position: relative;
+}
+.prose pre,
+.code-block pre {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.65;
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.9rem 0;
+  margin: 0;
+  overflow-x: auto;
+  color: var(--ink);
+}
+.prose pre code {
+  display: grid;
+  min-width: 100%;
+  font-weight: 400;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.prose pre [data-line] {
+  padding: 0 1.1rem;
+}
+.prose pre code span {
+  color: var(--shiki-light);
+}
+[data-theme="dark"] .prose pre code span {
+  color: var(--shiki-dark);
+}
+.prose pre [data-highlighted-line] {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.prose pre [data-highlighted-chars] {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  border-radius: 3px;
+  padding: 0 0.15em;
+}
+.prose code[data-line-numbers] {
+  counter-reset: line;
+}
+.prose code[data-line-numbers] > [data-line]::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 1.6rem;
+  margin-right: 1rem;
+  text-align: right;
+  color: var(--faint);
+}
+.prose [data-rehype-pretty-code-title] {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  padding: 0.45rem 1.1rem;
+}
+.prose [data-rehype-pretty-code-title] + .code-block pre,
+.prose [data-rehype-pretty-code-title] + pre {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+.prose [data-rehype-pretty-code-caption] {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 0.5rem;
+}
+
+/* ---------------------------------------------------------------- math */
+.prose .katex {
+  font-size: 1.05em;
+}
+.prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
+
+/* ---------------------------------------------------------------- receipts */
+a.metric {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+  white-space: nowrap;
+}
+a.metric:hover {
+  color: var(--accent);
+  text-decoration-style: solid;
+}
+
+/* ---------------------------------------------------------------- cards */
+/* Whole-card links: the title link stretches over the card; the focus ring goes on the card. */
+.card {
+  position: relative;
+  border-radius: 6px;
+}
+.card .card-anchor::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.card .card-anchor:focus-visible {
+  outline: none;
+}
+.card:has(.card-anchor:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.card .card-raise {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------------------------------------------------------------- print */
+@media print {
+  header[data-site-header],
+  footer[data-site-footer],
+  [data-no-print] {
+    display: none !important;
+  }
+  .prose {
+    max-width: none;
+    font-size: 11pt;
+  }
+  .prose a {
+    color: inherit;
+  }
+}

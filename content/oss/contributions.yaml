@@ -1,0 +1,145 @@
+# My pull requests to projects I don't maintain.
+#
+# Status, title, dates, line counts and stars come from GitHub (content/oss/snapshot.json,
+# refreshed by scripts/oss-sync.ts on every deploy). Nothing here is typed by hand except
+# which PRs to list, their topic areas, and a one-line summary in my own words.
+#
+#   pr:       owner/repo#number
+#   areas:    tags from content/topics.yaml
+#   summary:  what the change does and why it mattered, one sentence
+#   writeup:  optional slug of a post about it
+#   featured: optional; shown first on /open-source and on the home page
+#   show:     optional; set false to keep a PR out of the ledger (closed PRs need show: true)
+
+# ---------------------------------------------------------------- LLM serving & benchmarking
+- pr: vllm-project/aibrix#3327
+  areas: [llm-serving]
+  summary: The least-latency router scored pods by their lifetime mean, so a pod that slowed down kept winning traffic for minutes; it now uses the last minute of latency.
+  writeup: aibrix-router-lag
+  featured: true
+
+- pr: vllm-project/aibrix#3290
+  areas: [llm-serving, observability]
+  summary: A latency histogram with no observations exported a made-up percentile; it now exports nothing until there is data.
+
+- pr: vllm-project/guidellm#1406
+  areas: [benchmarking, llm-serving]
+  summary: Requests that came back without per-token timings were pulling the inter-token latency distribution toward zero; they are now left out of it.
+  writeup: benchmark-wire-audit
+  featured: true
+
+- pr: oumi-ai/oumi#2774
+  areas: [llm-serving]
+  summary: The client-side rate limiter counted requests when they finished instead of when they were sent, so bursts went over requests_per_minute.
+
+- pr: oumi-ai/oumi#2775
+  areas: [llm-serving]
+  summary: Cancelling generate(), or one request failing, left the other in-flight requests running; they are now cancelled too.
+
+- pr: vllm-project/vllm#63079
+  areas: [llm-serving]
+  summary: Under KV-cache pressure, skip speculative draft tokens before preempting whole requests.
+
+- pr: ray-project/ray#67460
+  areas: [llm-serving]
+  summary: A max_pending_requests of zero or less crashed the vLLM engine stage in Ray Data instead of meaning "no limit".
+
+# ---------------------------------------------------------------- training & evaluation
+- pr: pytorch/torchtitan#6616
+  areas: [training, tooling]
+  summary: The Hugging Face asset download script skipped files when a pattern named a folder rather than a file glob.
+
+- pr: PrimeIntellect-ai/verifiers#3264
+  areas: [training, evaluation]
+  summary: An Anthropic reply that stopped because it filled the context window was scored as a complete answer; it is now marked truncated.
+
+- pr: PrimeIntellect-ai/verifiers#3381
+  areas: [training, evaluation]
+  summary: Keep max_completion_tokens on chat requests when an eval sets its own token limit.
+
+- pr: wandb/rai-toolkit#139
+  areas: [evaluation, tooling]
+  summary: Asking `rai assess` for a dataset that doesn't exist printed a Python traceback; it now names the unknown dataset and lists the valid ones.
+
+- pr: unslothai/unsloth#22544
+  areas: [training]
+  summary: Studio's character-card templates left several standard macros unexpanded in prompts.
+
+# ---------------------------------------------------------------- agents & workflows
+- pr: temporalio/ai-integrations#564
+  areas: [agents]
+  summary: Leaving a stateful MCP block whose session never started raised an error and hid the original failure; it now exits normally.
+
+- pr: temporalio/ai-integrations#715
+  areas: [agents]
+  summary: Send text, image and file outputs of activity and Nexus tools back to the model instead of only plain strings.
+
+- pr: pipecat-ai/pipecat#7040
+  areas: [agents]
+  summary: The sentence splitter for voice output ended sentences at characters that aren't sentence endings in Armenian and Lao.
+
+- pr: ClickHouse/loom#1137
+  areas: [agents, web]
+  summary: The Pinned and Conflicted filters on the Memories page only looked at the loaded page of results, not the whole namespace.
+
+# ---------------------------------------------------------------- data & databases
+- pr: dbos-inc/dbos-transact-py#980
+  areas: [data]
+  summary: Millisecond timestamps in SQLite were chosen by Python version, but they depend on the SQLite library version; old SQLite builds broke.
+
+- pr: singlestore-labs/singlestoredb-python#180
+  areas: [data]
+  summary: The HTTP cursor returned every row a second time after fetchall() or iteration.
+
+- pr: singlestore-labs/singlestoredb-python#177
+  areas: [data]
+  summary: A literal + in a password inside the connection URL was decoded as a space.
+
+- pr: singlestore-labs/singlestoredb-python#176
+  areas: [data]
+  summary: The vector type converters failed outright when numpy wasn't installed.
+
+- pr: mlco2/codecarbon#1468
+  areas: [energy, data]
+  summary: Refreshed the per-country carbon-intensity data from Our World in Data, with the script to regenerate it.
+
+# ---------------------------------------------------------------- web
+- pr: reflex-dev/reflex#8041
+  areas: [web]
+  summary: title() on a string var compiled to JavaScript that didn't match Python's str.title.
+
+- pr: reflex-dev/reflex#8071
+  areas: [web]
+  summary: capitalize() on a string var compiled to JavaScript that didn't match Python's str.capitalize.
+
+- pr: reflex-dev/reflex#8205
+  areas: [web]
+  summary: "A follow-up to title(): start each word in titlecase, the way str.title does."
+
+# ---------------------------------------------------------------- closed without merging
+# Hidden from the ledger (closed PRs need show: true to appear). Listed so posts can cite them
+# with a live status chip, and so the lessons stay honest.
+- pr: vllm-project/aibrix#3295
+  areas: [llm-serving]
+  summary: Proposed the 1000 ms metrics refresh default for the shipped manifests; the 50 ms value turned out to be deliberate, because some routing strategies need fresh metrics.
+- pr: vllm-project/aibrix#3350
+  areas: [llm-serving]
+  summary: Ignore NaN and infinite latencies in batch responses. Closed in favour of another contributor's PR for the same fix, which already had a maintainer review.
+- pr: basetenlabs/truss#2736
+  areas: [llm-serving]
+  summary: Stop a failed hedge request from cancelling the original. The maintainer explained the behaviour was acceptable for how their error codes work.
+- pr: basetenlabs/truss#2737
+  areas: [llm-serving]
+  summary: Put the sent request ID into errors. Closed over the metrics volume it would create at a billion requests a day.
+- pr: braintrustdata/braintrust-sdk-python#1122
+  areas: [observability, agents]
+  summary: Keep signal-with-start and update-with-start work in the caller's trace. Closed because the project only takes Temporal contributions that start from an issue.
+- pr: dbos-inc/dbos-transact-py#984
+  areas: [observability]
+  summary: Wait for the recovered workflow's span in a flaky test. Already fixed by a maintainer in a PR I hadn't seen.
+- pr: dbos-inc/dbos-transact-py#981
+  areas: [data]
+  summary: Merge SQLite workflow attributes without JSON paths. Superseded by a maintainer's rewrite that handled every key I was testing, which I checked before closing.
+- pr: paradedb/paradedb#7714
+  areas: [data]
+  summary: Walk the final relation's live paths when planning a join scan. Closed because I deleted the PR template and hadn't signed the CLA.

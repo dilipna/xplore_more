@@ -1,0 +1,38 @@
+# One tag vocabulary for posts, notes and open-source PRs. An unknown tag fails the build.
+# slug: { label, description }
+retrieval:
+  label: Retrieval & search
+  description: Hybrid search, ranking, fusion and the evals that tell you whether any of it helped.
+evaluation:
+  label: Evaluation
+  description: "Measuring things properly: labels, confidence intervals, baselines and negative results."
+llm-serving:
+  label: LLM serving
+  description: Inference servers, routing, schedulers and the metrics they run on.
+benchmarking:
+  label: Benchmarking
+  description: Whether the numbers a benchmark tool prints are the numbers that actually happened.
+training:
+  label: Training & fine-tuning
+  description: Training loops, fine-tuning frameworks and RL environments.
+agents:
+  label: Agents & workflows
+  description: Durable workflows, agent frameworks and the plumbing between models and tools.
+observability:
+  label: Observability
+  description: Tracing, logging and telemetry for ML and LLM systems.
+data:
+  label: Data & databases
+  description: Databases, drivers, SQL and the data paths underneath ML systems.
+energy:
+  label: Energy measurement
+  description: Measuring the energy and carbon cost of compute.
+open-source:
+  label: Open source
+  description: Contributing to projects I don't maintain, and what that teaches.
+tooling:
+  label: Tooling
+  description: Git, shells, CI and the small sharp edges that cost an afternoon.
+web:
+  label: Web
+  description: Frontend and full-stack frameworks.

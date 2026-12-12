@@ -1,0 +1,2 @@
+# One exact matched string per line: known false positives of scripts/privacy-scan.ts.
+# Keep this short, and say why next to anything you add.

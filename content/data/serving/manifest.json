@@ -1,0 +1,20 @@
+{
+  "set": "serving",
+  "repo": "dilipna/llm-serving-case-studies",
+  "commit": "242197267e1f0a2f8178a79e567f36b6d0af3ea1",
+  "note": "Model outputs and chart data from the AIBrix routing study and the benchmark audit.",
+  "files": {
+    "lag-model": {
+      "path": "aibrix-routing/model/lag_model.json",
+      "file": "lag-model.json",
+      "sha256": "5f69afd303f2085239e6329d8f34748302251d9575628b8834d16e75e10e2907",
+      "source_sha256": "5f69afd303f2085239e6329d8f34748302251d9575628b8834d16e75e10e2907"
+    },
+    "stall-gaps": {
+      "path": "benchmark-audit/chart/stall_gaps.json",
+      "file": "stall-gaps.json",
+      "sha256": "30b9a8d551ddd60c6191c3e69e15d825321a8326e78225c8e43595f5e186ca77",
+      "source_sha256": "30b9a8d551ddd60c6191c3e69e15d825321a8326e78225c8e43595f5e186ca77"
+    }
+  }
+}

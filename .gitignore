@@ -1,0 +1,35 @@
+# deps and build output
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# test output
+test-results/
+playwright-report/
+coverage/
+.lighthouseci/
+
+# local env and Vercel link (never commit secrets)
+.env*
+!.env.example
+.vercel/
+
+# DRAFTS NEVER REACH GIT. A post is published by renaming its folder to drop ".draft".
+# CI also fails if any draft is tracked (scripts/check-drafts.ts).
+content/**/*.draft/
+content/**/*.draft.mdx
+# per-draft fact-check lists, never published
+content/**/CHECKLIST.md
+
+# engine-era local data must never come back into this repo
+.data/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json

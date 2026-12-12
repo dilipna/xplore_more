@@ -1,0 +1,6 @@
+# Not a monorepo: this file only holds pnpm settings.
+onlyBuiltDependencies:
+  - esbuild
+ignoredBuiltDependencies:
+  - sharp
+  - unrs-resolver

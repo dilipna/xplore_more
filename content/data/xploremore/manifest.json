@@ -1,0 +1,44 @@
+{
+  "set": "xploremore",
+  "repo": "dilipna/xploremore-engine",
+  "commit": "652ae1c6048cc8429170fd0a24fd72c686df6ea7",
+  "note": "Offline eval results of the XploreMore news engine. Relevance labels were AI-judged, not human-audited.",
+  "files": {
+    "search": {
+      "path": "evals/search/results_v1.json",
+      "file": "search.json",
+      "sha256": "bd56d9e1c883165d9acd7b92ab0ef98b7f6ded56845f3ab9e16262f1ec23227f",
+      "source_sha256": "bd56d9e1c883165d9acd7b92ab0ef98b7f6ded56845f3ab9e16262f1ec23227f"
+    },
+    "search-baseline": {
+      "path": "evals/search/baseline_v1.json",
+      "file": "search-baseline.json",
+      "sha256": "433be448bb70a8ac3bdc0c7b6381d0141d58e334796f27a691005f164fa42614",
+      "source_sha256": "433be448bb70a8ac3bdc0c7b6381d0141d58e334796f27a691005f164fa42614"
+    },
+    "clustering": {
+      "path": "evals/clustering/results_v1.json",
+      "file": "clustering.json",
+      "sha256": "7f6a768e9e65f8ff5477658202b68cd61fef137fad5df2b3d266d4548a192140",
+      "source_sha256": "7f6a768e9e65f8ff5477658202b68cd61fef137fad5df2b3d266d4548a192140"
+    },
+    "problems": {
+      "path": "evals/problems/results_v1.json",
+      "file": "problems.json",
+      "sha256": "56aefea65a8d89ebad643a970f001322c6f52cd26218150c457b1dfdb04bdeb1",
+      "source_sha256": "56aefea65a8d89ebad643a970f001322c6f52cd26218150c457b1dfdb04bdeb1"
+    },
+    "feed": {
+      "path": "evals/feed/results_v1.json",
+      "file": "feed.json",
+      "sha256": "a6fb399d951229069bbf4c09367b53fbfc8ff15397b441e2ab224f1c89caf051",
+      "source_sha256": "a6fb399d951229069bbf4c09367b53fbfc8ff15397b441e2ab224f1c89caf051"
+    },
+    "links": {
+      "path": "evals/links/results_v1.json",
+      "file": "links.json",
+      "sha256": "ea8399986dd0ed0910b5b5042fc525e47899fdce2127646da59ddba94076a605",
+      "source_sha256": "ea8399986dd0ed0910b5b5042fc525e47899fdce2127646da59ddba94076a605"
+    }
+  }
+}

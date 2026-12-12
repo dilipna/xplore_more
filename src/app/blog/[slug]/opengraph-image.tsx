@@ -1,0 +1,22 @@
+import { getPost, getPosts } from "@/lib/content";
+import { shortDate } from "@/lib/format";
+import { OG_SIZE, ogImage } from "@/lib/og";
+import { site } from "@/site.config";
+
+export const alt = "Post title card";
+export const size = OG_SIZE;
+export const contentType = "image/png";
+
+export function generateStaticParams() {
+  return getPosts().map((p) => ({ slug: p.slug }));
+}
+
+export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
+  const post = getPost((await params).slug);
+  return ogImage({
+    eyebrow: site.name,
+    title: post?.title ?? site.name,
+    subtitle: post?.summary,
+    meta: post ? `${shortDate(post.date)} · ${post.readingMinutes} min read` : undefined,
+  });
+}

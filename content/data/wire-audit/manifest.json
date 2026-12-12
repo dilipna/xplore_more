@@ -1,0 +1,24 @@
+{
+  "set": "wire-audit",
+  "repo": "dilipna/llm-bench-wire-audit",
+  "commit": "a02bc8c77d65ba96d7c932be6bbb7e929c1db4ec",
+  "note": "What each benchmark tool reported versus what the proxy saw on the wire, means over repeated runs.",
+  "files": {
+    "clean": {
+      "path": "results/clean_comparison.md",
+      "file": "clean.json",
+      "sha256": "bcc8591722549d3ad325040d1dfd623a5950556913f9e999bb382ea47cb193b5",
+      "source_sha256": "77da2bf0c4a0ddb667d043448b3e2ad92afd38a95b96297f3619ea2169376697",
+      "source_file": "clean.source.md",
+      "derived": "markdown tables parsed to JSON by scripts/vendor-data.ts"
+    },
+    "stall": {
+      "path": "results/stall_comparison.md",
+      "file": "stall.json",
+      "sha256": "e7d7a7a2f8b387b57697f41361c751e93e5c9114fe84a20565cca8d1f3d3d8a1",
+      "source_sha256": "4d230114d4c4132a752feff92a89ad86fd18c21e76d9176622eba2b423019fc2",
+      "source_file": "stall.source.md",
+      "derived": "markdown tables parsed to JSON by scripts/vendor-data.ts"
+    }
+  }
+}
