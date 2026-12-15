@@ -47,6 +47,8 @@ export const PostFrontmatter = z
     series: z.string().min(1).optional(),
     canonical: z.url().optional(),
     featured: z.boolean().optional(),
+    /** Orders posts published on the same day; lower comes first. */
+    rank: z.number().int().min(1).optional(),
   })
   .strict();
 
@@ -88,6 +90,7 @@ export type Post = Analysis & {
   series?: string;
   canonical?: string;
   featured: boolean;
+  rank?: number;
 };
 
 export type Note = Analysis & {
@@ -276,7 +279,9 @@ export const getPosts = cache((): Post[] => {
       ...analyze(content, file),
     };
   });
-  return posts.sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
+  return posts.sort(
+    (a, b) => b.date.localeCompare(a.date) || (a.rank ?? 99) - (b.rank ?? 99) || a.title.localeCompare(b.title),
+  );
 });
 
 export const getNotes = cache((): Note[] => {

@@ -1,0 +1,78 @@
+---
+title: "Same name, different number: three LLM benchmark tools checked against the wire"
+summary: I put a logging proxy between three LLM load-testing tools and a vLLM server and timestamped every streamed token myself. Where the tools define a metric the same way, they agree with the wire. Where they don't, a 300 ms stall can disappear from the report.
+date: 2026-12-14
+rank: 3
+tags: [benchmarking, llm-serving, evaluation]
+---
+
+Ask two benchmark tools for the p99 inter-token latency of the same server under the same fault, and you can get answers that differ by a factor of almost twenty. Both tools can be right.
+
+<TLDR>
+With a 300 ms freeze injected into every stream, `vllm bench serve` reported a p99 inter-token latency of <Metric src="wire-audit/stall" path="/vllm bench serve/metrics/itl p99 (ms)/reported" digits={1} unit="ms" />. GuideLLM reported <Metric src="wire-audit/stall" path="/GuideLLM/metrics/itl p99 (ms)/reported" digits={1} unit="ms" /> for the same kind of traffic. Neither tool is broken. They use the same name for two different statistics, and only one of them can see a stall.
+</TLDR>
+
+Teams choose serving configurations, compare inference engines and set latency targets using the numbers these tools print. I wanted to know whether those numbers describe what actually happened on the wire, and the only way to know was to measure the wire myself.
+
+## The setup
+
+I wrote a small logging proxy that sits between a benchmark tool and a vLLM server. It records when each request starts and when every streamed event arrives. A second script recomputes the standard metrics (time to first token, inter-token latency, time per output token, throughput) from that log, with the definitions written at the top of the file so anyone can argue with them.
+
+Then I ran three tools through it: `vllm bench serve`, GuideLLM and NVIDIA's AIPerf. Each tool generates its own prompts, so every comparison is one tool against the wire for its own run, never one tool against another.
+
+<Caveat title="How far this generalises">
+One small model (Qwen3-0.6B) on one 4 GB laptop GPU, over loopback, with 64 requests per run and 8 in flight. Five runs per tool without faults, three with the stall. Other models, concurrency levels, output lengths and real networks may show different gaps. "The wire" means event arrival times at the proxy, not when the GPU produced each token.
+</Caveat>
+
+## Where the definitions match, the tools agree
+
+For the metrics all three tools define the same way, the reports and the wire agree closely. Time to first token is within a few percent, and mean inter-token latency and throughput are within about one percent:
+
+<WireTable run="clean" metrics={["ttft mean (ms)", "itl mean (ms)", "output tok/s"]} />
+
+That's good news, and worth saying out loud: for the basics, these tools are trustworthy. `vllm bench serve` does consistently report a few milliseconds more time to first token than the wire. I didn't isolate why. The likely cause is the client's own time between taking its timestamp and the request reaching the proxy.
+
+## Same name, different statistic
+
+Two metrics don't line up, and in both cases it's a definition, not a bug.
+
+The first is time per output token. GuideLLM divides end-to-end latency by the number of output tokens, so the first token's wait is included. The other two tools leave it out. On this workload GuideLLM reported <Metric src="wire-audit/clean" path="/GuideLLM/metrics/tpot mean (ms)/reported" digits={2} unit="ms" /> against <Metric src="wire-audit/clean" path="/GuideLLM/metrics/tpot mean (ms)/wire" digits={2} unit="ms" /> on the wire under the other definition, a gap of <Metric src="wire-audit/clean" path="/GuideLLM/metrics/tpot mean (ms)/gap_mean_pct" digits={1} signed suffix="%" />. The gap should grow as outputs get shorter. I only measured 64-token outputs.
+
+The second, inter-token latency, is the one that matters. A "p99 inter-token latency" can mean either of two things:
+
+| Tool | Metric | A percentile over |
+| --- | --- | --- |
+| `vllm bench serve` | `itl` | every gap between streamed events |
+| AIPerf | `inter_chunk_latency` | every gap between streamed events |
+| AIPerf | `inter_token_latency` | one average per request |
+| GuideLLM | `inter_token_latency_ms` | one average per request, weighted by token count |
+
+Each tool matches the wire for what it actually computes. But even with no fault at all, the two conventions already disagreed at p99. GuideLLM's per-request version read <Metric src="wire-audit/clean" path="/GuideLLM/metrics/itl p99 (ms)/reported" digits={2} unit="ms" />, while the raw gaps in the same runs gave <Metric src="wire-audit/clean" path="/GuideLLM/metrics/itl p99 (ms)/wire" digits={2} unit="ms" />.
+
+## What a stall looks like
+
+To see when the difference really matters, I made the proxy freeze every stream for 300 ms just before the 20th token. Here is one typical response from that run:
+
+<StallGapChart />
+
+You can see the whole story in one response. Gaps of about 12 ms, then one gap of <Metric src="serving/stall-gaps" path="/gaps_ms/18" digits={0} unit="ms" />, then a burst of near-zero gaps as the tokens held during the freeze arrive all at once. The average gap for this response is <Metric src="serving/stall-gaps" path="/mean_ms" digits={1} unit="ms" />, which is actually lower than its typical gap before the stall (<Metric src="serving/stall-gaps" path="/median_gap_before_stall_ms" digits={1} unit="ms" />). An average can't tell this response apart from one that never stalled.
+
+So a percentile over per-request averages barely moves, while a percentile over raw gaps jumps:
+
+<WireTable run="stall" metrics={["itl p99 (ms)"]} />
+
+`vllm bench serve` and AIPerf's raw-gap metric report the stall exactly as the wire saw it. GuideLLM's p99, <Metric src="wire-audit/stall" path="/GuideLLM/metrics/itl p99 (ms)/reported" digits={1} unit="ms" />, sits next to <Metric src="wire-audit/stall" path="/GuideLLM/metrics/itl p99 (ms)/wire" digits={1} unit="ms" /> of raw gaps from the same runs. A user would have felt that freeze in every single response, and the report says the stream was smooth.
+
+## Neither of these is a bug
+
+GuideLLM's maintainers had already documented both choices ([#1144](https://github.com/vllm-project/guidellm/issues/1144), [#1145](https://github.com/vllm-project/guidellm/issues/1145)). Their position, that individual token events are too noisy to read reliably from a client, is reasonable for what GuideLLM is for. What I could add was the size of the effect, measured independently, and a test that shows exactly when it matters.
+
+I did find one real bug along the way. Requests that came back without per-token timings, like non-streaming ones, were being counted as zero-millisecond gaps, which dragged the whole distribution down. That fix was merged into GuideLLM as <PR repo="vllm-project/guidellm" n={1406} />.
+
+## What I'd tell a team using these tools
+
+- Before comparing p99 inter-token latency or time per output token across tools, engines or reports, write down which definition each number uses. Time to first token, throughput and mean inter-token latency are safe to compare. p99 inter-token latency and time per output token are not.
+- If you care about stalls, or how smooth a stream feels, use a percentile over raw gaps or the largest gap in each response. A per-request average will hide them.
+- When a benchmark result surprises you, log event arrival times with a proxy. It settles the argument in minutes.
+
+The proxy, raw logs and comparison script are all in [llm-bench-wire-audit](https://github.com/dilipna/llm-bench-wire-audit/tree/a02bc8c77d65ba96d7c932be6bbb7e929c1db4ec). Both tables above regenerate exactly from the raw logs.

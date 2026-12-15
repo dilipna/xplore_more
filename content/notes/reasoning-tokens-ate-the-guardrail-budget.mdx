@@ -1,0 +1,18 @@
+---
+title: A reasoning model spent my guardrail's whole budget thinking
+date: 2026-12-14
+tags: [agents, evaluation]
+summary: Swapping in a reasoning model made my agent's safety check silently reject good ideas. No error, no crash, nothing in the logs.
+---
+
+Pro2Pro, my multi-agent system, runs every idea through a guardrail before any agent acts on it: a small model call that answers yes or no. That call had a 300-token output limit, which is plenty for one word.
+
+Then our provider retired the model, and I switched to `gpt-oss-20b`. Runs finished normally after that, with no errors and nothing unusual in the logs. But some perfectly good ideas were being rejected as "Blocked by guardrails."
+
+`gpt-oss-20b` is a reasoning model. It thinks in hidden tokens before it writes any visible answer, and those tokens count against the same limit. On some inputs it spent all 300 tokens thinking and returned nothing, with `finish_reason: "length"`. NeMo Guardrails treats an answer it can't parse as a block. So an empty reply quietly became a rejection.
+
+That's the worst kind of bug: the system doesn't fail, it just does the wrong thing confidently. A crash would have been better.
+
+The fix was one parameter, `reasoning_effort="low"`, applied only to the two guardrail calls and nowhere else, because the research and analysis steps genuinely need the thinking. On the same real prompt, the reasoning dropped from using the whole 300-token budget to 33 tokens, leaving room for the answer. I added a regression test so the setting can't silently disappear ([the commit](https://github.com/dilipna/Pro2ProAgent/commit/a30844ce5f)).
+
+Fixing it surfaced one more failure: a test case about a Kubernetes crash loop. The model was now blocking it correctly, because the guardrail only lets AI-related problems through. I changed the test, not the guardrail. Loosening a safety check to make a test pass is how scope quietly drifts.

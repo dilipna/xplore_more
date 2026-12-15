@@ -1,0 +1,34 @@
+---
+title: Windows quietly broke my dataset hashes
+date: 2026-12-14
+tags: [tooling, evaluation]
+summary: My eval datasets are pinned by hash. On Windows, Python wrote them with CRLF line endings, and every hash changed without a single line of content changing.
+---
+
+The evals in my search engine pin each labelled dataset by its SHA-256 hash. If the data changes, the hash changes, and the eval refuses to run against stale numbers. It's a cheap way to make sure a result always matches the exact data it came from.
+
+One day the hashes stopped matching, and nothing in the data had changed.
+
+The culprit was this, on Windows:
+
+```python
+Path("labels.jsonl").write_text(data)  # writes \r\n on Windows
+```
+
+In text mode, Python translates every `\n` to `\r\n` when it writes on Windows. Same content, different bytes, different hash. Git can do the same thing in the other direction: with `core.autocrlf=true`, the default on many Windows installs, files that were committed with LF come back out with CRLF.
+
+The fix has two parts:
+
+```python
+Path("labels.jsonl").write_text(data, newline="\n")  # always LF
+```
+
+and a `.gitattributes` that pins line endings for everyone who clones the repo:
+
+```text
+* text=auto eol=lf
+```
+
+I also changed the hash itself to normalise line endings first, so the check depends on content and not on whose laptop wrote the file.
+
+This blog has the same `.gitattributes` for the same reason. Its tests re-hash every data file behind every number on the site. While I was building it, the same bug came back in a fixture written by a Python script on Windows, and this time Git caught it first.

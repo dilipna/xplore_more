@@ -1,0 +1,113 @@
+---
+title: The router that trusted a lifetime average
+summary: AIBrix's least-latency router kept sending traffic to a pod that had slowed down, and the longer the pod had been up, the longer it kept doing it. How I found it, the fix that was merged, and the model I built to check my own numbers.
+date: 2026-12-14
+rank: 1
+tags: [llm-serving, open-source]
+featured: true
+---
+
+Picture a pod that has been serving an LLM happily for half an hour. Then its queue backs up, and every new request waits 2 seconds instead of 50 milliseconds. A router whose whole job is to pick the fastest pod should move traffic away within seconds.
+
+AIBrix's least-latency router kept sending traffic there for about ten minutes.
+
+<TLDR>
+AIBrix, the vLLM project's control plane for serving LLMs on Kubernetes, scored each pod's latency as an average over the pod's whole life. A pod that had served 100,000 fast requests and then slowed down kept winning traffic for <Metric src="serving/lag-model" path="/lag_table/2/lifetime_lag_s" unit="s" />. My fix, <PR repo="vllm-project/aibrix" n={3327} />, scores the last minute instead. The same pod now loses the route in <Metric src="serving/lag-model" path="/lag_table/2/recent_lag_s" unit="s" />, however long it has been running.
+</TLDR>
+
+## How I found it
+
+I found this one in someone else's pull request. Another contributor's PR to AIBrix (#3103) touched the same scoring code, and its description mentioned in passing that "a windowed mean is a larger change," left "for a separate discussion."
+
+I wanted to know how big the problem behind that sentence was. So I opened the separate discussion as [issue #3297](https://github.com/vllm-project/aibrix/issues/3297), and before proposing any fix, I went to measure it.
+
+## What the router actually computed
+
+The least-latency strategy scores a pod as its mean queue time plus its mean prefill and decode times, and routes each request to the lowest score. Each mean came from one call:
+
+```go
+queuingLatency := queuingLatencyHistogram.GetMean() // Sum / Count since engine start
+```
+
+The histograms the gateway scrapes from vLLM are cumulative. They hold every request since the engine started. So every score was a lifetime average, even though the docs promise routing to "the pod with the lowest recent latency."
+
+## Why a lifetime average goes stale
+
+Say a pod has served $N$ requests with queue time $q_0$, and then every new request waits $Q$. After $k$ slow requests, its lifetime mean is $(N q_0 + kQ)/(N + k)$. The router keeps picking it while that's still below the other pod's score $q_2$, which takes
+
+$$
+k^* = N \cdot \frac{q_2 - q_0}{Q - q_2}
+$$
+
+slow requests. The uncomfortable part is that $k^*$ grows linearly with $N$. The longer a pod has been up, the longer the router ignores its backlog. With a 0.05 s queue before, 2 s after, and 0.5 s on the other pod, $k^* = 0.3N$. At 50 requests a second, a pod with 100,000 requests behind it keeps winning for about ten minutes.
+
+An outside contributor on the issue, [ptimizeroracle](https://github.com/ptimizeroracle), derived that formula independently and measured it. Having someone else land on the same number was a better confirmation than anything I could have written.
+
+## Proving it on main
+
+A plausible argument isn't a bug report, so I wanted the real router on `main` to make the wrong choice. The reproduction feeds it two views of the same two pods, one with the cumulative histograms and one with only the last minute:
+
+```text
+cumulative (today): scores p1=2.641 s, p2=2.700 s -> routes to 1.1.1.1:8000
+last minute:        scores p1=22.200 s, p2=2.700 s -> routes to 2.2.2.2:8000
+```
+
+Pod p1's last 200 requests had each waited 20 seconds in the queue. Its lifetime mean had only moved from 0.05 s to 0.44 s, so the router still thought it was the better pod.
+
+## The fix
+
+The gateway already knew how to turn a cumulative counter into a rate over the last minute: keep snapshots, and subtract the one closest to a minute ago. A histogram's sum and count are both counters, so the same machinery gives the mean over the window:
+
+$$
+\text{recent mean} = \frac{\text{Sum}_{\text{now}} - \text{Sum}_{\text{base}}}{\text{Count}_{\text{now}} - \text{Count}_{\text{base}}}
+$$
+
+That's what Prometheus users write as `rate(x_sum[1m]) / rate(x_count[1m])`. I reused the existing snapshot helpers rather than writing new ones, so rates and means share one definition of "the last minute". The three routers that called `GetMean()` now ask for the recent mean, and fall back to the lifetime mean when there isn't a trustworthy recent one.
+
+Deciding what counts as trustworthy was most of the work. The fix falls back to the lifetime mean when:
+
+- there are less than 10 seconds of history, because the gateway or the pod is new
+- the window holds fewer than 5 requests, so one slow request on a quiet pod can't push all its traffic away for a minute
+- the sum or count went down anywhere inside the window, which means the engine restarted and the window would mix two runs
+
+That last rule came from review, and it's the part I'm most glad someone checked. My first version compared only the base snapshot with the current one. ptimizeroracle pointed out that if the engine restarts mid-window and the new run's count has already passed the old base, that comparison misses the reset. Their example produced 21.5 s for a pod whose real recent mean was 2 s. Now the fix scans every snapshot in the window, and a test uses their exact numbers.
+
+The AIBrix maintainer who reviewed it, [varungup90](https://github.com/varungup90), ran the real scrape worker against a fake vLLM metrics page and reproduced my lag table exactly. They asked for tests at the call sites that had none and for a decision on low sample counts, then merged it.
+
+## How long until the router notices
+
+To check the table in my PR, I wrote a small model that replays the merged rules (the snapshot throttle, the choice of base snapshot, and the two floors) on a synthetic stream of requests. It's plain Python and independent of the Go code. The simulator below runs a TypeScript port of that model, and this site's tests check the port against the Python output.
+
+<RouterLagSimulator />
+
+With the lifetime mean, the time to react grows from <Metric src="serving/lag-model" path="/lag_table/0/lifetime_lag_s" unit="s" /> for a pod that has served 1,000 requests to <Metric src="serving/lag-model" path="/lag_table/3/lifetime_lag_s" unit="s" /> for one that has served a million. With the one-minute window, it's <Metric src="serving/lag-model" path="/lag_table/3/recent_lag_s" unit="s" /> for all of them.
+
+My PR's table assumed the gateway scrapes every 5 seconds. Its scrape loop actually defaults to 1 second, and the shipped manifests set 50 milliseconds. At 1-second scrapes the model gives <Metric src="serving/lag-model" path="/lag_by_scrape_interval_s/1.0/2/lifetime_lag_s" unit="s" /> against <Metric src="serving/lag-model" path="/lag_by_scrape_interval_s/1.0/2/recent_lag_s" unit="s" /> for the 100,000-request pod. Same conclusion.
+
+Here's what the router sees in that case, scrape by scrape:
+
+<ScoreTimelineChart />
+
+## Where my own PR was wrong
+
+The PR says a very young pod reacts slightly later with the fix: 15 s instead of 10 s at 1,000 requests. That row assumed a full minute of fast history before the slowdown, which a pod that has served 1,000 requests at 50 a second can't have, because it's only been up for 20 seconds. Modelled consistently from the pod's first request, the young pod reacts in <Metric src="serving/lag-model" path="/lag_table/0/recent_lag_if_young_pod_s" unit="s" /> with the fix too. So there's no regression for young pods, and my PR text was wrong in the pessimistic direction. I'd rather find that myself than have someone else find it.
+
+## What I haven't measured
+
+<Caveat title="What this evidence covers">
+Everything here is unit tests and a model of the scoring rules on a synthetic stream, with two pods and constant queue times. There's no measurement from a live cluster.
+</Caveat>
+
+There are three things I'd want measured before calling this finished.
+
+The first is herding. Least-latency is a greedy choice: when one pod slows, all new traffic moves to the other. Once that pod's queue grows, its recent mean rises about a minute later, and traffic can swing back. A faster signal makes that oscillation more likely. The lifetime mean avoided it only by barely reacting at all.
+
+The second is that queue time lags. vLLM records a request's queue time when the request finishes, so a growing backlog reaches the histogram late. The window can't fix that. It only stops old data from drowning out the new.
+
+The third is noise. Five requests in a minute is still a small sample, and that floor is a judgement call, not a tuned value.
+
+## What I'd do the same way next time
+
+The bug itself was one function returning something different from what the docs promised, and the existing tests didn't catch it. The fix was small. What made it land in three days was everything around it: a reproduction on `main` before any proposal, a model to check my own numbers, and a review process I treated as part of the work rather than a hurdle.
+
+The full write-up, with the alternatives I considered and what the change costs in memory and CPU, is in my [case-studies repo](https://github.com/dilipna/llm-serving-case-studies/tree/242197267e1f0a2f8178a79e567f36b6d0af3ea1/aibrix-routing).

@@ -30,6 +30,9 @@ energy:
 open-source:
   label: Open source
   description: Contributing to projects I don't maintain, and what that teaches.
+nlp:
+  label: NLP & text
+  description: Splitting, segmenting and normalising text across languages and scripts.
 tooling:
   label: Tooling
   description: Git, shells, CI and the small sharp edges that cost an afternoon.

@@ -1,0 +1,24 @@
+---
+title: Git Bash rewrites anything that looks like a path
+date: 2026-12-14
+tags: [tooling]
+summary: On Windows, Git Bash silently turns arguments that start with a slash into Windows paths. It has broken my scripts three different ways.
+---
+
+Git Bash on Windows runs on MSYS2. When it starts a native Windows program, it converts any argument that looks like a Unix path into a Windows path, so the program can find the file. Most of the time that's helpful. When the argument isn't a path, it's a silent bug.
+
+It's caught me three times.
+
+The first was `docker exec`. I passed a path inside a container, `/tmp/...`, and the container received a path on my Windows drive instead.
+
+The second was sneakier. A preflight script for my search engine's demo took a list of pages to check, `PAGES="/ /feed"`. Git Bash rewrote those into Windows paths before Node ever saw them, so the script was handed file paths instead of the pages I meant to test.
+
+The third was this week, while I was measuring this blog's performance. A one-line script printed the page it had just tested, and `/` came out as `C:/Program Files/Git/`.
+
+The fix is one environment variable for the command:
+
+```bash
+MSYS_NO_PATHCONV=1 node check.js "/ /feed"
+```
+
+It matters most for anything that sends text somewhere public. A comment like `/take`, which some projects use to claim an issue, would get posted as a Windows path, and you can't unpost it. So any `gh` or `git` command whose text starts with a slash gets `MSYS_NO_PATHCONV=1` in front of it.

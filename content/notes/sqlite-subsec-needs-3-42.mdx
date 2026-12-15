@@ -1,0 +1,22 @@
+---
+title: "unixepoch('subsec') needs SQLite 3.42, not a newer Python"
+date: 2026-12-14
+tags: [data, open-source]
+summary: DBOS picked its SQLite timestamp code by checking the Python version. But the feature belongs to SQLite, and the two versions move independently.
+---
+
+DBOS, a durable-workflow library, stores timestamps in SQLite in milliseconds. To get them, it used `unixepoch('subsec')`, but only when the code thought SQLite was new enough. The way it decided was to check the Python version.
+
+That sounds reasonable, and it's wrong. Python's `sqlite3` module uses whatever SQLite library it was built or linked against, and that version moves independently of Python's. You can see both:
+
+```python
+import sqlite3, sys
+print(sys.version)            # the Python version
+print(sqlite3.sqlite_version) # the SQLite library actually in use
+```
+
+The `'subsec'` modifier arrived in SQLite 3.42. On an older library, the modifier isn't recognised, and the expression returns NULL instead of a timestamp. A brand-new Python on a system with an older SQLite gets exactly that.
+
+The old check was `sys.version_info >= (3, 12)`. My fix checks the library instead, `sqlite3.sqlite_version_info >= (3, 42, 0)`, and keeps the older code path for libraries without the modifier. It was merged as <PR repo="dbos-inc/dbos-transact-py" n={980} />.
+
+I see this pattern a lot now: a feature belongs to one layer, and the code checks the version of a different layer that usually, but not always, moves with it. When the feature is SQLite's, ask SQLite.

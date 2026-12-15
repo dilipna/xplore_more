@@ -1,0 +1,20 @@
+---
+title: I built a feature, measured it, and didn't ship it
+date: 2026-12-14
+tags: [evaluation, retrieval]
+summary: Linking news stories to developer problems by embedding similarity looked great in demos. Measured properly, a quarter of the links were right.
+---
+
+XploreMore groups news into stories, and separately collects problems developers complain about on GitHub, Hacker News and forums. The obvious feature was to connect them: show a story about a new inference server next to the complaints about the old one.
+
+The first version was nearest neighbours: link a story to a problem when their embeddings are similar enough. In demos it looked great. Of course it did. I was picking the demos.
+
+So before deciding, I judged <Metric src="xploremore/links" path="/pairs" /> story–problem pairs, sampled evenly across similarity scores, against a bar written into the eval script: at least <Metric src="xploremore/links" path="/ship_bar" percent digits={0} /> of the links shown to a reader should be relevant.
+
+Even at the strictest threshold, only <Metric src="xploremore/links" path="/per_floor/0.80/relevant" /> of <Metric src="xploremore/links" path="/per_floor/0.80/judged" /> links were relevant: <Metric src="xploremore/links" path="/per_floor/0.80/precision" percent digits={0} />, with a 95% interval of <Range src="xploremore/links" path="/per_floor/0.80/ci95" lo="0" hi="1" percent digits={0} />. Even the top of that interval is nowhere near the bar.
+
+Reading the misses explained why. Most matched only a broad area, like "inference" or "billing". A few problems sat close to dozens of unrelated stories, like hubs. A single similarity score from a small general-purpose embedding can't tell "same topic" from "same concern".
+
+I didn't ship it. Having the bar written down before I saw the numbers made that an easy decision instead of a negotiation with myself.
+
+<Caveat>The relevance labels were AI-judged, not human-audited, and 12 pairs per score band is a small sample. That's why the interval is so wide.</Caveat>

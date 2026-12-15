@@ -1,0 +1,93 @@
+---
+title: Hybrid search on Postgres, and the reranker I didn't ship
+summary: I measured full-text, embedding and hybrid retrieval for a news search engine on judged queries. Hybrid won clearly. A learned reranker looked even better, until I checked whether its gain was bigger than the noise.
+date: 2026-12-14
+rank: 2
+tags: [retrieval, evaluation]
+series: XploreMore
+featured: true
+---
+
+The most useful thing I built for my search engine wasn't a model. It was the evaluation that told me which model not to ship.
+
+<TLDR>
+Fusing Postgres full-text search with embedding search lifted nDCG@10 from <Metric src="xploremore/search" path="/summary/fts/ndcg@10/mean" /> to <Metric src="xploremore/search" path="/summary/hybrid/ndcg@10/mean" /> on <Metric src="xploremore/search" path="/queries" /> judged queries, and the confidence interval on that gain stays well clear of zero. A LambdaMART reranker on top added <Metric src="xploremore/search" path="/comparisons/rerank_vs_hybrid/ndcg@10/delta" signed />, with an interval of <Range src="xploremore/search" path="/comparisons/rerank_vs_hybrid/ndcg@10" signed /> that includes zero. So it ships switched off.
+</TLDR>
+
+XploreMore is a news engine I built to find out whether I could do search properly on plain Postgres. It groups articles about the same event into stories, so a search for a launch returns one story, not twelve rewrites of the same press release.
+
+It was never deployed to real users. Everything below is an offline evaluation on a frozen snapshot of <Metric src="xploremore/search" path="/snapshot/corpus/articles" /> articles in <Metric src="xploremore/search" path="/snapshot/corpus/stories" /> stories. That's small, and I'll be clear about what it can and can't tell you.
+
+## Two retrievers that fail in opposite ways
+
+Keyword search is great at exact names. Search `vllm speculative decoding` and it finds the articles that say exactly that. It's bad at questions and paraphrases: `how to reduce llm inference cost` shares almost no words with the articles that answer it.
+
+Embedding search fails the other way. It knows "cheaper inference" and "cutting serving costs" mean the same thing, but it blurs version numbers and product names together.
+
+So the engine runs both. The lexical side is Postgres full-text search with `websearch_to_tsquery`, ranked by `ts_rank_cd`. The dense side is `bge-small-en-v1.5` embeddings in pgvector with an HNSW index. Each returns its top 200 articles. There's no LLM anywhere in the query path, so the whole thing runs on a CPU.
+
+## Fusing them without comparing scores
+
+The two sides score on scales that have nothing to do with each other. A `ts_rank_cd` of 0.3 and a cosine similarity of 0.8 can't be added together. Reciprocal rank fusion sidesteps the problem by ignoring scores completely and using only ranks:
+
+$$
+\text{RRF}(d) = \sum_{r \in \text{rankings}} \frac{1}{k + \text{rank}_r(d)}
+$$
+
+An article ranked first in one list gets $1/(k+1)$. If it shows up in both lists, the two contributions add up. I used $k = 60$, the default from Cormack and colleagues' original paper, and I didn't tune it on my eval set. Tuning it there would have made my numbers look better than they are.
+
+The whole function is a dozen lines (<Src set="xploremore" path="packages/xm_search/src/xm_search/fusion.py" lines="14-24" />). The one subtle part is a duplicate inside a single list: it's skipped, but it still uses up a rank. Try it yourself:
+
+<RrfPlayground />
+
+After fusion, each story takes the score of its best-ranked article, and the stories are sorted by that.
+
+## How I measured it
+
+I wrote <Metric src="xploremore/search" path="/queries" /> queries across five types: people and products, topics, plain-English questions, news events, and rare long-tail searches. For each query I pooled the top results from four different systems, shuffled them so the judge couldn't tell which system found what, and graded every query–story pair from 0 to 3. That came to <Metric src="xploremore/search" path="/judgments/total" /> judgments, <Metric src="xploremore/search" path="/judgments/relevant" /> of them relevant. I also added <Metric src="xploremore/search" path="/judgments/manual_additions" /> relevant stories by hand that no system had found, so the pool wouldn't only reward what the systems already knew how to find.
+
+The headline metric is nDCG@10, which rewards putting the most relevant stories at the top. Every number comes with a 95% bootstrap interval over queries, and comparisons use a paired bootstrap, so each query is compared only with itself.
+
+<Caveat title="Read the numbers with this in mind">
+The relevance grades were made by an AI assistant, and no human has audited them yet. I also wrote the queries after reading the corpus, so they lean toward topics it covers well. Treat every number here as provisional. The intervals are the honest summary, not the point estimates.
+</Caveat>
+
+## Results
+
+<SearchEvalChart />
+
+Hybrid beat full-text search alone by <Metric src="xploremore/search" path="/comparisons/hybrid_vs_fts/ndcg@10/delta" signed /> nDCG@10, with an interval of <Range src="xploremore/search" path="/comparisons/hybrid_vs_fts/ndcg@10" signed />. It beat embeddings alone by <Metric src="xploremore/search" path="/comparisons/hybrid_vs_dense/ndcg@10/delta" signed /> <Range src="xploremore/search" path="/comparisons/hybrid_vs_dense/ndcg@10" signed />. Neither interval comes anywhere near zero. Of everything in this post, that's the result I'm most confident in.
+
+## Why full-text search did so badly
+
+I expected full-text search to be the weaker side, but not this much weaker. The cause turned out to be one function. `websearch_to_tsquery` requires every word in the query to match. A typical query got back a median of just <Metric src="xploremore/search" path="/lexical_hits/median" /> articles. <Metric src="xploremore/search" path="/lexical_hits/queries_under_10" /> of the <Metric src="xploremore/search" path="/queries" /> queries returned fewer than ten, and <Count src="xploremore/search" path="/lexical_zero_hit_queries" /> returned nothing at all.
+
+Those thin queries account for <Metric src="xploremore/search" path="/lexical_hits/share_of_hybrid_gain_over_fts_from_them" percent digits={0} /> of hybrid's gain over full-text search. Most of what fusion bought me was the embedding list filling in where keyword search came back nearly empty. Questions show it most clearly:
+
+<QueryTypeTable />
+
+The obvious next idea is BM25, which matches any of the words rather than all of them. On its own, BM25 did beat Postgres full-text search, by <Metric src="xploremore/search" path="/comparisons/bm25_vs_fts/ndcg@10/delta" signed />. But swapping it into the fusion changed nDCG@10 by <Metric src="xploremore/search" path="/comparisons/rrf_bm25_dense_vs_hybrid/ndcg@10/delta" signed /> <Range src="xploremore/search" path="/comparisons/rrf_bm25_dense_vs_hybrid/ndcg@10" signed />, which isn't a measurable difference either way. A better next experiment is to relax full-text search to match any word and add a match-count feature, measured exactly the same way.
+
+## The reranker I built and didn't ship
+
+On top of the fused top 50, I trained a LightGBM LambdaMART model with <Metric src="xploremore/search" path="/rerank/trees" /> trees and 20 features: the fusion ranks and scores, how much of the query the title covers, how many sources reported the story, freshness, and a few others. I fixed its settings before the first run so I couldn't quietly tune them against the results.
+
+The trap with a learned ranker on <Metric src="xploremore/search" path="/queries" /> queries is that it can memorise them. Trained and scored on the same queries, it reached <Metric src="xploremore/search-baseline" path="/rerank_in_sample/ndcg@10" />, and that number means almost nothing. Scored only on queries it hadn't seen, using grouped <Metric src="xploremore/search" path="/rerank/folds" />-fold cross-validation repeated <Metric src="xploremore/search" path="/rerank/repeats" /> times, it reached <Metric src="xploremore/search" path="/summary/rerank/ndcg@10/mean" />.
+
+That's still above hybrid's <Metric src="xploremore/search" path="/summary/hybrid/ndcg@10/mean" />. MRR went from <Metric src="xploremore/search" path="/summary/hybrid/mrr/mean" /> to <Metric src="xploremore/search" path="/summary/rerank/mrr/mean" />. I'll admit I wanted to call it a win.
+
+But the paired gain was <Metric src="xploremore/search" path="/comparisons/rerank_vs_hybrid/ndcg@10/delta" signed />, with an interval of <Range src="xploremore/search" path="/comparisons/rerank_vs_hybrid/ndcg@10" signed />. In <Metric src="xploremore/search" path="/comparisons/rerank_vs_hybrid/ndcg@10/p_le_0" percent /> of bootstrap resamples, the reranker did no better than plain hybrid. With AI-judged labels and a small query set, I couldn't tell that gain apart from noise. So I left it off.
+
+It still ships, switched off, ready for the day it earns its place. Serving doesn't import LightGBM at all. The trained trees are exported and walked by a small pure-Python evaluator, and a test pins its predictions to LightGBM's with a maximum difference of <Metric src="xploremore/search" path="/rerank/export_max_abs_diff" digits={1} />. Turning it on is a one-line config change, once a larger, human-audited query set shows a gain whose interval excludes zero.
+
+## Keeping it from quietly getting worse
+
+A number like this is only worth something if it stays true. The engine's CI re-runs the full evaluation against the frozen snapshot on every change, with no database needed, and fails if any hybrid metric drops more than <Metric src="xploremore/search-baseline" path="/tolerance" digits={2} /> below the recorded baseline (<Src set="xploremore" path="evals/search/test_gate.py" lines="37-46" />).
+
+I checked the gate actually works by breaking the code on purpose. When I broke fusion, hybrid fell to full-text search's <Metric src="xploremore/search" path="/summary/fts/ndcg@10/mean" />, and the gate failed as it should. When I zeroed out one reranker feature, the metric check missed it entirely. That's why the gate also fingerprints the feature definitions: the model can never be scored on features that serving computes differently from training.
+
+## What I'd do next
+
+The biggest weakness here isn't the model. It's the labels. Before trusting any of these numbers, I'd have a person grade a random sample of the judgments and report how often they agree with the AI judge. If agreement is high, the conclusions stand. If it isn't, the eval needs new labels before anything else gets built on it.
+
+After that: try the looser full-text search, write a fresh set of queries the reranker has never seen, and find out whether its gain survives contact with new data.

@@ -1,0 +1,11 @@
+---
+summary: Finishing my M.S. this month, interning at Globant on enterprise AI assistants, and waiting on a handful of open-source PRs, including one in vLLM's scheduler.
+---
+
+I'm finishing my M.S. in Artificial Intelligence at the University at Buffalo this month, and looking for a new-grad AI/ML engineering role to start right after.
+
+Until January I'm also interning at Globant, building and evaluating AI assistants and RAG workflows for enterprise clients. At UB I'm a research assistant, studying how LLM and VLM agents fail and how they can be attacked.
+
+<OssCount kind="open" /> of my open-source pull requests are in review right now. The one teaching me the most is <PR repo="vllm-project/vllm" n={63079} />, which skips speculative draft tokens before preempting whole requests when the KV cache runs short. Working on it has meant reading, closely, how vLLM's scheduler decides what to evict.
+
+And I'm writing up this year's work here: the search evaluation, the AIBrix router fix, the benchmark audit, and what open source has taught me so far.

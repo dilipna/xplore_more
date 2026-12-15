@@ -1,0 +1,59 @@
+---
+title: What getting PRs merged in other people's projects taught me
+summary: Since October I've had pull requests merged in projects I don't maintain, from PyTorch's torchtitan to vLLM's AIBrix, and a handful closed without merging. The closed ones taught me more. Here's what I do now before writing a line of code.
+date: 2026-12-14
+rank: 4
+tags: [open-source]
+---
+
+One of my first pull requests to someone else's project was closed the next day. I'd found what looked like an obvious mismatch in AIBrix's deployment manifests, fixed it, and opened the PR. A maintainer replied in one sentence: the value I'd "fixed" was deliberate, because some routing strategies need metrics that fresh.
+
+They were right, and I hadn't asked.
+
+<TLDR>
+Since then, <OssCount kind="merged" /> of my pull requests have been merged across <OssCount kind="repos" /> projects I don't maintain, including PyTorch's torchtitan, vLLM's AIBrix and GuideLLM, Reflex, Pipecat, Oumi, Weights & Biases, ClickHouse, Temporal and DBOS. <OssStat kind="closed" /> were closed without merging. The median merged PR took <OssStat kind="median-days-to-merge" /> from opening to merge. Most of what I'd tell someone starting out came from the ones that closed.
+</TLDR>
+
+I'm not a maintainer of a big project, so this isn't advice from the other side of the review. It's what I changed in how I work after watching my own PRs succeed and fail.
+
+## Ask before you assume it's a bug
+
+That first closed PR (<PR repo="vllm-project/aibrix" n={3295} />) wasn't a one-off. In Baseten's Truss, adding the request ID to every error looked like an obvious improvement, until a maintainer explained what it would do to their metrics pipeline at more than a billion requests a day (<PR repo="basetenlabs/truss" n={2737} />). From outside, both looked like bugs. From inside, both were decisions made by people who could see things I couldn't.
+
+Now, when something looks wrong but the fix looks too easy, I open an issue and ask whether it's intentional before I write the PR. It costs one comment and saves everyone a review.
+
+## Reproduce it on main before writing anything
+
+My most involved fix, <PR repo="vllm-project/aibrix" n={3327} />, made AIBrix's latency router score pods on recent latency instead of a lifetime average. Before I proposed anything, [the issue](https://github.com/vllm-project/aibrix/issues/3297) already had a reproduction that fed the real router on `main` two views of the same pods and showed it picking the wrong one. That reproduction did more for the PR than anything in the diff. The maintainer could run it, see the bug for themselves, and spend their review on the design instead of on whether the bug was real.
+
+I now treat a failing reproduction on the latest `main` as the entry ticket. If I can't produce one, I don't have a bug yet. I have a suspicion.
+
+## Check whether someone is already on it
+
+Two of my closed PRs were duplicates. In DBOS, I fixed a flaky test that a maintainer had already fixed in a PR I hadn't seen (<PR repo="dbos-inc/dbos-transact-py" n={984} />). In AIBrix, another contributor had already opened a PR for the same NaN-latency bug I was fixing (<PR repo="vllm-project/aibrix" n={3350} />). Theirs had a maintainer's review, so I closed mine and pointed to theirs. Asking a maintainer to review two versions of one change wastes the scarcest thing a project has: their attention.
+
+Before I start now, I search open PRs and recently merged ones that touch the same files, not just the issue tracker.
+
+## Read the contribution rules, all of them
+
+One PR was closed because I'd deleted the pull request template and hadn't signed the CLA (<PR repo="paradedb/paradedb" n={7714} />). The maintainer was right: the template is there for a reason. Another was closed because the project only accepts contributions in that area when they start from an existing issue (<PR repo="braintrustdata/braintrust-sdk-python" n={1122} />). That rule was written down. I just hadn't read it.
+
+Neither had anything to do with the quality of the code. Both were avoidable in five minutes.
+
+## Make the reviewer's job small
+
+The PRs that merged fastest had a few things in common: a small diff, a test that fails without the fix, and a description that says what was wrong, how I know, and what I didn't test. For the AIBrix router, the key test puts the old lifetime average back and checks that the router picks the slowed pod, so it fails on exactly the bug and nothing else.
+
+Automated reviewers are part of this now. AIBrix runs one, and so did Braintrust. I treat their comments the way I'd treat a person's: either a fix, or a short reason why not.
+
+My fastest merge took <OssStat kind="fastest-merge-days" />, and my slowest <OssStat kind="slowest-merge-days" />. Patience is part of the work. Maintainers have their own priorities, and a PR that's easy to review is the only part of the timeline I control.
+
+## When a maintainer goes a different way
+
+In DBOS, a maintainer rewrote the code I was fixing in a completely different way, using SQLite's `json_patch` (<PR repo="dbos-inc/dbos-transact-py" n={981} />). Before closing my PR, I ran my test cases against the new `main`, confirmed every key I'd been worried about now worked, and said so in the closing comment. My code didn't land, but the bug was fixed, and the tests I'd written were how everyone knew. I count that as a good outcome.
+
+## What I'd tell myself in October
+
+Ask before assuming it's a bug. Reproduce it on `main`. Search before you start. Read the contributing guide. Make the review small. And when a PR closes, find out why, because that's where the useful lessons are.
+
+Every PR I've opened, with its status straight from GitHub, is on the [open-source page](/open-source).

@@ -75,12 +75,21 @@
   summary: Send text, image and file outputs of activity and Nexus tools back to the model instead of only plain strings.
 
 - pr: pipecat-ai/pipecat#7040
-  areas: [agents]
+  areas: [agents, nlp]
   summary: The sentence splitter for voice output ended sentences at characters that aren't sentence endings in Armenian and Lao.
+
+- pr: scaleapi/scale-agentex#491
+  areas: [agents, web]
+  summary: Let users delete a task from the sidebar, with a confirm dialog and an optimistic update that rolls back if the request fails.
 
 - pr: ClickHouse/loom#1137
   areas: [agents, web]
   summary: The Pinned and Conflicted filters on the Memories page only looked at the loaded page of results, not the whole namespace.
+
+# ---------------------------------------------------------------- NLP & text
+- pr: wikimedia/sentencex#93
+  areas: [nlp]
+  summary: Japanese and Chinese closing brackets like 』 and 】 were being split off into the next sentence; they now stay with the sentence they close.
 
 # ---------------------------------------------------------------- data & databases
 - pr: dbos-inc/dbos-transact-py#980
