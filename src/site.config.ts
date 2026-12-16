@@ -15,8 +15,15 @@ export const site = {
   description:
     "Technical writing on retrieval, LLM serving and measurement: what I build, how I check it, and what I'm learning.",
   locale: "en-US",
-  /** Canonical origin. Set NEXT_PUBLIC_SITE_URL in Vercel; localhost is only for dev. */
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/+$/, ""),
+  /**
+   * Canonical origin. NEXT_PUBLIC_SITE_URL overrides it (e.g. for a custom domain). Production
+   * builds fall back to the live address, so a missing env var can never put localhost into
+   * canonical URLs, share cards or feeds; only `next dev` uses localhost.
+   */
+  url: (
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.NODE_ENV === "production" ? "https://dilip-nallamasa.vercel.app" : "http://localhost:3000")
+  ).replace(/\/+$/, ""),
 
   github: "dilipna",
   linkedin: "https://www.linkedin.com/in/dilip-n-ab1091417/",

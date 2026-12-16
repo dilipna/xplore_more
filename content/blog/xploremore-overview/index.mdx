@@ -1,0 +1,62 @@
+---
+title: What's inside XploreMore, the news engine behind my search posts
+summary: A news feed for people who build AI systems, where every ranking is explainable. Go ingest, a Python indexer, Postgres with pgvector, and an eval for every decision. What works, what doesn't yet, and what I'd change.
+date: 2026-12-16
+tags: [retrieval, evaluation, data]
+series: XploreMore
+---
+
+I wanted a news feed for people who build AI systems, where you can see exactly why each story ranks where it does, and change it. XploreMore is what came out of that. It polls 43 tech sources and 5 discussion APIs, merges duplicate coverage into one story per event, serves hybrid search, and connects the news with problems engineers keep reporting. There's no LLM anywhere in the serving path.
+
+<Caveat title="Where it stands">
+It runs end to end on my machine. The cloud deployment is written and validated in CI, but it has never been applied, so XploreMore has never served real users. Everything below is about the engineering and the measurements, not traffic.
+</Caveat>
+
+## The shape of it
+
+```text
+sources -> edge (Go): poller + SSRF-safe ingestor -> Pub/Sub -> indexer (Python): embed, dedup, cluster, classify
+        -> Postgres (pgvector + full-text) <- api (FastAPI): search, feed, problems, MCP <- web (Next.js)
+```
+
+The Go edge fetches sources and refuses to be tricked into requesting internal addresses. The Python indexer embeds articles, finds duplicates, groups them into stories and classifies developer discussions. Everything lands in one Postgres database that does both keyword and vector search, so there's no second search system to keep in sync. Go and Python agree on the shape of every message through JSON Schema contracts with shared fixtures.
+
+## Guarantees, written down and tested
+
+Message pipelines fail in boring ways: a message is delivered twice, a crash lands between writing and acknowledging, one malformed item poisons a batch. So I wrote the guarantees down first and gave each one a test:
+
+- a duplicate delivery produces no duplicate effect
+- a message is acknowledged only after its transaction commits
+- one bad message never rolls back the rest of its batch
+- changed content is re-indexed, and an unchanged redelivery does nothing
+- identical content under a different URL is linked as a duplicate
+
+The tests are named after the guarantees, so when one fails, the name says which promise broke.
+
+## Grouping the news into stories
+
+When a model launches, twenty outlets write about it. The feed should show one story, not twenty. XploreMore finds candidate pairs with MinHash locality-sensitive hashing and embedding similarity, then a small logistic model decides which pairs belong together, using signals like title overlap, shared entities and the time between articles.
+
+Two articles can arrive at the same moment and both try to start the same story, so story assignment runs under a database advisory lock. To check that the lock earns its place, I removed it and re-ran the race test: it failed in 10 of 10 runs.
+
+The honest part: grouping is the weakest piece of the system. Fitting the scorer improved F1 from <Metric src="xploremore/clustering" path="/results/prior_scorer (no fitting)/population/f1" /> to <Metric src="xploremore/clustering" path="/results/logistic_fitted/population/f1" /> on the full population, with a wide interval of <Range src="xploremore/clustering" path="/results/logistic_fitted/population/f1_ci95" lo="0" hi="1" /> because there were only <Metric src="xploremore/clustering" path="/positives" /> true pairs in <Metric src="xploremore/clustering" path="/pairs" /> judged ones. Better than hand-set rules, and still not good enough. More labelled pairs come before any cleverer model.
+
+## A feed no single source can take over
+
+The first version of the ranked feed had a problem you could see at a glance. Over a day, Hacker News led <Metric src="xploremore/feed" path="/windows/24h/before/lead_counts/hacker-news" /> of the top <Metric src="xploremore/feed" path="/windows/24h/before/n" /> stories. It's a great source, but a feed that's mostly one site isn't doing its job.
+
+So the ranker caps any single lead source at 2 stories in the top 10 and 3 in the top 20. After the cap, the same day's top 20 came from <Metric src="xploremore/feed" path="/windows/24h/after/distinct_lead_sources" /> sources, and no source had more than <Metric src="xploremore/feed" path="/windows/24h/after/max_lead_share" percent digits={0} /> of the list.
+
+Every story in the feed also shows why it ranks where it does (coverage, source authority, community points, freshness), computed by the same function that produces the score. Sliders re-rank the feed live, and the defaults reproduce the standard feed exactly, which a test checks.
+
+## Measured, then decided
+
+Two things I built were never switched on, because they didn't clear the bar I set for them. One was a learned reranker whose gain I couldn't tell apart from noise, which I wrote about in [the search post](/blog/hybrid-search-postgres). The other was links between news stories and developer problems, where only a quarter of the links were right, written up as [a note](/notes/killed-a-feature-at-25-percent).
+
+Those are the decisions I'm proudest of, because the evals made them easy. Each eval is a committed report with the command that reproduces it, and the engine's README has a simple rule: no report, no number.
+
+## What I'd change
+
+The labels. Every eval in XploreMore was judged by an AI assistant, with no human audit yet. That makes every number provisional. If I started again, I'd grade a small random sample by hand from day one and report how often the AI judge agreed with me. Everything else depends on that.
+
+The code is at [xploremore-engine](https://github.com/dilipna/xploremore-engine), frozen at the `engine-v1` tag the numbers on this site come from.

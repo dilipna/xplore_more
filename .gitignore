@@ -10,6 +10,7 @@ test-results/
 playwright-report/
 coverage/
 .lighthouseci/
+lighthouse-report/
 
 # local env and Vercel link (never commit secrets)
 .env*

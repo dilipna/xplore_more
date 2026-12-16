@@ -122,7 +122,7 @@ export default function HomePage() {
 
       {now ? (
         <section aria-labelledby="now" className="mb-6">
-          <SectionHeading id="now" title={`Now · ${monthYear(now.month)}`} href="/now" linkLabel="More" />
+          <SectionHeading id="now" title={`Now · ${monthYear(now.month)}`} href="/now" linkLabel="What I'm doing now" />
           <p className="mt-3 font-serif text-[1.05rem] leading-relaxed text-muted">{now.summary ?? now.excerpt}</p>
         </section>
       ) : null}

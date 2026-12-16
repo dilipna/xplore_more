@@ -53,6 +53,14 @@ test("every page in the sitemap loads, passes axe and fits the viewport", async 
     expect(violations, `axe on ${path}`).toEqual([]);
 
     expect(await overflowing(page), `overflow on ${path}`).toEqual([]);
+
+    // Link text has to make sense out of context (screen-reader link lists, Lighthouse SEO).
+    const vague = await page.$$eval("a", (as) =>
+      as
+        .map((a) => (a.getAttribute("aria-label") ?? a.textContent ?? "").replace(/[→↗›]/g, "").trim().toLowerCase())
+        .filter((t) => ["more", "here", "click here", "read more", "learn more", "link", "this"].includes(t)),
+    );
+    expect(vague, `non-descriptive link text on ${path}`).toEqual([]);
     expect(errors, `page errors on ${path}`).toEqual([]);
   }
 });

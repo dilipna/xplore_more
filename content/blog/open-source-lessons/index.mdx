@@ -18,7 +18,7 @@ I'm not a maintainer of a big project, so this isn't advice from the other side 
 
 ## Ask before you assume it's a bug
 
-That first closed PR (<PR repo="vllm-project/aibrix" n={3295} />) wasn't a one-off. In Baseten's Truss, adding the request ID to every error looked like an obvious improvement, until a maintainer explained what it would do to their metrics pipeline at more than a billion requests a day (<PR repo="basetenlabs/truss" n={2737} />). From outside, both looked like bugs. From inside, both were decisions made by people who could see things I couldn't.
+That first closed PR, <PR repo="vllm-project/aibrix" n={3295} />, wasn't a one-off. In Baseten's Truss, adding the request ID to every error looked like an obvious improvement, until a maintainer explained what it would do to their metrics pipeline at more than a billion requests a day. That one is <PR repo="basetenlabs/truss" n={2737} />. From outside, both looked like bugs. From inside, both were decisions made by people who could see things I couldn't.
 
 Now, when something looks wrong but the fix looks too easy, I open an issue and ask whether it's intentional before I write the PR. It costs one comment and saves everyone a review.
 
@@ -30,13 +30,13 @@ I now treat a failing reproduction on the latest `main` as the entry ticket. If 
 
 ## Check whether someone is already on it
 
-Two of my closed PRs were duplicates. In DBOS, I fixed a flaky test that a maintainer had already fixed in a PR I hadn't seen (<PR repo="dbos-inc/dbos-transact-py" n={984} />). In AIBrix, another contributor had already opened a PR for the same NaN-latency bug I was fixing (<PR repo="vllm-project/aibrix" n={3350} />). Theirs had a maintainer's review, so I closed mine and pointed to theirs. Asking a maintainer to review two versions of one change wastes the scarcest thing a project has: their attention.
+Two of my closed PRs were duplicates. In DBOS, <PR repo="dbos-inc/dbos-transact-py" n={984} /> fixed a flaky test that a maintainer had already fixed in a PR I hadn't seen. In AIBrix, another contributor had already opened a PR for the same NaN-latency bug that <PR repo="vllm-project/aibrix" n={3350} /> fixed. Theirs had a maintainer's review, so I closed mine and pointed to theirs. Asking a maintainer to review two versions of one change wastes the scarcest thing a project has: their attention.
 
 Before I start now, I search open PRs and recently merged ones that touch the same files, not just the issue tracker.
 
 ## Read the contribution rules, all of them
 
-One PR was closed because I'd deleted the pull request template and hadn't signed the CLA (<PR repo="paradedb/paradedb" n={7714} />). The maintainer was right: the template is there for a reason. Another was closed because the project only accepts contributions in that area when they start from an existing issue (<PR repo="braintrustdata/braintrust-sdk-python" n={1122} />). That rule was written down. I just hadn't read it.
+One PR, <PR repo="paradedb/paradedb" n={7714} />, was closed because I'd deleted the pull request template and hadn't signed the CLA. The maintainer was right: the template is there for a reason. Another, <PR repo="braintrustdata/braintrust-sdk-python" n={1122} />, was closed because the project only accepts contributions in that area when they start from an existing issue. That rule was written down. I just hadn't read it.
 
 Neither had anything to do with the quality of the code. Both were avoidable in five minutes.
 
@@ -50,7 +50,7 @@ My fastest merge took <OssStat kind="fastest-merge-days" />, and my slowest <Oss
 
 ## When a maintainer goes a different way
 
-In DBOS, a maintainer rewrote the code I was fixing in a completely different way, using SQLite's `json_patch` (<PR repo="dbos-inc/dbos-transact-py" n={981} />). Before closing my PR, I ran my test cases against the new `main`, confirmed every key I'd been worried about now worked, and said so in the closing comment. My code didn't land, but the bug was fixed, and the tests I'd written were how everyone knew. I count that as a good outcome.
+In DBOS, a maintainer rewrote the code that <PR repo="dbos-inc/dbos-transact-py" n={981} /> was fixing, in a completely different way, using SQLite's `json_patch`. Before closing my PR, I ran my test cases against the new `main`, confirmed every key I'd been worried about now worked, and said so in the closing comment. My code didn't land, but the bug was fixed, and the tests I'd written were how everyone knew. I count that as a good outcome.
 
 ## What I'd tell myself in October
 

@@ -46,7 +46,7 @@ const TEXT_EXT = new Set([
   ".ts", ".tsx", ".js", ".mjs", ".cjs", ".json", ".md", ".mdx", ".yaml", ".yml", ".css", ".html",
   ".txt", ".xml", ".svg", ".rsc", ".body", ".meta", ".webmanifest", "",
 ]);
-const SKIP_DIRS = new Set(["node_modules", ".git", ".next", "test-results", "playwright-report", "coverage", ".vercel", ".lighthouseci"]);
+const SKIP_DIRS = new Set(["node_modules", ".git", ".next", "test-results", "playwright-report", "coverage", ".vercel", ".lighthouseci", "lighthouse-report"]);
 
 // This file and the allowlist necessarily contain the patterns they look for.
 const SELF = new Set([join(ROOT, "scripts", "privacy-scan.ts"), allowFile]);

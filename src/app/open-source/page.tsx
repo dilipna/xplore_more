@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Container, PageHeader, PrRow } from "@/components/lists";
-import { getPost, getTopics } from "@/lib/content";
+import { getTopics } from "@/lib/content";
 import { compactNumber, shortDate, shortMonthYear } from "@/lib/format";
 import { pageMeta } from "@/lib/meta";
 import { getContributions, ossStats, type Contribution } from "@/lib/oss";
@@ -102,18 +102,6 @@ export default function OpenSourcePage() {
 }
 
 function Featured({ c }: { c: Contribution }) {
-  const post = c.writeup ? getPost(c.writeup) : undefined;
-  return (
-    <div>
-      <PrRow c={c} />
-      {post ? (
-        <p className="-mt-2 pb-4 font-serif text-[0.98rem] text-muted">
-          The write-up:{" "}
-          <Link href={post.url} className="link">
-            {post.title}
-          </Link>
-        </p>
-      ) : null}
-    </div>
-  );
+  // PrRow already links the write-up once the post is published.
+  return <PrRow c={c} />;
 }

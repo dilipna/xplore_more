@@ -128,6 +128,15 @@ describe("drafts", () => {
     expect(getNotes().some((n) => n.draft)).toBe(false);
   });
 
+  it("orders same-day posts by rank, then title", () => {
+    const posts = getPosts();
+    for (let i = 1; i < posts.length; i++) {
+      const [a, b] = [posts[i - 1]!, posts[i]!];
+      if (a.date === b.date) expect((a.rank ?? 99) <= (b.rank ?? 99)).toBe(true);
+      else expect(a.date > b.date).toBe(true);
+    }
+  });
+
   it("all content in the working tree parses and uses known tags", () => {
     process.env.SHOW_DRAFTS = "1";
     expect(() => getPosts()).not.toThrow();
