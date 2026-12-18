@@ -14,7 +14,7 @@ export const NAV = [
 export function NavLinks() {
   const pathname = usePathname();
   return (
-    <ul className="flex items-center gap-x-4 sm:gap-x-5">
+    <ul className="flex items-center gap-x-4">
       {NAV.map(({ href, label }) => {
         const active = pathname === href || pathname.startsWith(`${href}/`);
         return (

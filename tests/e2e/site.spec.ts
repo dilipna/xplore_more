@@ -34,7 +34,17 @@ async function overflowing(page: Page) {
 }
 
 test("every page in the sitemap loads, passes axe and fits the viewport", async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(240_000);
+  // Record layout shifts from the very first paint, before fonts swap or React hydrates.
+  await page.addInitScript(() => {
+    const w = window as unknown as { __cls: number };
+    w.__cls = 0;
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries() as unknown as Array<{ value: number; hadRecentInput: boolean }>) {
+        if (!e.hadRecentInput) w.__cls += e.value;
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
   // The search index also lists drafts when they're visible locally, which the sitemap never does.
   const index = (await (await page.request.get("/search.json")).json()) as Array<{ type: string; url: string }>;
   const content = index.filter((d) => d.type === "post" || d.type === "note").map((d) => d.url);
@@ -47,6 +57,10 @@ test("every page in the sitemap loads, passes axe and fits the viewport", async 
     const res = await page.goto(path);
     expect(res?.status(), path).toBe(path === "/this-page-does-not-exist" ? 404 : 200);
     await page.waitForLoadState("networkidle");
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(300);
+    const cls = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
+    expect(cls, `layout shift on ${path}`).toBeLessThan(0.1);
 
     const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     const violations = axe.violations.map((v) => `${v.id}: ${v.nodes.length} node(s), e.g. ${v.nodes[0]?.target.join(" ")}`);

@@ -7,11 +7,13 @@ import { ThemeToggle } from "./theme-toggle";
 export function SiteHeader() {
   return (
     <header data-site-header className="border-b border-line">
-      <div className="mx-auto flex w-full max-w-[44rem] flex-wrap items-center justify-between gap-x-6 gap-y-1 px-5 pb-2 pt-4 sm:px-6 sm:py-4">
-        <Link href="/" className="font-serif text-[1.15rem] font-semibold tracking-tight text-ink">
+      {/* Wraps (nav on its own row) only on phones; from sm up it never wraps, so font or
+          hydration differences can't change the header's height and shift the page. */}
+      <div className="mx-auto flex w-full max-w-[44rem] flex-wrap items-center justify-between gap-x-5 gap-y-1 px-5 pb-2 pt-4 sm:flex-nowrap sm:px-6 sm:py-4">
+        <Link href="/" className="shrink-0 whitespace-nowrap font-serif text-[1.15rem] font-semibold tracking-tight text-ink">
           {site.name}
         </Link>
-        <div className="flex items-center gap-1 sm:order-last">
+        <div className="flex shrink-0 items-center gap-1 sm:order-last">
           <SearchButton />
           <ThemeToggle />
         </div>

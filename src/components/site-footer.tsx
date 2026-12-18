@@ -34,7 +34,7 @@ export function SiteFooter() {
             © {year} {site.name}. Source code MIT-licensed.
           </span>
           <span className="hidden sm:inline">
-            <kbd className="font-mono">⌘K</kbd> search · <kbd className="font-mono">j</kbd>/<kbd className="font-mono">k</kbd> move
+            <kbd className="font-mono">/</kbd> or <kbd className="font-mono">⌘K</kbd> search · <kbd className="font-mono">j</kbd>/<kbd className="font-mono">k</kbd> move
             through lists
           </span>
         </p>
