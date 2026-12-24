@@ -1,12 +1,13 @@
-// Builds the static search index served at /search.json. The palette fetches it on first
-// open, so it costs nothing until someone presses ⌘K.
+// Builds the static search index served at /search.json. Only the
+// /search page fetches it.
 
 import { getNotes, getPosts, getTopics, tagCounts } from "./content";
 import { getContributions } from "./oss";
+import { getResources } from "./resources";
 
 export type SearchDoc = {
   id: string;
-  type: "post" | "note" | "pr" | "topic" | "page";
+  type: "post" | "note" | "pr" | "resource" | "topic" | "page";
   title: string;
   summary: string;
   url: string;
@@ -19,7 +20,10 @@ export type SearchDoc = {
 const PAGES: SearchDoc[] = [
   { id: "page:home", type: "page", title: "Home", summary: "Latest writing, notes and merged pull requests.", url: "/", tags: "", headings: "" },
   { id: "page:blog", type: "page", title: "Writing", summary: "All posts, by year.", url: "/blog", tags: "", headings: "" },
+  { id: "page:lab", type: "page", title: "Lab", summary: "Interactive explainers: KV cache sizing, prefix caching, a scheduler under memory pressure, a serving sweep.", url: "/lab", tags: "interactive simulator calculator", headings: "" },
   { id: "page:notes", type: "page", title: "Notes", summary: "Short things I learned.", url: "/notes", tags: "til", headings: "" },
+  { id: "page:timeline", type: "page", title: "Timeline", summary: "Everything in date order.", url: "/timeline", tags: "archive history", headings: "" },
+  { id: "page:resources", type: "page", title: "Resources", summary: "Papers, docs, code, books and essays by topic.", url: "/resources", tags: "library reading list links bookmarks", headings: "" },
   { id: "page:oss", type: "page", title: "Open source", summary: "Every pull request I've opened in projects I don't maintain.", url: "/open-source", tags: "github pr contributions", headings: "" },
   { id: "page:now", type: "page", title: "Now", summary: "What I'm working on and learning this month.", url: "/now", tags: "learning", headings: "" },
   { id: "page:about", type: "page", title: "About", summary: "Experience, education and publications.", url: "/about", tags: "resume cv experience education", headings: "" },
@@ -64,7 +68,17 @@ export function buildSearchDocs(): SearchDoc[] {
       tags: `${tagText(c.areas)} ${c.repo} ${c.status}`,
       headings: "",
       date: c.date,
-      meta: `${c.repo}#${c.number} · ${c.status}`,
+      meta: `${c.repo}#${c.number}, ${c.status}`,
+    })),
+    ...getResources().map((r) => ({
+      id: `resource:${r.id}`,
+      type: "resource" as const,
+      title: r.title,
+      summary: r.why,
+      url: r.url,
+      tags: tagText(r.topics),
+      headings: "",
+      meta: `${r.kind}, ${r.by}`,
     })),
     ...topics
       .filter((t) => (counts.get(t.slug) ?? 0) > 0 || getContributions().some((c) => c.areas.includes(t.slug)))

@@ -1,0 +1,30 @@
+{
+  "set": "pull-requests",
+  "origin": {
+    "label": "pull request descriptions",
+    "url": "https://github.com/pulls?q=is%3Apr+author%3Adilipna"
+  },
+  "note": "Results I reported in my own pull requests, read from their descriptions.",
+  "files": {
+    "vllm-63079": {
+      "path": "pull/63079",
+      "file": "vllm-63079.json",
+      "sha256": "f9b13ae44c072107aede8c6e4ab5b42449133dc9f11e08ea675cf2cfedc0c8dc",
+      "source_sha256": "927c56400ee2a8b791e9a86a40481b3b98a320826cfb92b37a6985069a0afcc8",
+      "source_file": "vllm-63079.source.md",
+      "derived": "numbers in the PR description, parsed by scripts/vendor-data.ts",
+      "url": "https://github.com/vllm-project/vllm/pull/63079",
+      "url_label": "the description of vllm-project/vllm#63079"
+    },
+    "oumi-2774": {
+      "path": "pull/2774",
+      "file": "oumi-2774.json",
+      "sha256": "07b9629526e2d6ce0d4ea9cdd49d7035cabbf0405605a025054418c9065e01e0",
+      "source_sha256": "3b14a41a34a7565181e04129f6ca2de43352d38a267303f543e7c3d08334e2c2",
+      "source_file": "oumi-2774.source.md",
+      "derived": "arrival times in the PR description, parsed by scripts/vendor-data.ts",
+      "url": "https://github.com/oumi-ai/oumi/pull/2774",
+      "url_label": "the description of oumi-ai/oumi#2774"
+    }
+  }
+}

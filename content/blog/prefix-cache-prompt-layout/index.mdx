@@ -1,0 +1,61 @@
+---
+title: One line of metadata turned off vLLM's prefix cache
+summary: Putting a request ID and timestamp at the top of a prompt made time-to-first-token about five times slower, with prefix caching switched on the whole time. 720 measured requests, why it happens, and the one-line fix.
+date: 2026-12-22
+rank: 3
+tags: [llm-serving, kv-cache, benchmarking]
+resources: [vllm-prefix, sglang-paper, pagedattention, mooncake, lmcache]
+series: Inside an inference server
+part: 2
+---
+
+Here is a bug that produces no error, no warning and no failed request. Every response is correct. Everything is just much slower than it should be, and the prefix cache you switched on is quietly doing nothing.
+
+<TLDR>
+Same model, same 1,500-token shared prompt, prefix caching on. With a request ID and timestamp *before* the shared prompt, median time to first token was <Metric src="furnace/prefix-results" path="/C/p50" digits={0} unit="ms" /> and the cache reused <Metric src="furnace/prefix-results" path="/C/cache_rate" percent digits={0} /> of tokens. With the same metadata *after* it, TTFT was <Metric src="furnace/prefix-results" path="/D/p50" digits={0} unit="ms" /> and reuse was <Metric src="furnace/prefix-results" path="/D/cache_rate" percent digits={1} />.
+</TLDR>
+
+## How vLLM decides what to reuse
+
+Prefix caching lets requests that start the same way share the KV cache for that shared start, so the server only prefills what's new. vLLM does this per block of 16 tokens. Each block's cache key covers its own tokens *and* the key of the block before it, so a block can only be reused if everything before it is identical too.
+
+That chaining is what makes it safe: attention for token 500 depends on tokens 1 to 499. But it also means the first token that differs between two requests breaks every block after it. Put something unique at the very top of a prompt, and nothing after it can ever be reused. This is [documented behaviour](https://docs.vllm.ai/en/latest/design/prefix_caching/), not a bug in vLLM. The bug is in the prompt.
+
+Here is what the second of two requests can reuse, block by block, under three layouts:
+
+<PrefixCacheFigure />
+
+## The experiment
+
+I ran this in my Furnace project on the RTX 3050 Ti in my laptop: Qwen2.5-0.5B-Instruct on vLLM 0.30.0, one request at a time, 32 output tokens, temperature zero. The shared system prompt was a 1,500-token runbook, and each request added a different question. Four conditions:
+
+- A: no per-request metadata, prefix caching on
+- B: no metadata, prefix caching off
+- C: a request ID and timestamp *before* the runbook, caching on
+- D: the same metadata *after* the runbook, caching on
+
+Each condition got three fresh servers and 60 measured requests per server, after excluded warm-ups, with the order of conditions rotated between repeats. The server flags were identical except for the caching switch. All 720 measured requests succeeded.
+
+<TtftStripFigure />
+
+## What the numbers say
+
+Condition A is what prefix caching is supposed to look like: <Metric src="furnace/prefix-results" path="/A/p50" digits={0} unit="ms" /> median TTFT, with <Metric src="furnace/prefix-results" path="/A/cache_rate" percent digits={1} /> of prompt tokens served from cache. Turning the cache off (B) took it to <Metric src="furnace/prefix-results" path="/B/p50" digits={0} unit="ms" />.
+
+Condition C, with caching on, was no better than caching off: <Metric src="furnace/prefix-results" path="/C/p50" digits={0} unit="ms" />, and the cache hit nothing. One line of metadata at the top was enough. Moving that line to the end (D) brought TTFT back to <Metric src="furnace/prefix-results" path="/D/p50" digits={0} unit="ms" />, about 8 ms more than having no metadata at all, which is roughly the cost of prefilling its 67 extra tokens.
+
+The block model predicts the cache numbers almost exactly. The runbook plus chat template covers 94 full blocks, 1,504 tokens. In D, vLLM's own counters show 1,504 cached tokens per request out of about 1,600, which is 94.0%. In A, the same 1,504 out of about 1,533.
+
+## The messy parts
+
+Real runs are messier than tables. One cache-off server had a p95 of over three seconds while its two siblings stayed near 215 ms; it's in the chart, and nothing was removed. One server failed to start with a CUDA device-busy error and was retried identically. And the experiment's first runbook-length check failed before any measurement, so I corrected the protocol and recorded that too. Every one of those records is in the [results file](https://github.com/dilipna/Furnace4LLM/blob/61e38904571cb3c7433e277873346fbecaa73033/experiments/prefix-cache/results.md).
+
+<Caveat title="How far this generalises">
+One small model on one laptop GPU, one request at a time, independent synthetic questions and short fixed outputs. Laptop GPU clocks and WSL2 add variation, and C being slightly slower than B doesn't isolate any cache-lookup cost. The size of the effect will differ on your workload. The direction won't: unique text at the top of a prompt defeats block-level prefix caching by design.
+</Caveat>
+
+## The fix, and catching it before it ships
+
+Put everything that's shared first, and everything per-request last. Better still, if the model doesn't need the request ID or the timestamp to answer, don't send them at all: log them next to the request instead.
+
+The harder problem is noticing. Nothing fails when this regresses, so a normal test suite will never catch it. This is the case I built Furnace's prompt check for: it renders the prompts a pull request would send and fails when their shared prefix shrinks. Even that has a limit worth knowing. A text-only check can't tell whether the server has caching switched on at all, so it complements a latency test rather than replacing one.

@@ -1,5 +1,5 @@
 import { DraftBanner } from "@/components/article";
-import { Container, EmptyState, PageHeader } from "@/components/lists";
+import { Container, PageHeader } from "@/components/lists";
 import { getNowEntries } from "@/lib/content";
 import { monthYear } from "@/lib/format";
 import { loadNowBody } from "@/lib/mdx";
@@ -18,37 +18,20 @@ export default async function NowPage() {
   const LatestBody = bodies[0];
   return (
     <Container>
-      <PageHeader title="Now" eyebrow={latest ? monthYear(latest.month) : undefined}>
+      <PageHeader title={latest ? `Now, ${monthYear(latest.month)}` : "Now"}>
         <p>What I&apos;m working on and learning this month. Older months stay below, so this doubles as a learning log.</p>
       </PageHeader>
-      {latest && LatestBody ? (
-        <section aria-label={monthYear(latest.month)}>
-          {latest.draft ? <DraftBanner /> : null}
-          <div className="prose">
-            <LatestBody />
-          </div>
-        </section>
-      ) : (
-        <EmptyState>Nothing here yet.</EmptyState>
-      )}
-      {older.length ? (
-        <section aria-labelledby="archive" className="mt-16">
-          <h2 id="archive" className="eyebrow border-b border-line pb-2">
-            Earlier
-          </h2>
-          {older.map((e, i) => {
-            const Body = bodies[i + 1]!;
-            return (
-              <details key={e.month} id={e.month} className="border-b border-line py-4">
-                <summary className="cursor-pointer font-serif text-[1.15rem] font-semibold text-ink">{monthYear(e.month)}</summary>
-                <div className="prose mt-4">
-                  <Body />
-                </div>
-              </details>
-            );
-          })}
-        </section>
-      ) : null}
+      {latest?.draft ? <DraftBanner /> : null}
+      {LatestBody ? <LatestBody /> : <p>Nothing here yet.</p>}
+      {older.map((e, i) => {
+        const Body = bodies[i + 1]!;
+        return (
+          <section key={e.month} aria-labelledby={e.month}>
+            <h2 id={e.month}>{monthYear(e.month)}</h2>
+            <Body />
+          </section>
+        );
+      })}
     </Container>
   );
 }

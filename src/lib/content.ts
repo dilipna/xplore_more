@@ -49,6 +49,10 @@ export const PostFrontmatter = z
     featured: z.boolean().optional(),
     /** Orders posts published on the same day; lower comes first. */
     rank: z.number().int().min(1).optional(),
+    /** Reading order inside a series. */
+    part: z.number().int().min(1).optional(),
+    /** Ids from content/resources.yaml, listed under the post as further reading. */
+    resources: z.array(z.string()).default([]),
   })
   .strict();
 
@@ -58,6 +62,7 @@ export const NoteFrontmatter = z
     date: isoDate,
     tags: z.array(z.string()).min(1).max(4),
     summary: z.string().min(10).max(320).optional(),
+    resources: z.array(z.string()).default([]),
   })
   .strict();
 
@@ -91,6 +96,8 @@ export type Post = Analysis & {
   canonical?: string;
   featured: boolean;
   rank?: number;
+  part?: number;
+  resources: string[];
 };
 
 export type Note = Analysis & {
@@ -104,6 +111,7 @@ export type Note = Analysis & {
   date: string;
   tags: string[];
   summary: string;
+  resources: string[];
 };
 
 export type NowEntry = Analysis & {
@@ -355,7 +363,7 @@ export function seriesOf(post: Post): Post[] {
   if (!post.series) return [];
   return getPosts()
     .filter((p) => p.series === post.series)
-    .sort((a, b) => a.date.localeCompare(b.date));
+    .sort((a, b) => (a.part ?? 99) - (b.part ?? 99) || a.date.localeCompare(b.date));
 }
 
 export function relatedPosts(post: Post, limit = 3): Post[] {

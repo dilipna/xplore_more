@@ -18,7 +18,8 @@ const STUBS = Object.fromEntries(
   [
     "Metric", "Range", "Count", "Src", "OssCount", "OssStat", "PR", "Caveat", "Note", "TLDR", "Figure",
     "SearchEvalChart", "QueryTypeTable", "StallGapChart", "RouterLagSimulator", "ScoreTimelineChart",
-    "WireTable", "RrfPlayground",
+    "WireTable", "RrfPlayground", "KvCalculatorFigure", "PrefixCacheFigure", "TtftStripFigure", "SweepFigure",
+    "SchedulerFigure", "ArrivalFigure", "RequestAnatomy", "KvPerToken",
   ].map((k) => [k, stub]),
 );
 

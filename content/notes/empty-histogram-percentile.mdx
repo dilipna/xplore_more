@@ -1,0 +1,15 @@
+---
+title: A pod that had never served a request reported a 300 ms p99
+date: 2026-12-22
+tags: [llm-serving, observability]
+resources: [prom-histograms, sre-monitoring]
+summary: AIBrix exported latency percentiles for histograms with no observations, so idle and freshly restarted pods showed latencies nobody had measured.
+---
+
+AIBrix's gateway scrapes each inference engine's latency histograms and re-exports them with p50, p90 and p99 gauges, which end up on a Grafana dashboard. While reading that code, I noticed what the percentile function did with an empty histogram.
+
+To find a percentile, it walks the buckets until the cumulative count reaches the target. With no observations, every count is 0 and the target is 0, so the very first bucket already "reaches" it. The function returned that bucket's upper bound, with no error. For a histogram whose buckets start at 0.3 s, a pod that had never served a request reported p50 = p90 = p99 = 0.3 s.
+
+That's every pod that has just started, and every engine that has just restarted. A dashboard showing a latency for traffic that never happened is worse than a blank one, because it looks like data.
+
+The fix has two halves: the percentile function returns an error for an empty histogram, and the exporter deletes the gauge instead of publishing a made-up value. Deleting matters as much as skipping: when an engine restarts and its counters go back to zero, the old value has to disappear too. Each half has a test that fails if you revert it. It was merged as <PR repo="vllm-project/aibrix" n={3290} />.

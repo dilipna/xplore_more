@@ -1,6 +1,8 @@
 # Technical blog
 
-The source of my technical blog: long-form posts, short notes, a "now" page, and a ledger of my open-source pull requests. It's a fully static Next.js site.
+The source of my technical blog: long-form posts, short notes, a timeline, a library of papers, docs and essays, and a ledger of my open-source pull requests.
+
+The pages are plain HTML and CSS. Next.js generates them, then `scripts/plain-html.ts` removes React from every page with nothing interactive on it. JavaScript loads only for search, the lab, and posts with an interactive chart.
 
 Two rules shape most of the code:
 
@@ -26,7 +28,10 @@ pnpm build && pnpm e2e   # Playwright + axe at 1280 and 390 px
 | Post | `content/blog/<slug>/index.mdx` | the folder has no `.draft` suffix |
 | Note | `content/notes/<slug>.mdx` | the file has no `.draft` suffix |
 | Now | `content/now/YYYY-MM.mdx` | same |
+| Resource library | `content/resources.yaml` | listed in the file |
 | About and colophon prose | `content/pages/<name>.mdx` | same |
+
+To show library entries under a post or note as further reading, list their ids in its frontmatter: `resources: [pagedattention, gqa]`. An unknown id fails the build.
 
 Drafts (`<slug>.draft/`, `<name>.draft.mdx`) and per-draft `CHECKLIST.md` files are git-ignored and only render with `SHOW_DRAFTS=1`. To publish, rename the draft to drop `.draft`. CI fails if a draft is ever committed.
 

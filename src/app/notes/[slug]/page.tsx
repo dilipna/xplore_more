@@ -1,12 +1,12 @@
 import "katex/dist/katex.min.css";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DraftBanner, Dot, MetaLine, Neighbours, ReportIssue } from "@/components/article";
-import { Container, Tags } from "@/components/lists";
+import { DraftBanner, Neighbours, ReportIssue } from "@/components/article";
+import { Container, FurtherReading, Tags } from "@/components/lists";
 import { adjacent, getNote, getNotes } from "@/lib/content";
 import { longDate, rfc3339 } from "@/lib/format";
 import { loadNoteBody } from "@/lib/mdx";
 import { jsonLd, pageMeta, personJsonLd } from "@/lib/meta";
+import { resolveResources } from "@/lib/resources";
 import { site } from "@/site.config";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -50,29 +50,21 @@ export default async function NotePage({ params }: Props) {
             author: personJsonLd(),
           })}
         />
-        <header className="pb-6 pt-12 sm:pt-16">
-          <p className="eyebrow mb-4">
-            <Link href="/notes" className="hover:text-ink">
-              Notes
-            </Link>
+        <header>
+          <h1>{note.title}</h1>
+          <p>
+            <time dateTime={note.date}>{longDate(note.date)}</time>. Filed under <Tags tags={note.tags} />.
           </p>
-          <h1 className="font-serif text-[1.9rem] font-semibold leading-[1.2] tracking-tight text-ink text-balance sm:text-[2.2rem]">
-            {note.title}
-          </h1>
-          <MetaLine>
-            <time dateTime={note.date}>{longDate(note.date)}</time>
-            <Dot />
-            <span>{note.readingMinutes} min read</span>
-          </MetaLine>
-          <Tags tags={note.tags} className="mt-3" />
         </header>
         {note.draft ? <DraftBanner /> : null}
-        <div className="prose">
-          <Body />
-        </div>
-        <ReportIssue title={note.title} path={note.url} />
-        <Neighbours newer={newer} older={older} label="notes" />
+        <Body />
+        <FurtherReading items={resolveResources(note.resources, note.url)} />
       </article>
+      <footer data-no-print>
+        <hr />
+        <Neighbours newer={newer} older={older} label="notes" />
+        <ReportIssue title={note.title} path={note.url} />
+      </footer>
     </Container>
   );
 }

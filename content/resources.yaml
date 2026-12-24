@@ -1,0 +1,715 @@
+# The library: papers, docs, code and essays for the topics on this site.
+# Grouped on /resources by the first topic; listed on every topic page they name; and shown
+# under a post or note that lists their id in its `resources:` frontmatter.
+# "why" says what the resource is good for. Don't claim to have read something here that you haven't.
+
+# ------------------------------------------------------------ LLM serving
+- id: orca
+  title: "Orca: A Distributed Serving System for Transformer-Based Generative Models"
+  url: https://www.usenix.org/conference/osdi22/presentation/yu
+  by: Yu et al., OSDI 2022
+  kind: paper
+  topics: [llm-serving]
+  why: Where iteration-level scheduling, now called continuous batching, comes from. New requests join the batch between decode steps instead of waiting for the whole batch to finish.
+- id: pagedattention
+  title: Efficient Memory Management for Large Language Model Serving with PagedAttention
+  url: https://arxiv.org/abs/2309.06180
+  by: Kwon et al., 2023
+  kind: paper
+  topics: [llm-serving, kv-cache]
+  why: The vLLM paper. Stores the KV cache in fixed-size blocks, like pages of virtual memory, so little of it is wasted and requests can share blocks.
+- id: sglang-paper
+  title: "SGLang: Efficient Execution of Structured Language Model Programs"
+  url: https://arxiv.org/abs/2312.07104
+  by: Zheng et al., 2023
+  kind: paper
+  topics: [llm-serving, kv-cache]
+  why: Introduces RadixAttention, which keeps finished prompts in a radix tree so later requests can reuse any shared prefix.
+- id: sarathi
+  title: Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve
+  url: https://arxiv.org/abs/2403.02310
+  by: Agrawal et al., 2024
+  kind: paper
+  topics: [llm-serving]
+  why: Splits long prefills into chunks and mixes them with decodes, so one long prompt doesn't stall everybody else's stream.
+- id: distserve
+  title: "DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving"
+  url: https://arxiv.org/abs/2401.09670
+  by: Zhong et al., 2024
+  kind: paper
+  topics: [llm-serving, benchmarking]
+  why: Runs prefill and decode on separate GPUs, and argues for judging a server by goodput under latency targets instead of raw throughput.
+- id: splitwise
+  title: "Splitwise: Efficient generative LLM inference using phase splitting"
+  url: https://arxiv.org/abs/2311.18677
+  by: Patel et al., 2023
+  kind: paper
+  topics: [llm-serving]
+  why: Characterises how different prefill and decode are as workloads, then puts each phase on hardware that suits it.
+- id: mooncake
+  title: "Mooncake: A KVCache-centric Disaggregated Architecture for LLM Serving"
+  url: https://arxiv.org/abs/2407.00079
+  by: Qin et al., 2024
+  kind: paper
+  topics: [llm-serving, kv-cache]
+  why: The serving platform behind Kimi. Scheduling is built around where the KV cache already lives.
+- id: scaling-inference
+  title: Efficiently Scaling Transformer Inference
+  url: https://arxiv.org/abs/2211.05102
+  by: Pope et al., 2022
+  kind: paper
+  topics: [llm-serving]
+  why: An analytical model for partitioning large-model inference across chips, and the latency and cost tradeoffs that follow from it.
+- id: aibrix-paper
+  title: "AIBrix: Towards Scalable, Cost-Effective Large Language Model Inference Infrastructure"
+  url: https://arxiv.org/abs/2504.03648
+  by: The AIBrix Team, 2025
+  kind: paper
+  topics: [llm-serving]
+  why: The design behind the AIBrix control plane, including its LLM-aware routing and autoscaling.
+- id: spec-decoding
+  title: Fast Inference from Transformers via Speculative Decoding
+  url: https://arxiv.org/abs/2211.17192
+  by: Leviathan et al., 2022
+  kind: paper
+  topics: [llm-serving]
+  why: A small model drafts tokens and the large one checks them in parallel, with a rejection rule that leaves the output distribution unchanged.
+- id: spec-sampling
+  title: Accelerating Large Language Model Decoding with Speculative Sampling
+  url: https://arxiv.org/abs/2302.01318
+  by: Chen et al., 2023
+  kind: paper
+  topics: [llm-serving]
+  why: DeepMind's version of the same idea, published around the same time. Good for a second explanation of the acceptance rule.
+- id: eagle
+  title: "EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty"
+  url: https://arxiv.org/abs/2401.15077
+  by: Li et al., 2024
+  kind: paper
+  topics: [llm-serving]
+  why: Drafts at the feature level instead of the token level, using the target model's own hidden states.
+- id: medusa
+  title: "Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads"
+  url: https://arxiv.org/abs/2401.10774
+  by: Cai et al., 2024
+  kind: paper
+  topics: [llm-serving]
+  why: Adds extra decoding heads to the model itself, so there's no separate draft model to run.
+- id: anatomy-vllm
+  title: "Inside vLLM: Anatomy of a High-Throughput LLM Inference System"
+  url: https://www.aleksagordic.com/blog/vllm
+  by: Aleksa Gordić
+  kind: article
+  topics: [llm-serving, kv-cache]
+  why: A long walk through the engine, the scheduler, paged memory, prefix caching, speculative decoding and the distributed setup.
+- id: continuous-batching
+  title: Achieve 23x LLM Inference Throughput & Reduce p50 Latency
+  url: https://www.anyscale.com/blog/continuous-batching-llm-inference
+  by: Anyscale
+  kind: article
+  topics: [llm-serving]
+  why: The standard introduction to continuous batching, with diagrams of static and continuous batches side by side.
+- id: inference-arithmetic
+  title: Transformer Inference Arithmetic
+  url: https://kipp.ly/transformer-inference-arithmetic/
+  by: kipply
+  kind: article
+  topics: [llm-serving, kv-cache]
+  why: How to estimate memory, latency and communication cost from first principles, before running anything.
+- id: weng-inference
+  title: Large Transformer Model Inference Optimization
+  url: https://lilianweng.github.io/posts/2023-01-10-inference-optimization/
+  by: Lilian Weng
+  kind: article
+  topics: [llm-serving]
+  why: A survey of quantization, distillation, pruning, sparsity and architecture changes, with references for each.
+- id: scaling-book
+  title: How To Scale Your Model
+  url: https://jax-ml.github.io/scaling-book/
+  by: Google DeepMind
+  kind: book
+  topics: [llm-serving, training]
+  why: A free online book on what limits a transformer on real hardware, with chapters on both training and inference.
+- id: brrrr
+  title: Making Deep Learning Go Brrrr From First Principles
+  url: https://horace.io/brrr_intro.html
+  by: Horace He
+  kind: article
+  topics: [llm-serving, training]
+  why: Is it compute, memory bandwidth or overhead? A way of finding out what your GPU is actually waiting for.
+- id: vllm-arch
+  title: vLLM Architecture Overview
+  url: https://docs.vllm.ai/en/latest/design/arch_overview/
+  by: vLLM docs
+  kind: docs
+  topics: [llm-serving]
+  why: The map to read before opening the source. Which process does what, and where the engine and workers sit.
+- id: vllm-tuning
+  title: vLLM Optimization and Tuning
+  url: https://docs.vllm.ai/en/latest/configuration/optimization/
+  by: vLLM docs
+  kind: docs
+  topics: [llm-serving, kv-cache]
+  why: What preemption warnings mean, how chunked prefill is tuned, and which settings to change first.
+- id: vllm-spec
+  title: Speculative Decoding in vLLM
+  url: https://docs.vllm.ai/en/latest/features/speculative_decoding/
+  by: vLLM docs
+  kind: docs
+  topics: [llm-serving]
+  why: The draft methods vLLM supports and how to turn each one on.
+- id: vllm-repo
+  title: vllm-project/vllm
+  url: https://github.com/vllm-project/vllm
+  by: GitHub
+  kind: code
+  topics: [llm-serving]
+  why: The inference engine most of the serving posts here are about.
+- id: aibrix-repo
+  title: vllm-project/aibrix
+  url: https://github.com/vllm-project/aibrix
+  by: GitHub
+  kind: code
+  topics: [llm-serving]
+  why: Kubernetes infrastructure for running inference engines, including the gateway router I wrote about.
+- id: sglang-repo
+  title: sgl-project/sglang
+  url: https://github.com/sgl-project/sglang
+  by: GitHub
+  kind: code
+  topics: [llm-serving]
+  why: The other widely used open-source engine. Useful for seeing the same problems solved differently.
+
+# ------------------------------------------------------------ KV cache
+- id: gqa
+  title: "GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints"
+  url: https://arxiv.org/abs/2305.13245
+  by: Ainslie et al., 2023
+  kind: paper
+  topics: [kv-cache]
+  why: Groups of query heads share one key-value head. This is why the KV-head count, not the attention-head count, sets the cache size.
+- id: mqa
+  title: "Fast Transformer Decoding: One Write-Head is All You Need"
+  url: https://arxiv.org/abs/1911.02150
+  by: Noam Shazeer, 2019
+  kind: paper
+  topics: [kv-cache]
+  why: Multi-query attention, the extreme case with a single key-value head. Short, and the motivation is all memory bandwidth.
+- id: deepseek-v2
+  title: "DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model"
+  url: https://arxiv.org/abs/2405.04434
+  by: DeepSeek-AI, 2024
+  kind: paper
+  topics: [kv-cache]
+  why: Introduces multi-head latent attention, which stores a compressed version of keys and values. The simple cache-size formula doesn't apply to it.
+- id: mistral-7b
+  title: Mistral 7B
+  url: https://arxiv.org/abs/2310.06825
+  by: Jiang et al., 2023
+  kind: paper
+  topics: [kv-cache]
+  why: A short, readable example of sliding-window attention with a rolling cache.
+- id: streaming-llm
+  title: Efficient Streaming Language Models with Attention Sinks
+  url: https://arxiv.org/abs/2309.17453
+  by: Xiao et al., 2023
+  kind: paper
+  topics: [kv-cache]
+  why: What goes wrong when you evict the oldest tokens from the cache, and why keeping the first few fixes it.
+- id: kivi
+  title: "KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache"
+  url: https://arxiv.org/abs/2402.02750
+  by: Liu et al., 2024
+  kind: paper
+  topics: [kv-cache]
+  why: Shrinks the cache itself by quantizing it, treating keys and values differently because their values are distributed differently.
+- id: vllm-prefix
+  title: Automatic Prefix Caching in vLLM
+  url: https://docs.vllm.ai/en/latest/design/prefix_caching/
+  by: vLLM docs
+  kind: docs
+  topics: [kv-cache, llm-serving]
+  why: How blocks are hashed, matched and evicted. The page to read when a prompt that should hit the cache doesn't.
+- id: hf-kv-cache
+  title: Cache strategies
+  url: https://huggingface.co/docs/transformers/main/en/kv_cache
+  by: Hugging Face docs
+  kind: docs
+  topics: [kv-cache]
+  why: The cache classes in Transformers, for experimenting in a notebook without running a server.
+- id: lmcache
+  title: LMCache/LMCache
+  url: https://github.com/LMCache/LMCache
+  by: GitHub
+  kind: code
+  topics: [kv-cache]
+  why: Moves KV cache out of the GPU to CPU memory, disk or other machines, so it can be reused across requests and engines.
+
+# ------------------------------------------------------------ benchmarking
+- id: open-closed
+  title: "Open Versus Closed: A Cautionary Tale"
+  url: https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale
+  by: Schroeder, Wierman and Harchol-Balter, NSDI 2006
+  kind: paper
+  topics: [benchmarking]
+  why: A load generator that waits for each response measures a different system from one that doesn't. Still the clearest account of why.
+- id: tail-at-scale
+  title: The Tail at Scale
+  url: https://research.google/pubs/the-tail-at-scale/
+  by: Dean and Barroso, 2013
+  kind: paper
+  topics: [benchmarking]
+  why: Why rare slow responses dominate once a request fans out to many machines, and what to do about it.
+- id: etalon
+  title: "Etalon: Holistic Performance Evaluation Framework for LLM Inference Systems"
+  url: https://arxiv.org/abs/2407.07000
+  by: Agrawal et al., 2024
+  kind: paper
+  topics: [benchmarking, llm-serving]
+  why: Argues that TTFT, TPOT and normalised latency each hide something about streaming, and proposes metrics that catch stalls.
+- id: mlperf-inference
+  title: MLPerf Inference Benchmark
+  url: https://arxiv.org/abs/1911.02549
+  by: Reddi et al., 2019
+  kind: paper
+  topics: [benchmarking]
+  why: How an industry agreed on fair rules for comparing inference systems, including its offline and server scenarios.
+- id: measure-latency
+  title: How NOT to Measure Latency
+  url: https://www.youtube.com/watch?v=lJ8ydIuPFeU
+  by: Gil Tene, Strange Loop
+  kind: talk
+  topics: [benchmarking]
+  why: Coordinated omission, bad percentiles, and how load testers end up reporting better latency than users see.
+- id: nim-metrics
+  title: LLM benchmarking metrics
+  url: https://docs.nvidia.com/nim/benchmarking/llm/latest/metrics.html
+  by: NVIDIA NIM docs
+  kind: docs
+  topics: [benchmarking, llm-serving]
+  why: Definitions of TTFT, inter-token latency and throughput, with a warning that tools compute them differently.
+- id: databricks-inference
+  title: LLM Inference Performance Engineering Best Practices
+  url: https://www.databricks.com/blog/llm-inference-performance-engineering-best-practices
+  by: Databricks
+  kind: article
+  topics: [benchmarking, llm-serving]
+  why: A practical account of the main latency metrics and why memory bandwidth predicts token speed so well.
+- id: guidellm
+  title: vllm-project/guidellm
+  url: https://github.com/vllm-project/guidellm
+  by: GitHub
+  kind: code
+  topics: [benchmarking]
+  why: A load tester for LLM servers from the vLLM project.
+- id: aiperf
+  title: ai-dynamo/aiperf
+  url: https://github.com/ai-dynamo/aiperf
+  by: GitHub
+  kind: code
+  topics: [benchmarking]
+  why: A benchmarking tool for generative AI servers. Its source is a good place to see how each metric is computed.
+
+# ------------------------------------------------------------ retrieval
+- id: rrf-paper
+  title: Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods
+  url: https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf
+  by: Cormack, Clarke and Büttcher, SIGIR 2009
+  kind: paper
+  topics: [retrieval]
+  why: Two pages. Combines rankings using only positions, so you never have to compare scores from different systems.
+- id: hnsw
+  title: Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs
+  url: https://arxiv.org/abs/1603.09320
+  by: Malkov and Yashunin, 2016
+  kind: paper
+  topics: [retrieval]
+  why: The graph index behind most vector search, pgvector's included. Explains what M and ef actually control.
+- id: beir
+  title: "BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models"
+  url: https://arxiv.org/abs/2104.08663
+  by: Thakur et al., 2021
+  kind: paper
+  topics: [retrieval, evaluation]
+  why: Tested retrievers outside their training domain and found plain BM25 hard to beat.
+- id: dpr
+  title: Dense Passage Retrieval for Open-Domain Question Answering
+  url: https://arxiv.org/abs/2004.04906
+  by: Karpukhin et al., 2020
+  kind: paper
+  topics: [retrieval]
+  why: The two-encoder setup that most embedding search still follows, and why hard negatives matter in training.
+- id: colbert
+  title: "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT"
+  url: https://arxiv.org/abs/2004.12832
+  by: Khattab and Zaharia, 2020
+  kind: paper
+  topics: [retrieval]
+  why: Keeps one vector per token and compares them late, a middle ground between embeddings and a cross-encoder.
+- id: rag-paper
+  title: Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks
+  url: https://arxiv.org/abs/2005.11401
+  by: Lewis et al., 2020
+  kind: paper
+  topics: [retrieval]
+  why: The paper that named RAG. The original trained the retriever and generator together, unlike most systems called RAG today.
+- id: c-pack
+  title: "C-Pack: Packed Resources For General Chinese Embeddings"
+  url: https://arxiv.org/abs/2309.07597
+  by: Xiao et al., 2023
+  kind: paper
+  topics: [retrieval]
+  why: The paper behind the BGE embedding models, the family my news search uses.
+- id: lambdamart
+  title: "From RankNet to LambdaRank to LambdaMART: An Overview"
+  url: https://www.microsoft.com/en-us/research/publication/from-ranknet-to-lambdarank-to-lambdamart-an-overview/
+  by: Christopher Burges, 2010
+  kind: paper
+  topics: [retrieval]
+  why: Derives the learning-to-rank method step by step, from a pairwise loss to boosted trees that target nDCG.
+- id: contextual-retrieval
+  title: Contextual Retrieval
+  url: https://www.anthropic.com/news/contextual-retrieval
+  by: Anthropic
+  kind: article
+  topics: [retrieval]
+  why: Adds a sentence of context to each chunk before indexing it, and measures embeddings, BM25 and reranking separately.
+- id: pg-fts
+  title: "PostgreSQL: Full Text Search"
+  url: https://www.postgresql.org/docs/current/textsearch.html
+  by: PostgreSQL docs
+  kind: docs
+  topics: [retrieval, data]
+  why: Everything from parsing to ranking, including how each query function combines search terms.
+- id: pgvector
+  title: pgvector/pgvector
+  url: https://github.com/pgvector/pgvector
+  by: GitHub
+  kind: code
+  topics: [retrieval, data]
+  why: Vector search inside Postgres. The README covers index choice, filtering and hybrid search.
+
+# ------------------------------------------------------------ evaluation
+- id: error-bars
+  title: "Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations"
+  url: https://arxiv.org/abs/2411.00640
+  by: Evan Miller, 2024
+  kind: paper
+  topics: [evaluation]
+  why: Treats eval questions as a sample, then shows how to get standard errors, compare two models on the same questions and size an eval.
+- id: llm-judge
+  title: Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena
+  url: https://arxiv.org/abs/2306.05685
+  by: Zheng et al., 2023
+  kind: paper
+  topics: [evaluation]
+  why: How far a model's judgments agree with people's, and the position, verbosity and self-preference biases to watch for.
+- id: hamel-evals
+  title: Your AI Product Needs Evals
+  url: https://hamel.dev/blog/posts/evals/
+  by: Hamel Husain
+  kind: article
+  topics: [evaluation]
+  why: A practical order to do things in, from assertions, to human and model review, to A/B tests.
+- id: rules-of-ml
+  title: "Rules of Machine Learning: Best Practices for ML Engineering"
+  url: https://developers.google.com/machine-learning/guides/rules-of-ml
+  by: Martin Zinkevich, Google
+  kind: article
+  topics: [evaluation]
+  why: Forty-three short rules. Many are about metrics, baselines and training-serving skew.
+- id: lm-eval
+  title: EleutherAI/lm-evaluation-harness
+  url: https://github.com/EleutherAI/lm-evaluation-harness
+  by: GitHub
+  kind: code
+  topics: [evaluation]
+  why: A common framework for running language-model benchmarks the same way each time.
+
+# ------------------------------------------------------------ training
+- id: attention
+  title: Attention Is All You Need
+  url: https://arxiv.org/abs/1706.03762
+  by: Vaswani et al., 2017
+  kind: paper
+  topics: [training]
+  why: The transformer paper.
+- id: illustrated-transformer
+  title: The Illustrated Transformer
+  url: https://jalammar.github.io/illustrated-transformer/
+  by: Jay Alammar
+  kind: article
+  topics: [training]
+  why: The same architecture in pictures. Pairs well with the paper.
+- id: zero-to-hero
+  title: "Neural Networks: Zero to Hero"
+  url: https://karpathy.ai/zero-to-hero.html
+  by: Andrej Karpathy
+  kind: course
+  topics: [training]
+  why: Video lectures that build backpropagation, then language models, up to a small GPT, all in code.
+- id: d2l
+  title: Dive into Deep Learning
+  url: https://d2l.ai/
+  by: Zhang, Lipton, Li and Smola
+  kind: book
+  topics: [training]
+  why: A free textbook where every section is also a runnable notebook.
+- id: ultrascale
+  title: The Ultra-Scale Playbook
+  url: https://huggingface.co/spaces/nanotron/ultrascale-playbook
+  by: Hugging Face
+  kind: book
+  topics: [training]
+  why: How training is spread over many GPUs, covering data, tensor, pipeline and context parallelism with measurements.
+- id: zero
+  title: "ZeRO: Memory Optimizations Toward Training Trillion Parameter Models"
+  url: https://arxiv.org/abs/1910.02054
+  by: Rajbhandari et al., 2019
+  kind: paper
+  topics: [training]
+  why: Splits optimizer state, gradients and parameters across workers instead of copying them to each. The idea behind DeepSpeed and FSDP.
+- id: flash-attention
+  title: "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness"
+  url: https://arxiv.org/abs/2205.14135
+  by: Dao et al., 2022
+  kind: paper
+  topics: [training, llm-serving]
+  why: Computes exact attention without writing the full attention matrix to GPU memory. The bottleneck was reads and writes, not arithmetic.
+- id: lora
+  title: "LoRA: Low-Rank Adaptation of Large Language Models"
+  url: https://arxiv.org/abs/2106.09685
+  by: Hu et al., 2021
+  kind: paper
+  topics: [training]
+  why: Freezes the model and trains small low-rank matrices beside it.
+- id: torchtitan
+  title: pytorch/torchtitan
+  url: https://github.com/pytorch/torchtitan
+  by: GitHub
+  kind: code
+  topics: [training]
+  why: PyTorch's own reference for large-scale training, and more readable than most training stacks.
+
+# ------------------------------------------------------------ agents
+- id: effective-agents
+  title: Building Effective AI Agents
+  url: https://www.anthropic.com/engineering/building-effective-agents
+  by: Anthropic
+  kind: article
+  topics: [agents]
+  why: Separates workflows from agents and argues for starting with the simplest thing that works.
+- id: react
+  title: "ReAct: Synergizing Reasoning and Acting in Language Models"
+  url: https://arxiv.org/abs/2210.03629
+  by: Yao et al., 2022
+  kind: paper
+  topics: [agents]
+  why: The loop of thinking, calling a tool and reading the result that most agent frameworks are built on.
+- id: indirect-injection
+  title: "Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection"
+  url: https://arxiv.org/abs/2302.12173
+  by: Greshake et al., 2023
+  kind: paper
+  topics: [agents]
+  why: Shows that instructions hidden in the data an agent reads can take it over.
+- id: lethal-trifecta
+  title: "The lethal trifecta for AI agents: private data, untrusted content, and external communication"
+  url: https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/
+  by: Simon Willison
+  kind: article
+  topics: [agents]
+  why: A test you can apply to any agent design. Having any two of the three is manageable; all three together leaks data.
+- id: mcp-spec
+  title: Model Context Protocol specification
+  url: https://modelcontextprotocol.io/specification/latest
+  by: modelcontextprotocol.io
+  kind: docs
+  topics: [agents]
+  why: The protocol for connecting models to tools and data sources, from the source.
+- id: asyncio-tasks
+  title: Coroutines and tasks
+  url: https://docs.python.org/3/library/asyncio-task.html
+  by: Python docs
+  kind: docs
+  topics: [agents, llm-serving]
+  why: Cancellation, timeouts and task groups, which is where most async LLM client bugs live.
+- id: dbos-docs
+  title: DBOS documentation
+  url: https://docs.dbos.dev/
+  by: DBOS docs
+  kind: docs
+  topics: [agents, data]
+  why: Durable workflows stored in a database, so a crashed run resumes where it stopped.
+
+# ------------------------------------------------------------ observability
+- id: prom-histograms
+  title: Histograms and summaries
+  url: https://prometheus.io/docs/practices/histograms/
+  by: Prometheus docs
+  kind: docs
+  topics: [observability, benchmarking]
+  why: How a percentile is estimated from buckets, how wrong it can be, and why you can't average percentiles.
+- id: sre-monitoring
+  title: Monitoring Distributed Systems
+  url: https://sre.google/sre-book/monitoring-distributed-systems/
+  by: Google SRE book
+  kind: book
+  topics: [observability]
+  why: The four golden signals, and how to decide what deserves to wake somebody up.
+- id: vllm-metrics
+  title: Metrics in vLLM
+  url: https://docs.vllm.ai/en/latest/design/metrics.html
+  by: vLLM docs
+  kind: docs
+  topics: [observability, llm-serving]
+  why: What each vLLM metric means and the design reasons behind it.
+- id: otel-genai
+  title: open-telemetry/semantic-conventions-genai
+  url: https://github.com/open-telemetry/semantic-conventions-genai
+  by: GitHub
+  kind: docs
+  topics: [observability]
+  why: The shared names for spans and metrics around model calls. It moved here from the main OpenTelemetry docs.
+
+# ------------------------------------------------------------ data
+- id: ddia
+  title: Designing Data-Intensive Applications
+  url: https://dataintensive.net/
+  by: Martin Kleppmann
+  kind: book
+  topics: [data]
+  why: Storage, replication, transactions and streams, explained through the failures each design has to survive.
+- id: use-the-index
+  title: Use The Index, Luke
+  url: https://use-the-index-luke.com/
+  by: Markus Winand
+  kind: book
+  topics: [data]
+  why: A free book on SQL indexing for developers rather than database administrators.
+- id: pg-explain
+  title: "PostgreSQL: Using EXPLAIN"
+  url: https://www.postgresql.org/docs/current/using-explain.html
+  by: PostgreSQL docs
+  kind: docs
+  topics: [data]
+  why: How to read a query plan, with worked examples that build up from a single scan.
+- id: sqlite-dates
+  title: SQLite Date And Time Functions
+  url: https://sqlite.org/lang_datefunc.html
+  by: SQLite docs
+  kind: docs
+  topics: [data]
+  why: The reference for unixepoch() and its modifiers, including subsec.
+
+# ------------------------------------------------------------ energy
+- id: power-hungry
+  title: "Power Hungry Processing: Watts Driving the Cost of AI Deployment?"
+  url: https://arxiv.org/abs/2311.16863
+  by: Luccioni, Jernite and Strubell, 2023
+  kind: paper
+  topics: [energy]
+  why: Measures the energy that inference uses across many models and tasks, instead of only counting training.
+- id: zeus
+  title: The Zeus Project
+  url: https://ml.energy/zeus/
+  by: ML.ENERGY
+  kind: code
+  topics: [energy]
+  why: A library for measuring and reducing the energy that deep-learning workloads use.
+- id: codecarbon
+  title: mlco2/codecarbon
+  url: https://github.com/mlco2/codecarbon
+  by: GitHub
+  kind: code
+  topics: [energy]
+  why: Estimates the emissions of a piece of code from its power draw and the local grid.
+
+# ------------------------------------------------------------ open source
+- id: how-to-contribute
+  title: How to Contribute to Open Source
+  url: https://opensource.guide/how-to-contribute/
+  by: Open Source Guides
+  kind: article
+  topics: [open-source]
+  why: Finding a project, reading its rules and opening a first pull request.
+- id: eng-practices
+  title: Google Engineering Practices Documentation
+  url: https://google.github.io/eng-practices/
+  by: Google
+  kind: docs
+  topics: [open-source]
+  why: What reviewers look for, and how to write a change that's easy to review. The case for small ones is here too.
+
+# ------------------------------------------------------------ nlp
+- id: slp3
+  title: Speech and Language Processing, 3rd edition draft
+  url: https://web.stanford.edu/~jurafsky/slp3/
+  by: Dan Jurafsky and James H. Martin
+  kind: book
+  topics: [nlp]
+  why: The standard NLP textbook, free online and still being updated.
+- id: tr29
+  title: "UAX #29: Unicode Text Segmentation"
+  url: https://unicode.org/reports/tr29/
+  by: Unicode Consortium
+  kind: docs
+  topics: [nlp]
+  why: The rules for where characters, words and sentences begin and end across scripts.
+- id: minbpe
+  title: karpathy/minbpe
+  url: https://github.com/karpathy/minbpe
+  by: GitHub
+  kind: code
+  topics: [nlp, training]
+  why: Byte-pair encoding in a small amount of clean code.
+
+# ------------------------------------------------------------ tooling
+- id: missing-semester
+  title: The Missing Semester of Your CS Education
+  url: https://missing.csail.mit.edu/
+  by: MIT
+  kind: course
+  topics: [tooling]
+  why: Shell, editors, Git, debugging and the other things classes assume you already know.
+- id: pro-git
+  title: Pro Git
+  url: https://git-scm.com/book/en/v2
+  by: Scott Chacon and Ben Straub
+  kind: book
+  topics: [tooling, open-source]
+  why: The free Git book. The chapter on internals makes the rest make sense.
+- id: gitattributes
+  title: gitattributes
+  url: https://git-scm.com/docs/gitattributes
+  by: Git docs
+  kind: docs
+  topics: [tooling]
+  why: How to pin line endings per file, so a checkout on Windows matches one on Linux byte for byte.
+- id: msys2-paths
+  title: MSYS2 Filesystem Paths
+  url: https://www.msys2.org/docs/filesystem-paths/
+  by: MSYS2 docs
+  kind: docs
+  topics: [tooling]
+  why: Exactly when Git Bash rewrites an argument into a Windows path, and how to stop it.
+
+# ------------------------------------------------------------ web
+- id: mdn-sse
+  title: Using server-sent events
+  url: https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events
+  by: MDN
+  kind: docs
+  topics: [web, benchmarking]
+  why: The wire format that most LLM APIs stream tokens over.
+
+# ------------------------------------------------------------ people (no topic: listed at the end)
+- { id: blog-weng, title: "Lil'Log", url: "https://lilianweng.github.io/", by: Lilian Weng, kind: blog, topics: [], why: "Long, heavily referenced surveys of one ML topic at a time." }
+- { id: blog-willison, title: "Simon Willison's Weblog", url: "https://simonwillison.net/", by: Simon Willison, kind: blog, topics: [], why: "Daily notes on LLMs and tools, and a model for keeping a public learning log." }
+- { id: blog-karpathy, title: "Andrej Karpathy blog", url: "https://karpathy.github.io/", by: Andrej Karpathy, kind: blog, topics: [], why: "Essays that explain a system by building a small one." }
+- { id: blog-raschka, title: "Ahead of AI", url: "https://magazine.sebastianraschka.com/", by: Sebastian Raschka, kind: blog, topics: [], why: "Architecture comparisons and research roundups, with clear diagrams." }
+- { id: blog-huyen, title: "Chip Huyen's blog", url: "https://huyenchip.com/blog/", by: Chip Huyen, kind: blog, topics: [], why: "ML systems in production." }
+- { id: blog-yan, title: "eugeneyan.com", url: "https://eugeneyan.com/", by: Eugene Yan, kind: blog, topics: [], why: "Recommendation, search and LLM evaluation from an applied point of view." }
+- { id: blog-luu, title: "danluu.com", url: "https://danluu.com/", by: Dan Luu, kind: blog, topics: [], why: "Careful measurement of things people usually argue about. Also proof that a plain page is enough." }
+- { id: blog-vllm, title: "vLLM Blog", url: "https://vllm.ai/blog", by: vLLM project, kind: blog, topics: [], why: "Release notes and design write-ups from the engine's maintainers." }
+- { id: blog-lmsys, title: "LMSYS Blog", url: "https://www.lmsys.org/blog/", by: LMSYS Org, kind: blog, topics: [], why: "Where many SGLang and evaluation results are first written up." }

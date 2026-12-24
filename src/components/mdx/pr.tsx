@@ -8,15 +8,11 @@ export function PR({ repo, n, label }: { repo: string; n: number; label?: string
     throw new Error(`<PR repo="${repo}" n={${n}} />: not in content/oss/contributions.yaml (add it, then run oss-sync)`);
   }
   return (
-    <a
-      className="pr-chip inline-flex items-baseline gap-1.5 whitespace-nowrap font-sans text-[0.88em] no-underline"
-      href={c.url}
-      title={c.title}
-    >
-      <StatusChip status={c.status} className="relative -top-px self-center" />
-      <span className="font-medium text-accent underline decoration-accent/40 underline-offset-2">
+    <>
+      <a href={c.url} title={c.title}>
         {label ?? `${repo.split("/")[1]}#${n}`}
-      </span>
-    </a>
+      </a>{" "}
+      (<StatusChip status={c.status} />)
+    </>
   );
 }

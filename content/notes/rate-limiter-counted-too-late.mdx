@@ -1,0 +1,16 @@
+---
+title: A rate limit of 3 per minute that let 30 requests through in 4 seconds
+date: 2026-12-22
+tags: [llm-serving, agents]
+summary: Oumi's client-side limiter only counted a request once its response came back, so a burst sailed past it while the window still looked empty.
+---
+
+Oumi's remote inference engine has a `requests_per_minute` setting, which you'd use to stay under a provider's rate limit. I set it to 3, started 30 conversations, and logged when each request actually reached the server.
+
+<ArrivalFigure />
+
+All 30 arrived in the first four seconds. The limiter decided from the requests in its sliding window, but a request only entered the window when its response came back with token usage. Requests still in flight weren't counted, and neither were failed attempts, retries or responses without usage. On top of that, every conversation waited on the limiter *before* taking a worker, so all 30 passed it at time zero, while the window was empty, and then queued for the 10 workers.
+
+The fix counts a request the moment the limiter lets it through, under the same lock it reads the window with, and waits on the limiter only once a worker is ready to send. Token usage is still recorded when the response arrives, for the token-per-minute limits. With the fix, 3 requests arrived at 0 s, 3 at 60 s and 3 at 120 s. Merged as <PR repo="oumi-ai/oumi" n={2774} />.
+
+The general shape of this bug is worth remembering: a limiter that counts completions instead of starts will always let a burst through, because a burst is exactly the case where nothing has completed yet.

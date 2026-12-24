@@ -33,9 +33,12 @@ async function overflowing(page: Page) {
   });
 }
 
-test("every page in the sitemap loads, passes axe and fits the viewport", async ({ page }) => {
+// Split into independent shards so workers can share the pages; together they cover every one.
+const SHARDS = 6;
+for (let shard = 0; shard < SHARDS; shard++)
+test(`every page in the sitemap loads, passes axe and fits the viewport (${shard + 1}/${SHARDS})`, async ({ page }) => {
   test.setTimeout(240_000);
-  // Record layout shifts from the very first paint, before fonts swap or React hydrates.
+  // Record layout shifts from the very first paint, before React hydrates.
   await page.addInitScript(() => {
     const w = window as unknown as { __cls: number };
     w.__cls = 0;
@@ -48,8 +51,9 @@ test("every page in the sitemap loads, passes axe and fits the viewport", async 
   // The search index also lists drafts when they're visible locally, which the sitemap never does.
   const index = (await (await page.request.get("/search.json")).json()) as Array<{ type: string; url: string }>;
   const content = index.filter((d) => d.type === "post" || d.type === "note").map((d) => d.url);
-  const paths = [...new Set([...(await sitemapPaths(page)), ...content]), "/this-page-does-not-exist"];
-  expect(paths.length).toBeGreaterThan(5);
+  const all = [...new Set([...(await sitemapPaths(page)), ...content]), "/this-page-does-not-exist"];
+  expect(all.length).toBeGreaterThan(SHARDS);
+  const paths = all.filter((_, i) => i % SHARDS === shard);
   for (const path of paths) {
     const errors: string[] = [];
     page.removeAllListeners("pageerror");
@@ -79,72 +83,61 @@ test("every page in the sitemap loads, passes axe and fits the viewport", async 
   }
 });
 
-test("dark theme also passes axe on the home page and a post", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+test("dark mode follows the system and passes axe", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
   const index = (await (await page.request.get("/search.json")).json()) as Array<{ type: string; url: string }>;
   const posts = index.filter((d) => d.type === "post").map((d) => d.url);
-  for (const path of ["/", "/open-source", ...posts.slice(0, 1)]) {
+  for (const path of ["/", "/open-source", "/resources", "/lab", ...posts.slice(0, 1)]) {
     await page.goto(path);
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor), path).toBe("rgb(18, 18, 18)");
     const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
     expect(axe.violations.map((v) => v.id), `axe (dark) on ${path}`).toEqual([]);
   }
 });
 
-test("the theme is applied before first paint and persists", async ({ page }) => {
-  await page.addInitScript(() => {
-    if (!sessionStorage.getItem("seeded")) {
-      localStorage.setItem("theme", "dark");
-      sessionStorage.setItem("seeded", "1");
-    }
-    // Record the theme at the moment the DOM is parsed, before React hydrates.
-    document.addEventListener("DOMContentLoaded", () => {
-      (window as unknown as { __themeAtParse: string }).__themeAtParse = document.documentElement.dataset.theme ?? "";
-    });
-  });
-  await page.goto("/");
-  expect(await page.evaluate(() => (window as unknown as { __themeAtParse: string }).__themeAtParse)).toBe("dark");
-
-  await page.getByRole("button", { name: "Toggle dark theme" }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+test("pages with nothing interactive ship no JavaScript", async ({ page }) => {
+  for (const path of ["/", "/blog", "/notes", "/timeline", "/resources", "/topics", "/open-source", "/about", "/now", "/blog/open-source-lessons"]) {
+    const html = await (await page.request.get(path)).text();
+    const scripts = [...html.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1]!).filter((a) => !a.includes("application/ld+json"));
+    expect(scripts, path).toEqual([]);
+    expect(html, path).toMatch(/<head>.*<link rel="icon".*<\/head>/s);
+  }
 });
 
-test("search finds pages and posts from the keyboard", async ({ page }) => {
-  await page.goto("/");
-  await page.waitForLoadState("networkidle");
-  await page.keyboard.press("Control+K");
-  const input = page.getByRole("combobox", { name: "Search" });
-  await expect(input).toBeFocused();
-  await input.fill("open source");
-  await expect(page.getByRole("option").first()).toContainText(/open source/i);
+test("interactive pages still hydrate", async ({ page }) => {
+  await page.goto("/lab");
+  const radio = page.getByRole("radio", { checked: false }).first();
+  const name = await radio.textContent();
+  await expect(async () => {
+    await page.getByRole("radio", { name: name!.trim(), exact: true }).first().click();
+    await expect(page.getByRole("radio", { name: name!.trim(), exact: true }).first()).toBeChecked({ timeout: 500 });
+  }).toPass();
+});
+
+test("search finds pages, posts and resources", async ({ page }) => {
+  await page.goto("/search");
+  const input = page.getByRole("searchbox");
+  await input.fill("PagedAttention");
+  await expect(page.locator("main li a").first()).toContainText("PagedAttention");
+  await expect(page.getByRole("status")).toContainText(/result/);
 
   const index = (await (await page.request.get("/search.json")).json()) as Array<{ type: string; title: string; url: string }>;
-  const post = index.find((d) => d.type === "post");
-  if (post) {
-    await input.fill(post.title.split(" ").slice(0, 3).join(" "));
-    await expect(page.getByRole("option").first()).toContainText(post.title.split(" ")[0]!);
-  }
-  await input.fill("open source");
-  await expect(page.getByRole("option").first()).toContainText(/open source/i);
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/open-source$/);
+  const post = index.find((d) => d.type === "post")!;
+  await input.fill(post.title);
+  await expect(page.locator("main li a").first()).toHaveText(post.title);
+  await page.locator("main li a").first().click();
+  await expect(page).toHaveURL(new RegExp(`${post.url}$`));
+
+  await page.goto("/search?q=open+source");
+  await expect(page.locator("main li a").first()).toBeVisible();
 });
 
-test("j and k move through a list", async ({ page, isMobile }) => {
-  test.skip(isMobile, "keyboard shortcuts are a desktop feature");
-  await page.goto("/open-source");
-  await page.waitForLoadState("networkidle");
-  await page.locator("body").click({ position: { x: 5, y: 5 } });
-  await page.keyboard.press("j");
-  const first = await page.evaluate(() => document.activeElement?.getAttribute("href"));
-  expect(first).toBeTruthy();
-  await page.keyboard.press("j");
-  const second = await page.evaluate(() => document.activeElement?.getAttribute("href"));
-  expect(second).not.toBe(first);
-  await page.keyboard.press("k");
-  expect(await page.evaluate(() => document.activeElement?.getAttribute("href"))).toBe(first);
+test("every #anchor link on the long index pages has a target", async ({ page }) => {
+  for (const path of ["/resources", "/timeline", "/lab", "/blog/aibrix-router-lag"]) {
+    await page.goto(path);
+    const missing = await page.$$eval('a[href^="#"]', (as) => as.map((a) => a.getAttribute("href")!.slice(1)).filter((id) => !document.getElementById(id)));
+    expect(missing, path).toEqual([]);
+  }
 });
 
 test("feeds, robots and the search index are served", async ({ page }) => {

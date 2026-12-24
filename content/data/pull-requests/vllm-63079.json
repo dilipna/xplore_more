@@ -1,0 +1,30 @@
+{
+  "simulator": {
+    "scenarios": 48,
+    "preemptions_main": 931,
+    "preemptions_pr": 762,
+    "change": -0.18152524167561762
+  },
+  "gpu": {
+    "main": {
+      "runs": 2,
+      "tok_s": {
+        "mean": 783.2,
+        "lo": 775,
+        "hi": 791.5
+      },
+      "preemptions": 72.5
+    },
+    "pr": {
+      "runs": 3,
+      "tok_s": {
+        "mean": 807.3,
+        "lo": 803.8,
+        "hi": 814.3
+      },
+      "preemptions": 54
+    },
+    "tok_s_change": 0.030771195097037674,
+    "preemptions_change": -0.25517241379310346
+  }
+}

@@ -25,8 +25,10 @@ jobs:
             --accept 200,206,429
             --exclude-loopback
             --exclude linkedin\.com
+            --exclude microsoft\.com/en-us/research
             --exclude-path content/data
             './content/**/*.mdx'
+            ./content/resources.yaml
             './content/**/*.yaml'
             './content/oss/snapshot.json'
             './src/**/*.ts'

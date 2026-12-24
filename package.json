@@ -12,7 +12,7 @@
   "scripts": {
     "dev": "next dev",
     "dev:drafts": "node scripts/with-env.ts SHOW_DRAFTS=1 -- next dev",
-    "build": "next build",
+    "build": "next build && node scripts/plain-html.ts",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

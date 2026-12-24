@@ -1,0 +1,61 @@
+{
+  "set": "furnace",
+  "repo": "dilipna/Furnace4LLM",
+  "commit": "61e38904571cb3c7433e277873346fbecaa73033",
+  "note": "vLLM experiments on one 4 GB laptop GPU (RTX 3050 Ti): prefix caching, KV cache size, and a serving sweep.",
+  "files": {
+    "prefix-results": {
+      "path": "experiments/prefix-cache/results.json",
+      "file": "prefix-results.json",
+      "sha256": "53ea87ee4ab120069f61c57bcfab9004b1680cfb4d9af7b63fa9edf7e8b90e71",
+      "source_sha256": "53ea87ee4ab120069f61c57bcfab9004b1680cfb4d9af7b63fa9edf7e8b90e71"
+    },
+    "prefix-requests": {
+      "path": "experiments/prefix-cache/results.md",
+      "file": "prefix-requests.json",
+      "sha256": "b8220e18d9bd56979ff597b1073ba7bce09d4b168322ea91f0c732f5ef79857b",
+      "source_sha256": "8dbb8299054e436458f1655c92fc099c616cd3527afe8b53fd529249ed3184f2",
+      "derived": "raw request logs of the 12 measured runs, parsed by scripts/vendor-data.ts"
+    },
+    "sweep": {
+      "path": "bench/results/2026-10-06/rq4/rq4.json",
+      "file": "sweep.json",
+      "sha256": "f5b02fed40541d3b861d7a5a90c8c72c42c1326ea31aab229c872a6601d8385b",
+      "source_sha256": "f5b02fed40541d3b861d7a5a90c8c72c42c1326ea31aab229c872a6601d8385b"
+    },
+    "kv-log-a": {
+      "path": "experiments/prefix-cache/runs/2026-10-19-small-model-v2/r1-A-attempt1/runtime-excerpt.txt",
+      "file": "kv-log-a.json",
+      "sha256": "ffe4b23777ea11fd2459e748516853c7c25cf8e34e8a5808ceeb01cea2a3ce2f",
+      "source_sha256": "7d3eb8ab6051ef1d6215b48b77d9ced63a34936bdb95a4862d66cf8cebcf7d6c",
+      "derived": "vLLM log lines parsed by scripts/vendor-data.ts",
+      "lines": {
+        "/available_gib": 2,
+        "/kv_tokens": 3
+      }
+    },
+    "kv-log-b": {
+      "path": "experiments/gpu-pressure/runs/2026-12-04-smoke/server.log",
+      "file": "kv-log-b.json",
+      "sha256": "65e82201f1e2cd72f609a536fa3bf1128ba41bd94d34d75ee6d232c992f75a95",
+      "source_sha256": "84aaadf647c82a3c85509e21c387005e9bc33c1d5ff64fd4bfbc46cc1799b02a",
+      "derived": "vLLM log lines parsed by scripts/vendor-data.ts",
+      "lines": {
+        "/available_gib": 31,
+        "/kv_tokens": 32
+      }
+    },
+    "kv-occupancy": {
+      "path": "experiments/gpu-pressure/runs/2026-12-04-smoke/measured/e42967da9a53/report.md",
+      "file": "kv-occupancy.json",
+      "sha256": "6d80f544fe275df0a2fd6515464d63592ea67d0d38b0af235d886606f5f14e15",
+      "source_sha256": "bc1433bdf712fb47308ee715e1a7786d3c12db38bbe210355f420c19c9e4c389",
+      "derived": "table rows parsed by scripts/vendor-data.ts",
+      "lines": {
+        "/c1_kv_max_pct": 42,
+        "/c4_kv_max_pct": 43,
+        "/c16_kv_max_pct": 44
+      }
+    }
+  }
+}

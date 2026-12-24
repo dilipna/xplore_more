@@ -8,12 +8,12 @@ export const site = {
   name: "Dilip Nallamasa",
   /** Used in the header and in <title> templates. */
   title: "Dilip Nallamasa",
-  tagline: "I find the quietly wrong numbers in AI systems, prove them, and fix them.",
+  tagline: "I find the quietly wrong numbers in LLM inference, prove them, and fix them.",
   /** One or two sentences under the tagline on the home page, in my own voice. */
   intro:
-    "I'm Dilip. I write about retrieval, LLM serving and measurement: what I built, how I checked it, and what I learned when the numbers disagreed with me.",
+    "I'm Dilip. I work on LLM inference: KV caches, scheduling, speculative decoding and the benchmarks that measure them. Everything here comes with the data behind it, most of it measured on a 4 GB laptop GPU.",
   description:
-    "Technical writing on retrieval, LLM serving and measurement: what I build, how I check it, and what I'm learning.",
+    "Technical writing on LLM inference: KV caches, scheduling, speculative decoding, benchmarks and retrieval, with the data behind every number.",
   locale: "en-US",
   /**
    * Canonical origin. NEXT_PUBLIC_SITE_URL overrides it (e.g. for a custom domain). Production
@@ -29,7 +29,7 @@ export const site = {
   linkedin: "https://www.linkedin.com/in/dilip-n-ab1091417/",
   openToWork: {
     show: true,
-    text: "M.S. in Artificial Intelligence at the University at Buffalo, graduating December 2026. Open to new-grad AI/ML engineering roles.",
+    text: "M.S. in Artificial Intelligence at the University at Buffalo, graduating December 2026. Open to new-grad LLM inference and AI/ML engineering roles.",
   } as OpenToWork,
   /** The older portfolio site, kept alongside this blog. */
   portfolio: "https://dilip-portfolio-one.vercel.app",

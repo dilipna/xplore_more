@@ -1,17 +1,20 @@
 # One tag vocabulary for posts, notes and open-source PRs. An unknown tag fails the build.
 # slug: { label, description }
+llm-serving:
+  label: LLM serving
+  description: Inference servers, routing, schedulers and the metrics they run on.
+kv-cache:
+  label: KV cache & scheduling
+  description: How an inference server spends GPU memory and decides which requests run each step.
+benchmarking:
+  label: Benchmarking
+  description: Whether the numbers a benchmark tool prints are the numbers that actually happened.
 retrieval:
   label: Retrieval & search
   description: Hybrid search, ranking, fusion and the evals that tell you whether any of it helped.
 evaluation:
   label: Evaluation
   description: "Measuring things properly: labels, confidence intervals, baselines and negative results."
-llm-serving:
-  label: LLM serving
-  description: Inference servers, routing, schedulers and the metrics they run on.
-benchmarking:
-  label: Benchmarking
-  description: Whether the numbers a benchmark tool prints are the numbers that actually happened.
 training:
   label: Training & fine-tuning
   description: Training loops, fine-tuning frameworks and RL environments.

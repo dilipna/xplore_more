@@ -1,0 +1,57 @@
+---
+title: The setting that made TPOT better and goodput collapse
+summary: I swept vLLM's batch cap, prefix caching and concurrency on a laptop GPU. Capping the running batch at 8 made time-per-token look better and throughput drop only a little, while the requests that met the latency target fell by almost ninety percent.
+date: 2026-12-22
+rank: 2
+tags: [llm-serving, benchmarking, evaluation]
+resources: [distserve, orca, sarathi, open-closed, databricks-inference, vllm-tuning]
+series: Inside an inference server
+part: 4
+featured: true
+---
+
+If you tune an inference server by watching tokens per second, or time per output token, you can make it worse while every number on your dashboard improves. I found a clean example of this in my own sweep, and it's the reason I now judge every serving change by one number first: goodput at a latency target.
+
+<TLDR>
+With 16 concurrent users and prefix caching on, capping vLLM's running batch at `max_num_seqs = 8` *improved* p50 time per output token, from <Metric src="furnace/sweep" path="/rows/24/tpot_p50_ms/median" digits={1} unit="ms" /> to <Metric src="furnace/sweep" path="/rows/29/tpot_p50_ms/median" digits={1} unit="ms" />. Output throughput fell only from <Metric src="furnace/sweep" path="/rows/24/output_tok_s/median" digits={0} /> to <Metric src="furnace/sweep" path="/rows/29/output_tok_s/median" digits={0} unit="tok/s" />. But p95 time to first token went from <Metric src="furnace/sweep" path="/rows/24/ttft_p95_ms/median" digits={0} unit="ms" /> to <Metric src="furnace/sweep" path="/rows/29/ttft_p95_ms/median" digits={0} unit="ms" />, and goodput at a 500 ms target fell from <Metric src="furnace/sweep" path="/rows/24/goodput_rps/median" digits={2} /> to <Metric src="furnace/sweep" path="/rows/29/goodput_rps/median" digits={2} unit="req/s" />.
+</TLDR>
+
+## Four numbers for one server
+
+These metrics measure different parts of a request's life, which is exactly why they can disagree.
+
+Time to first token (TTFT) runs from sending the request to receiving the first generated token. It includes any time spent waiting for a slot, plus the prefill of the prompt. Time per output token (TPOT) is the average gap between tokens once the answer is streaming, so it never sees the waiting. Output throughput counts tokens per second across all requests; it rewards a busy GPU, not a happy user. Goodput counts only the requests that met a latency target, here a p95 TTFT of 500 ms, fixed before the sweep ran.
+
+<RequestAnatomy />
+
+## The sweep
+
+This comes from my Furnace project, on the 4 GB RTX 3050 Ti in my laptop. Qwen2.5-0.5B on vLLM 0.30.0, six configurations (prefix caching on or off, `max_num_seqs` of 8, 32 or 128), five concurrency levels from 1 to 16 users in a closed loop, and three fresh servers for every point, each measuring 60 requests after a warm-up. The workload replays traces with a mean of <Metric src="furnace/sweep" path="/workload/input_tokens_mean" digits={0} /> input tokens, of which <Metric src="furnace/sweep" path="/workload/shared_prefix_tokens" /> are a shared system prompt.
+
+Switch prefix caching off and on, and hover any panel to compare the three batch caps at one concurrency.
+
+<SweepFigure />
+
+## What the batch cap actually does
+
+`max_num_seqs` is the largest number of requests vLLM will run in one batch. With 16 users and a cap of 8, the other 8 wait in the queue. The sweep's own telemetry recorded up to <Metric src="furnace/sweep" path="/rows/29/waiting_max/median" /> requests waiting at that point, and none at any cap that fit all 16.
+
+Look at where that waiting shows up. A smaller batch makes each decode step cheaper, so the requests that *are* running produce tokens faster, and TPOT improves. Throughput barely drops, because the GPU is still busy. But every queued request has to wait for a running request to finish before it can even start, and all of that wait lands in TTFT, which is the one number TPOT and throughput can't see. Goodput can.
+
+The cap is a reasonable knob: it protects memory and keeps per-token latency steady. The lesson isn't "never cap the batch". It's that the right cap depends on your users' arrival rate and latency target, and you only see the cost if you measure the time spent waiting.
+
+## Prefix caching mattered more than anything else
+
+The other switch in the sweep was bigger still. At 16 users with a cap of 32, turning prefix caching off took goodput from <Metric src="furnace/sweep" path="/rows/24/goodput_rps/median" digits={2} /> to <Metric src="furnace/sweep" path="/rows/9/goodput_rps/median" digits={2} unit="req/s" />, because every request had to prefill the same 857-token system prompt again. With caching off *and* a cap of 8, goodput was <Metric src="furnace/sweep" path="/rows/14/goodput_rps/median" digits={2} unit="req/s" />.
+
+That shared prompt is doing a lot of work, and it's fragile. In [another experiment](/blog/prefix-cache-prompt-layout) I show how one line of per-request metadata in the wrong place switches the cache off without any error.
+
+## What I'd tell a team tuning a server
+
+- Pick the latency target first, then tune for goodput at that target. Throughput and TPOT are diagnostics, not goals.
+- Watch the number of waiting requests. A queue is where latency hides from per-token metrics.
+- Test at the concurrency you actually expect, and above it. At 8 users, every cap in this sweep looked the same.
+
+<Caveat title="What this sweep can and can't tell you">
+One small model on one laptop GPU, with a synthetic trace-shaped workload. The driver held the GPU at about 780 MHz during this campaign, so the absolute latencies aren't comparable to other days. Every comparison here is inside the sweep, between configurations that ran interleaved at the same clock. The other work running on the laptop added some client-side noise; the three fresh-server repeats are there to show it.
+</Caveat>

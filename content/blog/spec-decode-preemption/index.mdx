@@ -1,0 +1,113 @@
+---
+title: vLLM was evicting requests to make room for guesses
+summary: Under KV-cache pressure, vLLM's scheduler threw away a healthy request's cache so another request could verify speculative draft tokens, most of which get rejected anyway. A two-request reproducer, the fix in my open PR, and what it changed on a 4 GB GPU.
+date: 2026-12-22
+rank: 1
+tags: [llm-serving, kv-cache, open-source]
+resources: [spec-decoding, spec-sampling, eagle, medusa, vllm-spec, vllm-tuning, anatomy-vllm]
+series: Inside an inference server
+part: 3
+featured: true
+---
+
+Speculative decoding is a bet. A cheap drafter guesses the next few tokens, and the model checks all of them in one forward pass. When the guesses are right you get several tokens for the price of one. When they're wrong you lose almost nothing.
+
+Unless the GPU is out of KV cache memory. Then, in vLLM, a wrong guess could cost another user their entire request.
+
+<TLDR>
+When a decode couldn't get a new KV block for its token *and* its draft tokens, vLLM's scheduler preempted another running request, which throws away that request's cache, before checking whether the real token alone would fit. My fix, <PR repo="vllm-project/vllm" n={63079} />, drops the drafts for that one step first. In vLLM's own pipelined scheduler simulator, preemptions fell from <Metric src="pull-requests/vllm-63079" path="/simulator/preemptions_main" /> to <Metric src="pull-requests/vllm-63079" path="/simulator/preemptions_pr" /> across 48 scenarios. On my GPU they fell <Metric src="pull-requests/vllm-63079" path="/gpu/preemptions_change" percent digits={0} /> and throughput rose <Metric src="pull-requests/vllm-63079" path="/gpu/tok_s_change" percent signed digits={1} />. The PR is still in review.
+</TLDR>
+
+## Three things about a vLLM step
+
+To see the bug you need three pieces of how vLLM's V1 engine works.
+
+The first is continuous batching. Every step, the scheduler builds one batch from scratch. It walks the running requests first, giving each the tokens it needs this step, then admits waiting requests if there's room.
+
+The second is the paged KV cache. Every token a request has processed leaves keys and values in GPU memory, stored in fixed-size blocks of 16 tokens. The pool of blocks is sized once at startup. When it runs out, the scheduler preempts a running request: it frees all of that request's blocks and sends it back to the queue. When the request comes back, its whole prompt and everything it has generated must be prefilled again.
+
+The third is speculative decoding itself. With `k` draft tokens, a decode asks to process `1 + k` tokens: the one token it definitely needs, plus `k` guesses to verify. Rejection sampling keeps the output exactly what the model would have produced alone, so the drafts are purely an optimisation. Only the first token is required.
+
+## The bug
+
+Here is the shape of the loop for one running request, simplified from `Scheduler.schedule()`:
+
+```python
+while True:
+    new_blocks = kv_cache_manager.allocate_slots(request, num_new_tokens)
+    if new_blocks is not None:
+        break                      # got the blocks, schedule it
+    preempted = self.running.pop() # evict the lowest-priority running request
+    ...                            # free its blocks, put it back in the queue, retry
+```
+
+For a decode with drafts, `num_new_tokens` is `1 + k`. The loop treated all of them as mandatory. So when the pool was full and only the *drafts* needed a new block, it evicted a healthy request whose own next step would have fit fine.
+
+It happens more than you'd think. Drafts don't change how many blocks a request uses over its life, but they change *when* it asks for the next one: up to `k` tokens early. Under memory pressure, that early ask is the one that fails.
+
+## Two requests are enough
+
+I started by trying to make it happen on purpose. Two running requests fill the pool exactly. Request `a`'s next token fits in its last block, but its 4 drafts need a new one. Request `b` has room for its token and drafts.
+
+- On `main`, the scheduler gives `a` all 5 tokens and preempts `b`.
+- With the fix, it schedules `a` with 1 token and `b` with 5, and nothing is preempted.
+
+That pair is now a test in vLLM's suite, `test_spec_decode_skips_drafts_instead_of_preempting`, which fails on `main` with `assert {'a': 5} == {'a': 1, 'b': 5}`. It's also a test on this site: the simulator below is checked against exactly this case.
+
+## The fix
+
+On an allocation failure, drop the request's drafts for this step and retry before considering preemption:
+
+```python
+if new_blocks is not None:
+    break
+
+# Draft tokens are optional: skip verifying them this step
+# rather than preempt a request to make room for them.
+num_draft_tokens = (
+    num_new_tokens
+    + request.num_computed_tokens
+    - request.num_tokens
+    - request.num_output_placeholders
+)
+if 0 < num_draft_tokens < num_new_tokens and self.num_sampled_tokens_per_step > 0:
+    num_new_tokens -= num_draft_tokens
+    continue
+```
+
+The draft count reuses the expression the loop already uses a few lines later, so the existing bookkeeping (scheduled spec tokens, async placeholders) needs no changes. If even the single real token doesn't fit, the next pass computes zero drafts and falls through to the old preemption path. Preemption still happens when it's genuinely needed.
+
+## Watch it happen
+
+This is a small model of the same loop. Both sides run identical requests with identical accepted drafts; the only difference is what happens on a full pool. Press play, or jump straight to the next eviction on the left and look at what the right side did instead.
+
+<SchedulerFigure />
+
+## What it changed
+
+vLLM ships a pipelined async-scheduler simulator in its tests. Across a 48-scenario sweep under KV pressure on current `main`, preemptions fell from <Metric src="pull-requests/vllm-63079" path="/simulator/preemptions_main" /> to <Metric src="pull-requests/vllm-63079" path="/simulator/preemptions_pr" />, a change of <Metric src="pull-requests/vllm-63079" path="/simulator/change" percent digits={0} />.
+
+End to end, I ran Qwen3-0.6B with ngram speculation (`k = 4`) on my RTX 3050 Ti, with the KV pool deliberately sized below peak demand. Over alternating runs:
+
+| | runs | output tok/s, mean (range) | preemptions, mean |
+| --- | --- | --- | --- |
+| `main` | <Metric src="pull-requests/vllm-63079" path="/gpu/main/runs" /> | <Metric src="pull-requests/vllm-63079" path="/gpu/main/tok_s/mean" digits={1} /> (<Metric src="pull-requests/vllm-63079" path="/gpu/main/tok_s/lo" digits={1} />–<Metric src="pull-requests/vllm-63079" path="/gpu/main/tok_s/hi" digits={1} />) | <Metric src="pull-requests/vllm-63079" path="/gpu/main/preemptions" digits={1} /> |
+| with the fix | <Metric src="pull-requests/vllm-63079" path="/gpu/pr/runs" /> | <Metric src="pull-requests/vllm-63079" path="/gpu/pr/tok_s/mean" digits={1} /> (<Metric src="pull-requests/vllm-63079" path="/gpu/pr/tok_s/lo" digits={1} />–<Metric src="pull-requests/vllm-63079" path="/gpu/pr/tok_s/hi" digits={1} />) | <Metric src="pull-requests/vllm-63079" path="/gpu/pr/preemptions" digits={1} /> |
+
+The throughput ranges don't overlap. Greedy outputs were identical between a `main` run and a fixed run, 64 of 64, and a separate fp32 stress test with penalties, `bad_words` and chunked prefill matched token for token. The fix changes which draft tokens get *verified* in a step, never which tokens get *produced*.
+
+## What it costs
+
+Nothing is free, and a reviewer will ask about each of these, so the PR says them first:
+
+- A decode that skips its drafts makes that step's batch non-uniform, so the step can miss the uniform-decode CUDA graph. This only happens on steps where the pool is already exhausted, and the alternative is recomputing another request from scratch. The end-to-end numbers include this cost.
+- The request whose drafts are dropped makes one token of progress that step instead of up to `1 + k`, for at most `k` positions.
+- Drafts are dropped all or nothing. Fitting some of them into the free slots of the last block would recover more speculation, but needs per-group slot accounting. I left it out to keep the change small.
+
+<Caveat title="How far this generalises">
+One small model, ngram drafts, one 4 GB GPU, and a KV pool sized to force preemption. I haven't measured larger models, multi-GPU setups, or other drafters such as EAGLE and MTP. I've offered to run those for the reviewers.
+</Caveat>
+
+## Where it stands
+
+The PR is open and waiting for a maintainer review. It's rebased on recent `main`, the new test fails without the fix and passes with it, and the scheduler and KV-connector suites pass. Whatever happens to it, the habit I'd keep is the order of the work: make the bug happen with two requests before touching the scheduler, then measure the fix at three levels, a unit test, the project's own simulator, and a real GPU.

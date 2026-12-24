@@ -8,6 +8,13 @@ import { ScoreTimeline } from "../charts/score-timeline";
 import { N_STEPS, lagCurve } from "@/lib/lag-model";
 import { formatNumber, loadSource, numberAt, receipt } from "@/lib/receipts";
 import { Figure } from "./callouts";
+import { KvCalculator } from "../explainers/kv-calculator";
+import { PrefixCacheLab } from "../explainers/prefix-cache-lab";
+import { SchedulerLab } from "../explainers/scheduler-lab";
+import { SweepPanels, type Cell, type SweepRow } from "../charts/sweep-panels";
+import { TtftStrip } from "../charts/ttft-strip";
+import type { ModelShape } from "@/lib/kv-cache";
+import { toySweep } from "@/lib/spec-sched";
 
 function SourceLink({ src, path = "" }: { src: string; path?: string }) {
   const r = receipt(src, path);
@@ -68,7 +75,7 @@ export function QueryTypeTable() {
         </>
       }
     >
-      <div className="overflow-x-auto rounded-lg border border-line" tabIndex={0} role="region" aria-label="Table">
+      <div className="overflow-x-auto border border-line" tabIndex={0} role="region" aria-label="Table">
         <table className="w-full border-collapse font-sans text-[0.85rem] tnum">
           <thead>
             <tr className="border-b border-line-strong text-left text-muted">
@@ -194,7 +201,7 @@ export function WireTable({
         </>
       }
     >
-      <div className="overflow-x-auto rounded-lg border border-line" tabIndex={0} role="region" aria-label="Table">
+      <div className="overflow-x-auto border border-line" tabIndex={0} role="region" aria-label="Table">
         <table className="w-full border-collapse font-sans text-[0.85rem] tnum">
           <thead>
             <tr className="border-b border-line-strong text-left text-muted">
@@ -231,6 +238,174 @@ export function WireTable({
             })}
           </tbody>
         </table>
+      </div>
+    </Figure>
+  );
+}
+
+// ---------------------------------------------------------------------------------------
+// LLM inference experiments (Furnace4LLM on an RTX 3050 Ti laptop), PR results, model shapes
+
+
+
+export function KvCalculatorFigure() {
+  const models = loadSource("models/configs").json as ModelShape[];
+  return (
+    <Figure
+      caption={
+        <>
+          Shapes from each model&apos;s config.json at a pinned revision. The &ldquo;my server&rdquo; preset is the vLLM run whose
+          log reported <SourceLink src="furnace/kv-log-a" path="/kv_tokens" />.
+        </>
+      }
+    >
+      <KvCalculator
+        models={models}
+        measured={{ gib: numberAt("furnace/kv-log-a", "/available_gib").value, tokens: numberAt("furnace/kv-log-a", "/kv_tokens").value }}
+      />
+    </Figure>
+  );
+}
+
+export function PrefixCacheFigure() {
+  const r = loadSource("furnace/prefix-results").json as Record<"A" | "C" | "D", { p50: number; cache_rate: number }>;
+  return (
+    <Figure caption={<>Measured values: <SourceLink src="furnace/prefix-results" path="/D/cache_rate" /></>}>
+      <PrefixCacheLab measured={{ A: r.A, C: r.C, D: r.D }} />
+    </Figure>
+  );
+}
+
+export function TtftStripFigure() {
+  const { ttft_ms } = loadSource("furnace/prefix-requests").json as { ttft_ms: Record<string, number[][]> };
+  const label: Record<string, string> = {
+    A: "A: no metadata, cache on",
+    B: "B: no metadata, cache off",
+    C: "C: metadata first",
+    D: "D: metadata last",
+  };
+  return (
+    <Figure
+      caption={
+        <>
+          All 720 measured requests: 60 per run, three fresh servers per condition, warmups excluded. Qwen2.5-0.5B on vLLM 0.30.0,
+          RTX 3050 Ti laptop GPU, one request at a time, 32 output tokens. Source: <SourceLink src="furnace/prefix-requests" />
+        </>
+      }
+    >
+      <TtftStrip rows={["A", "B", "C", "D"].map((k) => ({ key: k, label: label[k]!, runs: ttft_ms[k]! }))} title="Time to first token per request, by prompt layout" />
+    </Figure>
+  );
+}
+
+export function SweepFigure() {
+  const { rows } = loadSource("furnace/sweep").json as {
+    rows: Array<{ config: string; level: number } & Record<"ttft_p95_ms" | "tpot_p50_ms" | "output_tok_s" | "goodput_rps", Cell>>;
+  };
+  const data: SweepRow[] = rows.map((r) => {
+    const [, cache, seqs] = /^pc-(on|off)_seqs-(\d+)$/.exec(r.config)!;
+    const c = (v: Cell) => ({ median: v.median, min: v.min, max: v.max });
+    return { cache: cache === "on", seqs: Number(seqs), level: r.level, ttft95: c(r.ttft_p95_ms), tpot: c(r.tpot_p50_ms), tok: c(r.output_tok_s), goodput: c(r.goodput_rps) };
+  });
+  return (
+    <Figure
+      caption={
+        <>
+          Qwen2.5-0.5B on vLLM 0.30.0, RTX 3050 Ti laptop GPU, 60 measured requests per point, three fresh servers each, mean
+          input 963 tokens with an 857-token shared prefix. Source: <SourceLink src="furnace/sweep" path="/rows" />
+        </>
+      }
+    >
+      <SweepPanels rows={data} />
+    </Figure>
+  );
+}
+
+export function SchedulerFigure() {
+  const s = toySweep();
+  return (
+    <Figure
+      caption={
+        <>
+          Across all {s.settings} settings of these controls where the current policy evicts anything, dropping drafts evicts
+          less in {s.fewer}, the same in {s.same} and more in {s.more}; {s.evictA} evictions in total become {s.evictB}. The model
+          is tested against the reproducer in the PR.
+        </>
+      }
+    >
+      <SchedulerLab />
+    </Figure>
+  );
+}
+
+/** When each request reached the server, before and after the rate-limiter fix. */
+export function ArrivalFigure() {
+  const d = loadSource("pull-requests/oumi-2774").json as { limit_per_minute: number; window_s: number; main: number[]; pr: number[] };
+  const rows = [
+    { label: "Before", times: d.main },
+    { label: "After", times: d.pr },
+  ];
+  return (
+    <Figure
+      caption={
+        <>
+          30 conversations, a limit of {d.limit_per_minute} requests per minute, 10 workers, a server that answers in 2 s. Arrival
+          times from <SourceLink src="pull-requests/oumi-2774" />.
+        </>
+      }
+    >
+      <div className="rounded-xl border border-line bg-surface p-4 font-sans">
+        {rows.map((r) => {
+          const groups = [...new Set(r.times)].map((t) => ({ t, n: r.times.filter((x) => x === t).length }));
+          return (
+            <div key={r.label} className="mb-3 flex items-center gap-3">
+              <span className="w-14 shrink-0 text-[0.78rem] font-medium text-ink">{r.label}</span>
+              <div className="relative h-16 flex-1 border-b border-line-strong" role="img" aria-label={`${r.label}: ${groups.map((g) => `${g.n} requests at ${g.t} s`).join(", ")}`}>
+                {groups.map((g) => (
+                  <div key={g.t} className="absolute bottom-0 flex -translate-x-1/2 flex-col items-center" style={{ left: `${(g.t / d.window_s) * 100}%` }}>
+                    <span className="mb-0.5 font-mono text-[0.68rem] text-ink">×{g.n}</span>
+                    <span className="w-2.5 rounded-t-sm bg-viz-1" style={{ height: `${g.n * 4}px` }} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+        <div className="ml-[4.25rem] flex justify-between font-mono text-[0.68rem] text-muted">
+          {[0, 30, 60, 90, 120].map((t) => (
+            <span key={t}>{t} s</span>
+          ))}
+        </div>
+      </div>
+    </Figure>
+  );
+}
+
+/** Where a request's time goes, for the definitions in the goodput post. */
+export function RequestAnatomy() {
+  const rows = [
+    { label: "Request A", parts: [{ w: 8, kind: "prefill" }, ...Array(10).fill({ w: 4, kind: "decode" })] },
+    { label: "Request B", parts: [{ w: 22, kind: "queue" }, { w: 8, kind: "prefill" }, ...Array(10).fill({ w: 4, kind: "decode" })] },
+  ];
+  const cls: Record<string, string> = { queue: "border border-dashed border-line-strong bg-paper", prefill: "bg-viz-muted", decode: "bg-viz-1" };
+  return (
+    <Figure caption="A sketch, not a measurement. TTFT covers queueing and prefill; TPOT only covers the gaps between tokens once decoding has started.">
+      <div className="rounded-xl border border-line bg-surface p-4 font-sans">
+        {rows.map((r) => (
+          <div key={r.label} className="mb-2.5 flex items-center gap-3">
+            <span className="w-20 shrink-0 text-[0.78rem] text-ink">{r.label}</span>
+            <div className="flex h-5 flex-1 gap-[2px]">
+              {r.parts.map((p, i) => (
+                <span key={i} className={`h-full rounded-sm ${cls[p.kind]}`} style={{ width: `${p.w}%` }} />
+              ))}
+            </div>
+          </div>
+        ))}
+        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[0.72rem] text-muted">
+          <li className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-4 rounded-sm border border-dashed border-line-strong" /> waiting for a slot</li>
+          <li className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-4 rounded-sm bg-viz-muted" /> prefill (ends at the first token)</li>
+          <li className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-4 rounded-sm bg-viz-1" /> one decoded token per step</li>
+        </ul>
       </div>
     </Figure>
   );

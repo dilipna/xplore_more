@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type KeyboardEvent } from "react";
-import { AXIS_TEXT, TableView, Tooltip, linearScale, niceTicks, useMeasuredWidth } from "./kit";
+import { AXIS_TEXT, TableView, Tooltip, linearScale, niceAxis, useMeasuredWidth } from "./kit";
 
 /** Rounded data-end, square at the baseline. */
 function columnPath(x: number, y: number, w: number, base: number): string {
@@ -29,7 +29,8 @@ export function GapColumns({
   const m = { top: 30, right: 8, bottom: 30, left: 44 };
   const height = 240;
   const max = Math.max(...gaps);
-  const yMax = niceTicks(0, max, 4).at(-1) ?? max;
+  const yTicks = niceAxis(max, 4);
+  const yMax = yTicks.at(-1) ?? max;
   const y = linearScale([0, yMax], [height - m.bottom, m.top]);
   const plotW = width - m.left - m.right;
   const band = plotW / gaps.length;
@@ -64,7 +65,7 @@ export function GapColumns({
         onPointerLeave={() => setActive(null)}
         className="block rounded-md outline-offset-4"
       >
-        {niceTicks(0, yMax, 4).map((t) => (
+        {yTicks.map((t) => (
           <g key={t} aria-hidden>
             <line x1={m.left} x2={width - m.right} y1={y(t)} y2={y(t)} stroke="var(--line)" />
             <text x={m.left - 8} y={y(t)} dy="0.35em" textAnchor="end" className={AXIS_TEXT}>

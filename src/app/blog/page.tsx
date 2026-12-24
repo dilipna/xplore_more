@@ -1,4 +1,4 @@
-import { Container, EmptyState, PageHeader, PostItem } from "@/components/lists";
+import { Container, PageHeader, PostList } from "@/components/lists";
 import { getPosts } from "@/lib/content";
 import { year } from "@/lib/format";
 import { pageMeta } from "@/lib/meta";
@@ -16,23 +16,15 @@ export default function BlogIndex() {
     <Container>
       <PageHeader title="Writing">
         <p>
-          Long-form posts on what I built and measured. Dotted-underlined numbers link to the exact line of data they were
-          read from.
+          Long-form posts on what I built and measured. Numbers with a dotted underline link to the exact line of data they
+          were read from.
         </p>
       </PageHeader>
-      {posts.length === 0 ? <EmptyState>The first posts are being written.</EmptyState> : null}
+      {posts.length === 0 ? <p>The first posts are being written.</p> : null}
       {years.map((y) => (
-        <section key={y} aria-labelledby={`y-${y}`} className="mb-10">
-          <h2 id={`y-${y}`} className="eyebrow border-b border-line pb-2">
-            {y}
-          </h2>
-          <div className="divide-y divide-line">
-            {posts
-              .filter((p) => year(p.date) === y)
-              .map((p) => (
-                <PostItem key={p.slug} post={p} dateStyle="day" />
-              ))}
-          </div>
+        <section key={y} aria-labelledby={`y-${y}`}>
+          <h2 id={`y-${y}`}>{y}</h2>
+          <PostList posts={posts.filter((p) => year(p.date) === y)} />
         </section>
       ))}
     </Container>

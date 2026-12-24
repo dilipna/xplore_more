@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { formatNumber, numberAt, readManifest, receipt, type NumberFormat } from "@/lib/receipts";
+import { formatNumber, loadSource, numberAt, readManifest, receipt, type NumberFormat } from "@/lib/receipts";
 import { mergeTiming, ossStats } from "@/lib/oss";
 
 type MetricProps = NumberFormat & {
@@ -72,6 +72,7 @@ export function Count({ src, path }: { src: string; path: string }) {
  */
 export function Src({ set, path, lines, children }: { set: string; path: string; lines?: string; children?: ReactNode }) {
   const m = readManifest(set);
+  if (!m.repo || !m.commit) throw new Error(`<Src set="${set}">: this set has no repo to link into`);
   const anchor = lines ? `#L${lines.replace("-", "-L")}` : "";
   return <a href={`https://github.com/${m.repo}/blob/${m.commit}/${path}${anchor}`}>{children ?? <code>{path.split("/").pop()}</code>}</a>;
 }
@@ -89,4 +90,22 @@ export function OssStat({ kind }: { kind: "median-days-to-merge" | "fastest-merg
       {value}
     </a>
   );
+}
+
+/** KV cache bytes per token for a model, computed from its vendored config.json. */
+export function KvPerToken({ id, bytes = 2 }: { id: string; bytes?: number }) {
+  const models = loadModelShapes();
+  const i = models.findIndex((m) => m.id === id);
+  if (i < 0) throw new Error(`<KvPerToken id="${id}">: not in content/data/models/configs.json`);
+  const m = models[i]!;
+  const kib = (2 * m.layers * m.kv_heads * m.head_dim * bytes) / 1024;
+  return (
+    <a className="metric" href={`https://huggingface.co/${m.id}/blob/${m.revision}/config.json`} title={`${m.layers} layers × ${m.kv_heads} KV heads × ${m.head_dim} dims, from ${m.id}'s config.json`}>
+      {kib.toLocaleString("en-US", { maximumFractionDigits: 1 })}&nbsp;KiB
+    </a>
+  );
+}
+
+function loadModelShapes() {
+  return loadSource("models/configs").json as Array<{ id: string; revision: string; layers: number; kv_heads: number; head_dim: number }>;
 }

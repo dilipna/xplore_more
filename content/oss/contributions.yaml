@@ -65,6 +65,10 @@
   areas: [training]
   summary: Studio's character-card templates left several standard macros unexpanded in prompts.
 
+- pr: unslothai/unsloth#23629
+  areas: [training]
+  summary: "A follow-up to my macro fix: code typed into a chat lost its type parameters, so List<User> reached the model with the persona's name in it."
+
 # ---------------------------------------------------------------- agents & workflows
 - pr: temporalio/ai-integrations#564
   areas: [agents]
@@ -74,9 +78,17 @@
   areas: [agents]
   summary: Send text, image and file outputs of activity and Nexus tools back to the model instead of only plain strings.
 
+- pr: inngest/inngest#5489
+  areas: [agents]
+  summary: A worker whose lease had expired could revoke the next worker's lease, letting two workers flush the same index at once.
+
 - pr: pipecat-ai/pipecat#7040
   areas: [agents, nlp]
   summary: The sentence splitter for voice output ended sentences at characters that aren't sentence endings in Armenian and Lao.
+
+- pr: pipecat-ai/pipecat#7511
+  areas: [agents, nlp]
+  summary: Moved Pipecat to sentencex 1.0.39, so Indian-language titles and currency abbreviations stop ending a sentence in voice output.
 
 - pr: scaleapi/scale-agentex#491
   areas: [agents, web]

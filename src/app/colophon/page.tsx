@@ -21,7 +21,6 @@ export default async function ColophonPage() {
       <PageHeader title="Colophon">
         <p>How this site is built, and the rules it holds itself to.</p>
       </PageHeader>
-      <div className="prose">
         <h2>Numbers come with receipts</h2>
         <p>
           Posts never type a headline number by hand. A number with a dotted underline is read at build time from a data
@@ -31,9 +30,13 @@ export default async function ColophonPage() {
         <ul>
           {sets.map((m) => (
             <li key={m.set}>
-              <a href={`https://github.com/${m.repo}/tree/${m.commit}`}>
-                {m.repo}@{m.commit.slice(0, 7)}
-              </a>
+              {m.repo && m.commit ? (
+                <a href={`https://github.com/${m.repo}/tree/${m.commit}`}>
+                  {m.repo}@{m.commit.slice(0, 7)}
+                </a>
+              ) : (
+                <a href={m.origin?.url}>{m.origin?.label ?? m.set}</a>
+              )}
               : {m.note}
             </li>
           ))}
@@ -45,12 +48,13 @@ export default async function ColophonPage() {
 
         <h2>Stack</h2>
         <ul>
-          <li>Next.js (App Router), React and TypeScript in strict mode. Every page is generated at build time.</li>
-          <li>MDX for posts, with KaTeX for math and Shiki for code highlighting at build time.</li>
-          <li>Tailwind CSS. Source Serif 4 for reading, JetBrains Mono for code and numbers, and the reader&apos;s system font for interface text.</li>
+          <li>Every page is HTML and CSS, generated at build time. JavaScript loads only on the pages that need it: search, the lab, and posts with an interactive chart.</li>
+          <li>Next.js, React and TypeScript do the generating. A build step then removes React from every page that has nothing interactive on it.</li>
+          <li>MDX for posts, with KaTeX for math and Shiki for code highlighting, both at build time.</li>
+          <li>No web fonts apart from KaTeX&apos;s for math. Text uses fonts your device already has, and light or dark follows your system setting.</li>
           <li>Charts are hand-written SVG with keyboard support and a table view for every chart.</li>
-          <li>Search is a static MiniSearch index, fetched the first time you press ⌘K.</li>
-          <li>Hosted on Vercel, deployed from GitHub Actions only after the checks pass.</li>
+          <li>Search runs in your browser over a static index.</li>
+          <li>Set up to deploy to Vercel from GitHub Actions, only after the checks pass.</li>
         </ul>
 
         <h2>Checks on every change</h2>
@@ -67,7 +71,6 @@ export default async function ColophonPage() {
         <p>
           The source is on <a href={repoUrl(site.sourceRepo)}>GitHub</a>, and the code is MIT-licensed.
         </p>
-      </div>
     </Container>
   );
 }

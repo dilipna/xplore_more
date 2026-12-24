@@ -4,15 +4,22 @@ import { RrfPlayground } from "@/components/explainers/rrf-playground";
 import { Caveat, Figure, Note, TLDR } from "@/components/mdx/callouts";
 import { CodeBlock } from "@/components/mdx/code-block";
 import {
+  ArrivalFigure,
+  KvCalculatorFigure,
+  PrefixCacheFigure,
   QueryTypeTable,
+  RequestAnatomy,
   RouterLagSimulator,
+  SchedulerFigure,
+  SweepFigure,
+  TtftStripFigure,
   ScoreTimelineChart,
   SearchEvalChart,
   StallGapChart,
   WireTable,
 } from "@/components/mdx/figures";
 import { PR } from "@/components/mdx/pr";
-import { Count, Metric, OssCount, OssStat, Range, Src } from "@/components/mdx/receipts";
+import { Count, KvPerToken, Metric, OssCount, OssStat, Range, Src } from "@/components/mdx/receipts";
 import { SmartLink } from "@/components/mdx/smart-link";
 
 // Wide tables scroll inside a focusable region, so keyboard users can scroll them too.
@@ -35,6 +42,7 @@ const components: MDXComponents = {
   Src,
   OssCount,
   OssStat,
+  KvPerToken,
   PR,
   Caveat,
   Note,
@@ -47,6 +55,13 @@ const components: MDXComponents = {
   ScoreTimelineChart,
   WireTable,
   RrfPlayground,
+  KvCalculatorFigure,
+  PrefixCacheFigure,
+  TtftStripFigure,
+  SweepFigure,
+  SchedulerFigure,
+  ArrivalFigure,
+  RequestAnatomy,
 };
 
 export function useMDXComponents(inherited: MDXComponents = {}): MDXComponents {

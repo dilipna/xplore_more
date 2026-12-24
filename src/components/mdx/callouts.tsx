@@ -5,7 +5,7 @@ export function Caveat({ title = "Caveat", children }: { title?: string; childre
   return (
     <aside
       role="note"
-      className="not-prose my-7 rounded-lg border border-warn/25 bg-warn-soft px-5 py-4 font-sans text-[0.93rem] leading-relaxed text-ink"
+      className="not-prose my-7 border border-warn/25 bg-warn-soft px-5 py-4 font-sans text-[0.93rem] leading-relaxed text-ink"
     >
       <p className="mb-1 text-[0.72rem] font-semibold uppercase tracking-[0.08em] text-warn">{title}</p>
       <div className="[&_a]:text-ink [&_a]:underline [&_code]:font-mono [&_code]:text-[0.85em] [&_p+p]:mt-2">{children}</div>
@@ -18,7 +18,7 @@ export function Note({ title, children }: { title?: string; children: ReactNode 
   return (
     <aside
       role="note"
-      className="not-prose my-7 rounded-lg border border-line bg-surface px-5 py-4 font-sans text-[0.93rem] leading-relaxed text-ink"
+      className="not-prose my-7 border border-line bg-surface px-5 py-4 font-sans text-[0.93rem] leading-relaxed text-ink"
     >
       {title ? <p className="mb-1 text-[0.72rem] font-semibold uppercase tracking-[0.08em] text-muted">{title}</p> : null}
       <div className="[&_a]:text-accent [&_a]:underline [&_code]:font-mono [&_code]:text-[0.85em] [&_p+p]:mt-2">{children}</div>

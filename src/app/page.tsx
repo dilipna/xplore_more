@@ -1,130 +1,98 @@
-import Link from "next/link";
-import { ArrowUpRight } from "@/components/icons";
-import { Container, EmptyState, NoteItem, PostItem, PrRow, SectionHeading } from "@/components/lists";
-import { getNotes, getNowEntries, getPosts } from "@/lib/content";
-import { monthYear, shortDate, shortMonthYear } from "@/lib/format";
+import { Container, NoteList, PostList, PrList } from "@/components/lists";
+import { getNotes, getNowEntries, getPosts, getTopics, tagCounts } from "@/lib/content";
+import { monthYear, plural, shortDate } from "@/lib/format";
 import { jsonLd, pageMeta, personJsonLd } from "@/lib/meta";
 import { getContributions, ossStats } from "@/lib/oss";
+import { getResources } from "@/lib/resources";
 import { githubUrl, site } from "@/site.config";
 
 export const metadata = pageMeta({ path: "/" });
 
-function Stat({ value, label }: { value: number; label: string }) {
-  return (
-    <div className="px-1 py-4 sm:px-2">
-      <p className="font-sans text-[1.9rem] font-semibold leading-none text-ink sm:text-[2.2rem]">{value}</p>
-      <p className="mt-1.5 font-sans text-[0.8rem] leading-snug text-muted">{label}</p>
-    </div>
-  );
-}
+const SERIES = "Inside an inference server";
 
 export default function HomePage() {
   const posts = getPosts();
-  const latest = posts.slice(0, 5); // newest first; a mixed order reads as a mistake
-  const notes = getNotes().slice(0, 4);
-  const merged = getContributions()
-    .filter((c) => c.status === "merged")
-    .slice(0, 5);
+  const series = posts.filter((p) => p.series === SERIES).sort((a, b) => (a.part ?? 99) - (b.part ?? 99));
+  const notes = getNotes();
+  const merged = getContributions().filter((c) => c.status === "merged").slice(0, 5);
   const stats = ossStats();
   const now = getNowEntries()[0];
+  const counts = tagCounts();
+  const topics = getTopics().filter((t) => counts.has(t.slug));
 
   return (
     <Container>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ ...personJsonLd(), description: site.description })} />
+      <h1>{site.name}</h1>
+      <p>
+        <strong>{site.tagline}</strong>
+      </p>
+      <p>{site.intro}</p>
+      {site.openToWork.show ? <p>{site.openToWork.text}</p> : null}
+      <p>
+        <a href="/about">About me</a>, <a href={githubUrl()} rel="me noopener">GitHub</a>,{" "}
+        <a href={site.linkedin} rel="me noopener">LinkedIn</a>, <a href="/rss.xml">RSS</a>
+      </p>
 
-      <section className="pb-10 pt-14 sm:pb-12 sm:pt-20">
-        <h1 className="max-w-[38rem] font-serif text-[2.3rem] font-semibold leading-[1.12] tracking-tight text-ink sm:text-[3rem]">
-          {site.tagline}
-        </h1>
-        <p className="mt-5 max-w-[38rem] font-serif text-[1.18rem] leading-relaxed text-muted">{site.intro}</p>
-        {site.openToWork.show ? (
-          <p className="mt-6 flex max-w-[38rem] items-start gap-2.5 font-sans text-[0.92rem] leading-relaxed text-ink">
-            <span aria-hidden className="relative mt-[0.45rem] flex size-2 shrink-0">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-40 motion-reduce:hidden" />
-              <span className="relative inline-flex size-2 rounded-full bg-accent" />
-            </span>
-            {site.openToWork.text}
+      {series.length ? (
+        <>
+          <h2>Start here: {SERIES.toLowerCase()}</h2>
+          <ol>
+            {series.map((p) => (
+              <li key={p.slug}>
+                <a href={p.url}>{p.title}</a>
+              </li>
+            ))}
+          </ol>
+          <p>
+            The <a href="/lab">lab</a> has interactive versions of these.
           </p>
-        ) : null}
-        <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 font-sans text-[0.9rem]">
-          <li>
-            <a href={githubUrl()} rel="me noopener" className="inline-flex items-center gap-1 text-ink underline decoration-line-strong underline-offset-4 hover:decoration-accent">
-              GitHub <ArrowUpRight size={13} className="text-muted" />
-            </a>
-          </li>
-          <li>
-            <a href={site.linkedin} rel="me noopener" className="inline-flex items-center gap-1 text-ink underline decoration-line-strong underline-offset-4 hover:decoration-accent">
-              LinkedIn <ArrowUpRight size={13} className="text-muted" />
-            </a>
-          </li>
-          <li>
-            <Link href="/about" className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-accent">
-              About me
-            </Link>
-          </li>
-          <li>
-            <a href="/rss.xml" className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-accent">
-              RSS
-            </a>
-          </li>
-        </ul>
-      </section>
-
-      <section aria-labelledby="track-record" className="mb-14">
-        <h2 id="track-record" className="sr-only">
-          Open-source track record
-        </h2>
-        <div className="grid grid-cols-3 divide-x divide-line border-y border-line">
-          <Stat value={stats.merged} label="pull requests merged in projects I don't maintain" />
-          <Stat value={stats.mergedRepos} label="outside repositories" />
-          <Stat value={stats.open} label="more in review" />
-        </div>
-        <p className="mt-2 font-sans text-[0.75rem] text-faint">
-          {stats.firstMerged ? `Since ${shortMonthYear(stats.firstMerged)}. ` : ""}Counted from GitHub on {shortDate(stats.asOf)}.{" "}
-          <Link href="/open-source" className="text-muted underline underline-offset-2 hover:text-ink">
-            See every one
-          </Link>
-        </p>
-      </section>
-
-      <section aria-labelledby="writing" className="mb-14">
-        <SectionHeading id="writing" title="Writing" href="/blog" linkLabel="All posts" />
-        {latest.length ? (
-          <div className="divide-y divide-line">
-            {latest.map((p) => (
-              <PostItem key={p.slug} post={p} />
-            ))}
-          </div>
-        ) : (
-          <EmptyState>The first posts are being written.</EmptyState>
-        )}
-      </section>
-
-      <section aria-labelledby="merged" className="mb-14">
-        <SectionHeading id="merged" title="Recently merged" href="/open-source" linkLabel="Open source" />
-        <div className="divide-y divide-line">
-          {merged.map((c) => (
-            <PrRow key={c.key} c={c} showSummary={false} />
-          ))}
-        </div>
-      </section>
-
-      {notes.length ? (
-        <section aria-labelledby="notes" className="mb-14">
-          <SectionHeading id="notes" title="Notes" href="/notes" linkLabel="All notes" />
-          <div className="divide-y divide-line">
-            {notes.map((n) => (
-              <NoteItem key={n.slug} note={n} />
-            ))}
-          </div>
-        </section>
+        </>
       ) : null}
 
+      <h2>Writing</h2>
+      <PostList posts={posts.filter((p) => p.series !== SERIES).slice(0, 8)} />
+      <p>
+        <a href="/blog">All {plural(posts.length, "post")}</a>
+      </p>
+
+      <h2>Notes</h2>
+      <p>Short things I learned, usually the hard way.</p>
+      <NoteList notes={notes.slice(0, 8)} summaries={false} />
+      <p>
+        <a href="/notes">All {plural(notes.length, "note")}</a>, or <a href="/timeline">everything in date order</a>
+      </p>
+
+      <h2>Topics</h2>
+      <ul className="two-col sm:columns-2">
+        {topics.map((t) => (
+          <li key={t.slug}>
+            <a href={`/topics/${t.slug}`}>{t.label}</a> ({counts.get(t.slug)})
+          </li>
+        ))}
+      </ul>
+      <p>
+        There&apos;s also a <a href="/resources">library of {getResources().length} papers, docs and essays</a> on these
+        subjects, each with a line on what it&apos;s good for.
+      </p>
+
+      <h2>Open source</h2>
+      <p>
+        {plural(stats.merged, "pull request")} merged in {plural(stats.mergedRepos, "repository", "repositories")} I don&apos;t
+        maintain, and {stats.open} in review, counted from GitHub on {shortDate(stats.asOf)}. The latest merged:
+      </p>
+      <PrList prs={merged} summaries={false} />
+      <p>
+        <a href="/open-source">All pull requests</a>
+      </p>
+
       {now ? (
-        <section aria-labelledby="now" className="mb-6">
-          <SectionHeading id="now" title={`Now · ${monthYear(now.month)}`} href="/now" linkLabel="What I'm doing now" />
-          <p className="mt-3 font-serif text-[1.05rem] leading-relaxed text-muted">{now.summary ?? now.excerpt}</p>
-        </section>
+        <>
+          <h2>Now, {monthYear(now.month)}</h2>
+          <p>
+            {now.summary ?? now.excerpt} <a href="/now">What I&apos;m doing now</a>
+          </p>
+        </>
       ) : null}
     </Container>
   );

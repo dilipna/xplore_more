@@ -1,0 +1,61 @@
+---
+title: How many tokens fit? Sizing the KV cache by hand, checked against vLLM
+summary: The KV cache decides how many requests an inference server can hold at once. One line of arithmetic predicts it, and on my GPU it matched vLLM's own log exactly, down to how full the cache got under load.
+date: 2026-12-22
+rank: 4
+tags: [llm-serving, kv-cache]
+resources: [pagedattention, inference-arithmetic, gqa, mqa, deepseek-v2, mistral-7b, scaling-book]
+series: Inside an inference server
+part: 1
+---
+
+Most of what an LLM inference server does is decided by one budget: how much GPU memory is left for the KV cache after the weights load. It sets how many requests can run at once, how long their contexts can be, and how often the scheduler has to evict someone. You can work it out by hand in a few lines, and it's worth doing once, because it explains a lot of behaviour that otherwise looks mysterious.
+
+<TLDR>
+For Qwen2.5-0.5B, the KV cache takes <KvPerToken id="Qwen/Qwen2.5-0.5B-Instruct" /> per token. On my 4 GB GPU, vLLM logged <Metric src="furnace/kv-log-a" path="/available_gib" digits={2} unit="GiB" /> of cache memory and a capacity of <Metric src="furnace/kv-log-a" path="/kv_tokens" /> tokens. The formula below gives exactly that number. It also predicts how full the cache got under load, to the second decimal place.
+</TLDR>
+
+## What the cache holds
+
+A transformer attends over every earlier token, at every layer. To avoid recomputing the keys and values of past tokens at each step, the server keeps them: one key vector and one value vector per token, per layer, per key-value head. So the cost of one token is
+
+$$
+B = 2 \cdot L \cdot H_{kv} \cdot d \cdot b
+$$
+
+where $L$ is the number of layers, $H_{kv}$ the number of key-value heads, $d$ the head dimension and $b$ the bytes per stored value, 2 for 16-bit. The leading 2 is for keys and values. Notice what isn't in the formula: the number of parameters, and the number of *query* heads. Modern models use grouped-query attention, where many query heads share a few key-value heads, and that's what keeps the cache affordable.
+
+vLLM then hands memory out in blocks of 16 tokens, so the usable capacity is the cache memory divided by the size of one block, rounded down.
+
+## Checking it against a real server
+
+Qwen2.5-0.5B has 24 layers, 2 key-value heads and 64-dimensional heads. In 16-bit, that's 2 × 24 × 2 × 64 × 2 = 12,288 bytes, or <KvPerToken id="Qwen/Qwen2.5-0.5B-Instruct" /> per token.
+
+When I started vLLM on my RTX 3050 Ti for one of my experiments, it logged <Metric src="furnace/kv-log-a" path="/available_gib" digits={2} unit="GiB" /> available for the KV cache and a size of <Metric src="furnace/kv-log-a" path="/kv_tokens" /> tokens. 1.62 GiB is 1,739,461,754 bytes, which holds 8,847 whole blocks of 16 tokens at 12,288 bytes per token, or 141,552 tokens: exactly vLLM's number.
+
+I'll be honest about the luck in that. The log rounds memory to two decimals, which is worth about ±440 tokens, so an exact match is partly the rounding falling my way. A second server in another experiment logged <Metric src="furnace/kv-log-b" path="/available_gib" digits={2} unit="GiB" /> and <Metric src="furnace/kv-log-b" path="/kv_tokens" /> tokens, which is within that rounding of what the formula gives. Both checks run as tests on this site.
+
+## It predicts occupancy too
+
+That second experiment also recorded how full the cache got with 1, 4 and 16 requests in flight, each with a 545-token prompt and 32 generated tokens. Each request holds the prompt plus 31 of its 32 output tokens (the last token is sent to you but never fed back in, so it's never cached): 576 tokens, exactly 36 blocks.
+
+16 requests × 36 blocks × 16 tokens, out of the cache's <Metric src="furnace/kv-log-b" path="/kv_tokens" /> tokens, is 6.57%. vLLM reported a peak of <Metric src="furnace/kv-occupancy" path="/c16_kv_max_pct" digits={2} suffix="%" />. At 4 requests the arithmetic gives 1.64% against a measured <Metric src="furnace/kv-occupancy" path="/c4_kv_max_pct" digits={2} suffix="%" />, and at 1 request 0.41% against <Metric src="furnace/kv-occupancy" path="/c1_kv_max_pct" digits={2} suffix="%" />.
+
+## The surprise: parameter count barely matters
+
+Here's the part I didn't expect when I lined up a few popular models. Qwen3-0.6B is only slightly bigger than Qwen2.5-0.5B, but it needs <KvPerToken id="Qwen/Qwen3-0.6B" /> per token, more than nine times as much, because it keeps eight key-value heads of 128 dimensions instead of two of 64. Qwen3-8B, about eleven times the parameters of Qwen3-0.6B, needs <KvPerToken id="Qwen/Qwen3-8B" />. And a 70B Llama needs <KvPerToken id="unsloth/Llama-3.3-70B-Instruct" />.
+
+So a tiny model can run out of cache surprisingly fast, and the right question when choosing a model to serve isn't only "how big are the weights?" but "how much cache does each token cost?". Try it:
+
+<KvCalculatorFigure />
+
+## Where the simple formula stops working
+
+The arithmetic above covers the common case, standard attention with grouped key-value heads. It doesn't cover:
+
+- models that compress the cache, such as DeepSeek's multi-head latent attention
+- sliding-window attention, where old tokens fall out of the cache
+- hybrid models that mix attention with state-space layers like Mamba, whose state doesn't grow per token
+- the overhead term, which you have to measure rather than derive: CUDA graphs, activations and the runtime itself. On my 4 GB card it was about a quarter of a GiB. On large GPUs with many CUDA graphs it can be several.
+
+Within those limits, ten minutes with this formula tells you whether a model, context length and concurrency target will fit before you rent a GPU to find out.

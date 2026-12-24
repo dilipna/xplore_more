@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T04:08:37.533Z",
+  "generated_at": "2026-12-22T07:55:52.619Z",
   "user": "dilipna",
   "prs": {
     "basetenlabs/truss#2736": {
@@ -107,6 +107,21 @@
       "reviewThreads": 0,
       "comments": 1
     },
+    "inngest/inngest#5489": {
+      "title": "fix(pauses): only revoke a block lease that is still held",
+      "state": "OPEN",
+      "url": "https://github.com/inngest/inngest/pull/5489",
+      "createdAt": "2026-12-18T05:15:41Z",
+      "mergedAt": null,
+      "closedAt": null,
+      "additions": 151,
+      "deletions": 5,
+      "changedFiles": 4,
+      "commits": 1,
+      "reviews": 0,
+      "reviewThreads": 0,
+      "comments": 2
+    },
     "mlco2/codecarbon#1468": {
       "title": "feat(data): refresh country carbon intensity from Our World in Data",
       "state": "MERGED",
@@ -182,6 +197,21 @@
       "reviewThreads": 0,
       "comments": 4
     },
+    "pipecat-ai/pipecat#7511": {
+      "title": "Update sentencex to 1.0.39",
+      "state": "MERGED",
+      "url": "https://github.com/pipecat-ai/pipecat/pull/7511",
+      "createdAt": "2026-12-18T05:23:58Z",
+      "mergedAt": "2026-12-18T19:02:04Z",
+      "closedAt": "2026-12-18T19:02:04Z",
+      "additions": 98,
+      "deletions": 68,
+      "changedFiles": 5,
+      "commits": 2,
+      "reviews": 1,
+      "reviewThreads": 0,
+      "comments": 2
+    },
     "PrimeIntellect-ai/verifiers#3264": {
       "title": "fix(anthropic): treat a reply that filled the context window as truncated",
       "state": "MERGED",
@@ -199,18 +229,18 @@
     },
     "PrimeIntellect-ai/verifiers#3381": {
       "title": "fix(chat): keep max_completion_tokens when the eval sets a token limit",
-      "state": "OPEN",
+      "state": "MERGED",
       "url": "https://github.com/PrimeIntellect-ai/verifiers/pull/3381",
       "createdAt": "2026-12-09T08:02:08Z",
-      "mergedAt": null,
-      "closedAt": null,
+      "mergedAt": "2026-12-17T15:04:21Z",
+      "closedAt": "2026-12-17T15:04:22Z",
       "additions": 25,
       "deletions": 0,
       "changedFiles": 2,
       "commits": 1,
-      "reviews": 0,
+      "reviews": 1,
       "reviewThreads": 0,
-      "comments": 0
+      "comments": 1
     },
     "pytorch/torchtitan#6616": {
       "title": "[scripts] download_hf_assets: match patterns that name a folder",
@@ -240,7 +270,7 @@
       "commits": 1,
       "reviews": 0,
       "reviewThreads": 0,
-      "comments": 6
+      "comments": 7
     },
     "reflex-dev/reflex#8041": {
       "title": "fix(vars): compile title() with Python's str.title semantics",
@@ -369,13 +399,13 @@
       "createdAt": "2026-11-29T07:12:49Z",
       "mergedAt": null,
       "closedAt": null,
-      "additions": 1982,
+      "additions": 2111,
       "deletions": 13,
       "changedFiles": 6,
-      "commits": 9,
-      "reviews": 8,
-      "reviewThreads": 22,
-      "comments": 7
+      "commits": 10,
+      "reviews": 9,
+      "reviewThreads": 25,
+      "comments": 8
     },
     "unslothai/unsloth#22544": {
       "title": "Studio: expand <CHAR>, <GROUP> and the CCv3 comment, hidden_key and reverse macros",
@@ -390,7 +420,22 @@
       "commits": 4,
       "reviews": 2,
       "reviewThreads": 1,
-      "comments": 5
+      "comments": 6
+    },
+    "unslothai/unsloth#23629": {
+      "title": "Studio: keep List<User> and Vec<bot> as typed in chat messages",
+      "state": "MERGED",
+      "url": "https://github.com/unslothai/unsloth/pull/23629",
+      "createdAt": "2026-12-15T04:30:11Z",
+      "mergedAt": "2026-12-16T14:51:49Z",
+      "closedAt": "2026-12-16T14:51:49Z",
+      "additions": 27,
+      "deletions": 8,
+      "changedFiles": 5,
+      "commits": 3,
+      "reviews": 0,
+      "reviewThreads": 0,
+      "comments": 4
     },
     "vllm-project/aibrix#3290": {
       "title": "[Bug] Export no percentile for a histogram with no observations",
@@ -515,28 +560,34 @@
   },
   "repos": {
     "basetenlabs/truss": {
-      "stars": 1254,
+      "stars": 1263,
       "description": "The simplest way to serve AI/ML models in production",
       "url": "https://github.com/basetenlabs/truss",
       "language": "Python"
     },
     "braintrustdata/braintrust-sdk-python": {
-      "stars": 23,
+      "stars": 25,
       "description": "Python Tracing & Evals library for Braintrust",
       "url": "https://github.com/braintrustdata/braintrust-sdk-python",
       "language": "Python"
     },
     "ClickHouse/loom": {
-      "stars": 330,
-      "description": "Shared long-term memory, document search and a code index for AI agents, linked to your code. Memories point at the files and symbols they're about and surface when an agent edits them. MCP server, Claude Code and Codex plugins, SDKs. Self-hosted on ClickHouse.",
+      "stars": 361,
+      "description": "The context plane for coding agents: memory, code and docs linked on one self-hosted server. Lessons follow your code and get flagged when it changes.",
       "url": "https://github.com/ClickHouse/loom",
       "language": "Python"
     },
     "dbos-inc/dbos-transact-py": {
-      "stars": 1743,
+      "stars": 1771,
       "description": "Database-Backed Durable Python Workflows",
       "url": "https://github.com/dbos-inc/dbos-transact-py",
       "language": "Python"
+    },
+    "inngest/inngest": {
+      "stars": 6147,
+      "description": "The leading workflow orchestration platform.  Run stateful step functions and AI workflows on serverless, servers, or the edge.",
+      "url": "https://github.com/inngest/inngest",
+      "language": "Go"
     },
     "mlco2/codecarbon": {
       "stars": 1966,
@@ -545,43 +596,43 @@
       "language": "Python"
     },
     "oumi-ai/oumi": {
-      "stars": 9445,
+      "stars": 9450,
       "description": "Easily fine-tune (SFT/RL), evaluate, and deploy Qwen, Gemma, or any open agentic LLM/VLM!",
       "url": "https://github.com/oumi-ai/oumi",
       "language": "Python"
     },
     "paradedb/paradedb": {
-      "stars": 9609,
+      "stars": 9629,
       "description": "One Postgres for your application data, full-text search, vector retrieval, and aggregations. Home of the pg_search extension.",
       "url": "https://github.com/paradedb/paradedb",
       "language": "Rust"
     },
     "pipecat-ai/pipecat": {
-      "stars": 17808,
+      "stars": 18064,
       "description": "Open Source framework for voice agents, multimodal apps, and realtime AI. Maintained by Daily and the community.",
       "url": "https://github.com/pipecat-ai/pipecat",
       "language": "Python"
     },
     "PrimeIntellect-ai/verifiers": {
-      "stars": 4869,
+      "stars": 4893,
       "description": "Our library for RL environments + evals",
       "url": "https://github.com/PrimeIntellect-ai/verifiers",
       "language": "Python"
     },
     "pytorch/torchtitan": {
-      "stars": 6087,
+      "stars": 6112,
       "description": "A PyTorch native platform for training generative AI models",
       "url": "https://github.com/pytorch/torchtitan",
       "language": "Python"
     },
     "ray-project/ray": {
-      "stars": 44537,
+      "stars": 44605,
       "description": "Ray is an AI compute engine. Ray consists of a core distributed runtime and a set of AI Libraries for accelerating ML workloads.",
       "url": "https://github.com/ray-project/ray",
       "language": "Python"
     },
     "reflex-dev/reflex": {
-      "stars": 29088,
+      "stars": 29123,
       "description": "🕸️ Web apps in pure Python 🐍",
       "url": "https://github.com/reflex-dev/reflex",
       "language": "Python"
@@ -599,31 +650,31 @@
       "language": "Python"
     },
     "temporalio/ai-integrations": {
-      "stars": 44,
+      "stars": 46,
       "description": "AI Integrations for Temporal",
       "url": "https://github.com/temporalio/ai-integrations",
       "language": "Python"
     },
     "unslothai/unsloth": {
-      "stars": 84056,
-      "description": "Local UI to run and train LLMs and diffusion models fast. Supports GGUF, MLX, Qwen4, DeepSeek-V4.1, MiniMax-H3, Gemma 4, FLUX and more.",
+      "stars": 84916,
+      "description": "Run and train LLMs and diffusion models locally. Supports GGUF, MLX, Qwen4, DeepSeek-V4.1, Gemma 4, FLUX and more.",
       "url": "https://github.com/unslothai/unsloth",
       "language": "Python"
     },
     "vllm-project/aibrix": {
-      "stars": 5251,
+      "stars": 5263,
       "description": "Cost-efficient and pluggable Infrastructure components for GenAI inference",
       "url": "https://github.com/vllm-project/aibrix",
       "language": "Go"
     },
     "vllm-project/guidellm": {
-      "stars": 1852,
+      "stars": 1866,
       "description": "Evaluate and Enhance Your LLM Deployments for Real-World Inference Needs",
       "url": "https://github.com/vllm-project/guidellm",
       "language": "Python"
     },
     "vllm-project/vllm": {
-      "stars": 98837,
+      "stars": 99316,
       "description": "A high-throughput and memory-efficient inference and serving engine for LLMs",
       "url": "https://github.com/vllm-project/vllm",
       "language": "Python"

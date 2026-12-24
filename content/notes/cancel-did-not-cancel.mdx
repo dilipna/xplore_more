@@ -1,0 +1,17 @@
+---
+title: Cancelling generate() didn't cancel the requests
+date: 2026-12-22
+tags: [llm-serving, agents]
+resources: [asyncio-tasks]
+summary: In Oumi, cancelling a batch of LLM calls left every HTTP request running, and fixing that exposed three ways a cancelled task could keep its concurrency permit forever.
+---
+
+Oumi's `RemoteInferenceEngine.generate()` documents that cancelling the awaiting task cancels the in-flight HTTP requests. It didn't. The requests were handed to `tqdm.gather`, which runs each one in its own task. Cancelling the caller ended the gather, but the tasks kept going: the server answered each one and the result was thrown away. When one request failed, the others kept running the same way.
+
+I checked it against a small local server that logs whether each request finished or the client went away. On `main`, two request tasks were still running after the cancel, and the server logged a request it had answered for nobody. With the fix, no task survived, and the server logged that the client went away.
+
+The fix creates the request tasks explicitly and, if the gather exits early for any reason, cancels the ones still running and waits for them before closing the HTTP session.
+
+The interesting part came in review. Once cancellation actually reached the tasks, it exposed permit leaks in the concurrency limiter: a task cancelled during the politeness wait, a waiter cancelled just after it was handed a permit, and a cancelled `acquire()` each kept their permit. A reused engine then hung on its next call. Each `acquire()` now returns the permit before re-raising. Merged as <PR repo="oumi-ai/oumi" n={2775} />.
+
+Async cancellation is one of those features that's easy to document and hard to deliver, because every await in the path has to give back what it took.

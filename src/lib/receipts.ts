@@ -9,8 +9,11 @@ const DATA_DIR = path.join(process.cwd(), "content", "data");
 
 const Manifest = z.object({
   set: z.string(),
-  repo: z.string().regex(/^[\w.-]+\/[\w.-]+$/),
-  commit: z.string().regex(/^[0-9a-f]{40}$/),
+  /** GitHub repo and commit the files come from. Sets built from other public pages omit both. */
+  repo: z.string().regex(/^[\w.-]+\/[\w.-]+$/).optional(),
+  commit: z.string().regex(/^[0-9a-f]{40}$/).optional(),
+  /** Where the set comes from, when it isn't a single repo. */
+  origin: z.object({ label: z.string(), url: z.url() }).optional(),
   note: z.string(),
   files: z.record(
     z.string(),
@@ -21,8 +24,15 @@ const Manifest = z.object({
       source_sha256: z.string().regex(/^[0-9a-f]{64}$/),
       source_file: z.string().optional(),
       derived: z.string().optional(),
+      /** Direct link for sources that aren't a file in the set's repo (e.g. a pull request). */
+      url: z.url().optional(),
+      url_label: z.string().optional(),
+      /** Source line per JSON Pointer, for derived files whose lines can't be computed. */
+      lines: z.record(z.string(), z.number().int().positive()).optional(),
     }),
   ),
+}).refine((m) => (m.repo && m.commit) || Object.values(m.files).every((f) => f.url), {
+  message: "a set without repo and commit needs a url on every file",
 });
 export type Manifest = z.infer<typeof Manifest>;
 
@@ -214,13 +224,16 @@ export function receipt(src: string, pointer: string): Receipt {
   const value = resolvePointer(json, pointer);
   if (value === undefined) throw new Error(`Receipt "${src}" has nothing at JSON Pointer "${pointer}"`);
   const entry = manifest.files[key]!;
-  const line = entry.derived
-    ? sourceText
-      ? markdownRowLine(sourceText, parsePointer(pointer))
-      : null
-    : pointerLine(text, pointer);
+  if (entry.url) return { value, url: entry.url, label: entry.url_label ?? entry.url };
+  const line =
+    entry.lines?.[pointer] ??
+    (entry.derived
+      ? sourceText
+        ? markdownRowLine(sourceText, parsePointer(pointer))
+        : null
+      : pointerLine(text, pointer));
   const url = `https://github.com/${manifest.repo}/blob/${manifest.commit}/${entry.path}${line ? `#L${line}` : ""}`;
-  const label = `${entry.path}${line ? `, line ${line}` : ""} at ${manifest.repo}@${manifest.commit.slice(0, 7)}`;
+  const label = `${entry.path}${line ? `, line ${line}` : ""} at ${manifest.repo}@${manifest.commit!.slice(0, 7)}`;
   return { value, url, label };
 }
 

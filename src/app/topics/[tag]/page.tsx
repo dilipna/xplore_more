@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Container, NoteItem, PageHeader, PostItem, PrRow } from "@/components/lists";
+import { Container, NoteList, PageHeader, PostList, PrList, ResourceList } from "@/components/lists";
 import { getNotes, getPosts, getTopics } from "@/lib/content";
 import { pageMeta } from "@/lib/meta";
 import { getContributions } from "@/lib/oss";
+import { resourcesFor } from "@/lib/resources";
 
 type Props = { params: Promise<{ tag: string }> };
 
@@ -38,52 +38,36 @@ export default async function TopicPage({ params }: Props) {
   const topic = getTopics().find((t) => t.slug === tag);
   if (!topic) notFound();
   const { posts, notes, prs } = topicContent(tag);
+  const reading = resourcesFor(tag);
   return (
     <Container>
-      <PageHeader
-        title={topic.label}
-        eyebrow={
-          <Link href="/topics" className="hover:text-ink">
-            Topics
-          </Link>
-        }
-      >
-        <p>{topic.description}</p>
+      <PageHeader title={topic.label}>
+        <p>
+          {topic.description} <a href="/topics">All topics</a>
+        </p>
       </PageHeader>
       {posts.length ? (
-        <section aria-labelledby="t-posts" className="mb-12">
-          <h2 id="t-posts" className="eyebrow border-b border-line pb-2">
-            Writing
-          </h2>
-          <div className="divide-y divide-line">
-            {posts.map((p) => (
-              <PostItem key={p.slug} post={p} />
-            ))}
-          </div>
+        <section aria-labelledby="t-posts">
+          <h2 id="t-posts">Writing</h2>
+          <PostList posts={posts} />
         </section>
       ) : null}
       {notes.length ? (
-        <section aria-labelledby="t-notes" className="mb-12">
-          <h2 id="t-notes" className="eyebrow border-b border-line pb-2">
-            Notes
-          </h2>
-          <div className="divide-y divide-line">
-            {notes.map((n) => (
-              <NoteItem key={n.slug} note={n} />
-            ))}
-          </div>
+        <section aria-labelledby="t-notes">
+          <h2 id="t-notes">Notes</h2>
+          <NoteList notes={notes} />
         </section>
       ) : null}
       {prs.length ? (
-        <section aria-labelledby="t-prs" className="mb-12">
-          <h2 id="t-prs" className="eyebrow border-b border-line pb-2">
-            Pull requests
-          </h2>
-          <div className="divide-y divide-line">
-            {prs.map((c) => (
-              <PrRow key={c.key} c={c} />
-            ))}
-          </div>
+        <section aria-labelledby="t-prs">
+          <h2 id="t-prs">Pull requests</h2>
+          <PrList prs={prs} />
+        </section>
+      ) : null}
+      {reading.length ? (
+        <section aria-labelledby="t-reading">
+          <h2 id="t-reading">Reading</h2>
+          <ResourceList items={reading} />
         </section>
       ) : null}
     </Container>

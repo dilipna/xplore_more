@@ -1,4 +1,4 @@
-import { Container, EmptyState, NoteItem, PageHeader } from "@/components/lists";
+import { Container, NoteList, PageHeader } from "@/components/lists";
 import { getNotes } from "@/lib/content";
 import { year } from "@/lib/format";
 import { pageMeta } from "@/lib/meta";
@@ -15,21 +15,13 @@ export default function NotesIndex() {
   return (
     <Container>
       <PageHeader title="Notes">
-        <p>Short things I learned, usually the hard way. Smaller than a post, written the day it happened.</p>
+        <p>Short things I learned, usually the hard way. Smaller than a post.</p>
       </PageHeader>
-      {notes.length === 0 ? <EmptyState>No notes yet.</EmptyState> : null}
+      {notes.length === 0 ? <p>No notes yet.</p> : null}
       {years.map((y) => (
-        <section key={y} aria-labelledby={`n-${y}`} className="mb-10">
-          <h2 id={`n-${y}`} className="eyebrow border-b border-line pb-2">
-            {y}
-          </h2>
-          <div className="divide-y divide-line">
-            {notes
-              .filter((n) => year(n.date) === y)
-              .map((n) => (
-                <NoteItem key={n.slug} note={n} />
-              ))}
-          </div>
+        <section key={y} aria-labelledby={`n-${y}`}>
+          <h2 id={`n-${y}`}>{y}</h2>
+          <NoteList notes={notes.filter((n) => year(n.date) === y)} />
         </section>
       ))}
     </Container>

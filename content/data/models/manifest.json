@@ -1,0 +1,18 @@
+{
+  "set": "models",
+  "origin": {
+    "label": "model configs on Hugging Face",
+    "url": "https://huggingface.co"
+  },
+  "note": "Layer, head and parameter counts from each model's config.json and safetensors metadata, at pinned revisions.",
+  "files": {
+    "configs": {
+      "path": "config.json",
+      "file": "configs.json",
+      "sha256": "0091178c30dd566fe3fb9e9142adf548797ffa348fa2f476857a609a6710d6dc",
+      "source_sha256": "0091178c30dd566fe3fb9e9142adf548797ffa348fa2f476857a609a6710d6dc",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/7ae557604adf67be50417f59c2c2f167def9a775/config.json",
+      "url_label": "each model's config.json on Hugging Face"
+    }
+  }
+}

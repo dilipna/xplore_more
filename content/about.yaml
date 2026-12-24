@@ -43,6 +43,9 @@ publications:
     url: https://ieeexplore.ieee.org/document/10726023
 
 projects:
+  - name: Furnace
+    summary: Runs open-weight LLMs as isolated local services with evaluations, logs and crash recovery. Its benchmark harness produced the prefix-cache and serving-sweep results on this blog.
+    code: https://github.com/dilipna/Furnace4LLM
   - name: XploreMore
     summary: A news engine with hybrid search, a LambdaMART reranker and offline evals with confidence intervals. The search posts here are about it.
     code: https://github.com/dilipna/xploremore-engine

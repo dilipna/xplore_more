@@ -114,3 +114,10 @@ export function TableView({
 
 export const AXIS_TEXT = "fill-muted font-sans text-[11px]";
 export const LABEL_TEXT = "fill-ink font-sans text-[12px]";
+
+/** Round ticks from 0 that always reach past `max`, so no mark ever leaves the plot. */
+export function niceAxis(max: number, count = 4): number[] {
+  const t = niceTicks(0, max, count);
+  if (t.length > 1 && t.at(-1)! < max) t.push(Number((t.at(-1)! + (t[1]! - t[0]!)).toFixed(10)));
+  return t;
+}
