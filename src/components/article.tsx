@@ -2,7 +2,7 @@ import { repoUrl, site } from "@/site.config";
 
 export function DraftBanner() {
   return (
-    <p role="note" className="border border-warn bg-warn-soft px-3 py-2">
+    <p role="note" className="rounded-lg border border-warn bg-warn-soft px-3 py-2">
       <strong>Draft.</strong> Not published: visible only when the site runs with SHOW_DRAFTS=1. Drafts live in git-ignored
       files and never reach the live site.
     </p>
@@ -15,15 +15,23 @@ export function Neighbours({ newer, older, label }: { newer?: Neighbour; older?:
   if (!newer && !older) return null;
   return (
     <nav aria-label={`More ${label}`} data-no-print>
-      <ul>
+      <ul className="cards">
         {newer ? (
           <li>
-            Newer: <a href={newer.url}>{newer.title}</a>
+            <small>Newer</small>
+            <br />
+            <a href={newer.url} className="title">
+              {newer.title}
+            </a>
           </li>
         ) : null}
         {older ? (
           <li>
-            Older: <a href={older.url}>{older.title}</a>
+            <small>Older</small>
+            <br />
+            <a href={older.url} className="title">
+              {older.title}
+            </a>
           </li>
         ) : null}
       </ul>

@@ -6,17 +6,36 @@ import type { Contribution } from "@/lib/oss";
 import type { Resource } from "@/lib/resources";
 import { StatusChip } from "./pr-status";
 
-/** The one page column. Everything inside is styled as prose, so pages are plain markup. */
-export function Container({ children }: { children: ReactNode }) {
-  return <div className="page prose">{children}</div>;
+/** The page shell. `section` is the header link to mark as current. */
+export function Container({ section, children }: { section?: string; children: ReactNode }) {
+  return (
+    <div className="page prose" data-section={section}>
+      {children}
+    </div>
+  );
 }
 
 export function PageHeader({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <header>
+    <header className="page-head">
       <h1>{title}</h1>
-      {children}
+      {children ? <div className="lede">{children}</div> : null}
     </header>
+  );
+}
+
+/** A labelled band of the page: heading (and any aside) on the left, content on the right. */
+export function Section({ id, title, aside, children }: { id: string; title: string; aside?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="row" aria-labelledby={id}>
+      <div className="row-head">
+        <div>
+          <h2 id={id}>{title}</h2>
+          {aside}
+        </div>
+      </div>
+      <div className="row-body">{children}</div>
+    </section>
   );
 }
 
@@ -41,14 +60,15 @@ export function PostList({ posts }: { posts: Post[] }) {
     <ul className="entries">
       {posts.map((p) => (
         <li key={p.slug}>
-          <a href={p.url}>{p.title}</a>
+          <a href={p.url} className="title">
+            {p.title}
+          </a>
           <Draft on={p.draft} />
-          <br />
-          <small>
-            <time dateTime={p.date}>{shortDate(p.date)}</time>, {p.readingMinutes} min
-          </small>
-          <br />
-          {p.summary}
+          <p className="facts">
+            <time dateTime={p.date}>{shortDate(p.date)}</time>
+            <span>{p.readingMinutes} min read</span>
+          </p>
+          <p className="about">{p.summary}</p>
         </li>
       ))}
     </ul>
@@ -57,20 +77,17 @@ export function PostList({ posts }: { posts: Post[] }) {
 
 export function NoteList({ notes, summaries = true }: { notes: Note[]; summaries?: boolean }) {
   return (
-    <ul className={summaries ? "entries" : undefined}>
+    <ul className={summaries ? "entries" : "entries compact"}>
       {notes.map((n) => (
         <li key={n.slug}>
-          <a href={n.url}>{n.title}</a>
-          <Draft on={n.draft} />{" "}
-          <small>
+          <a href={n.url} className="title">
+            {n.title}
+          </a>
+          <Draft on={n.draft} />
+          <p className="facts">
             <time dateTime={n.date}>{shortDate(n.date)}</time>
-          </small>
-          {summaries ? (
-            <>
-              <br />
-              {n.summary}
-            </>
-          ) : null}
+          </p>
+          {summaries ? <p className="about">{n.summary}</p> : null}
         </li>
       ))}
     </ul>
@@ -79,31 +96,41 @@ export function NoteList({ notes, summaries = true }: { notes: Note[]; summaries
 
 export function PrList({ prs, summaries = true }: { prs: Contribution[]; summaries?: boolean }) {
   return (
-    <ul className={summaries ? "entries" : undefined}>
+    <ul className="entries compact">
       {prs.map((c) => {
         // Link the write-up only once it is published (or visible as a draft locally).
         const writeup = c.writeup ? getPost(c.writeup) : undefined;
         return (
           <li key={c.key} id={summaries ? c.anchor : undefined}>
-            {c.repo}: <a href={c.url}>{c.title}</a>
-            <br />
-            <small>
-              #{c.number}, <StatusChip status={c.status} />
-              {c.status === "open" ? " since" : ""} <time dateTime={c.date}>{shortDate(c.date)}</time>
-              {summaries ? `, +${c.additions.toLocaleString("en-US")} −${c.deletions.toLocaleString("en-US")}` : ""}
-              {summaries && c.stars >= 100 ? `, ${compactNumber(c.stars)} stars` : ""}
-            </small>
-            {summaries ? (
-              <>
-                <br />
-                {c.summary}
-              </>
-            ) : null}
-            {writeup ? (
-              <>
-                {" "}
-                Write-up: <a href={writeup.url}>{writeup.title}</a>.
-              </>
+            <a href={c.url} className="title">
+              {c.title}
+            </a>
+            <p className="facts">
+              <StatusChip status={c.status} />
+              <span>
+                {c.repo} #{c.number}
+              </span>
+              <time dateTime={c.date}>
+                {c.status === "open" ? "opened " : ""}
+                {shortDate(c.date)}
+              </time>
+              {summaries ? (
+                <span>
+                  +{c.additions.toLocaleString("en-US")} −{c.deletions.toLocaleString("en-US")}
+                </span>
+              ) : null}
+              {summaries && c.stars >= 100 ? <span>{compactNumber(c.stars)} stars</span> : null}
+            </p>
+            {summaries || writeup ? (
+              <p className="about">
+                {summaries ? c.summary : null}
+                {writeup ? (
+                  <>
+                    {" "}
+                    Write-up: <a href={writeup.url}>{writeup.title}</a>
+                  </>
+                ) : null}
+              </p>
             ) : null}
           </li>
         );
@@ -114,18 +141,17 @@ export function PrList({ prs, summaries = true }: { prs: Contribution[]; summari
 
 export function ResourceList({ items }: { items: Resource[] }) {
   return (
-    <ul className="entries">
+    <ul className={items.length > 3 ? "entries library" : "entries compact"}>
       {items.map((r) => (
         <li key={r.id}>
-          <a href={r.url} rel="noopener">
+          <a href={r.url} rel="noopener" className="title">
             {r.title}
           </a>
-          <br />
-          <small>
-            {r.kind}, {r.by}
-          </small>
-          <br />
-          {r.why}
+          <p className="facts">
+            <span className="pill">{r.kind}</span>
+            <span>{r.by}</span>
+          </p>
+          <p className="about">{r.why}</p>
         </li>
       ))}
     </ul>

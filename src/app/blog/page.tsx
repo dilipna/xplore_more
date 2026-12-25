@@ -1,4 +1,4 @@
-import { Container, PageHeader, PostList } from "@/components/lists";
+import { Container, PageHeader, PostList, Section } from "@/components/lists";
 import { getPosts } from "@/lib/content";
 import { year } from "@/lib/format";
 import { pageMeta } from "@/lib/meta";
@@ -13,7 +13,7 @@ export default function BlogIndex() {
   const posts = getPosts();
   const years = [...new Set(posts.map((p) => year(p.date)))];
   return (
-    <Container>
+    <Container section="/blog">
       <PageHeader title="Writing">
         <p>
           Long-form posts on what I built and measured. Numbers with a dotted underline link to the exact line of data they
@@ -22,10 +22,9 @@ export default function BlogIndex() {
       </PageHeader>
       {posts.length === 0 ? <p>The first posts are being written.</p> : null}
       {years.map((y) => (
-        <section key={y} aria-labelledby={`y-${y}`}>
-          <h2 id={`y-${y}`}>{y}</h2>
+        <Section key={y} id={`y-${y}`} title={String(y)}>
           <PostList posts={posts.filter((p) => year(p.date) === y)} />
-        </section>
+        </Section>
       ))}
     </Container>
   );

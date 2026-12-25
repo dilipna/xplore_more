@@ -1,5 +1,5 @@
 import { RrfPlayground } from "@/components/explainers/rrf-playground";
-import { Container, PageHeader } from "@/components/lists";
+import { Container, PageHeader, Section } from "@/components/lists";
 import { KvCalculatorFigure, PrefixCacheFigure, RouterLagSimulator, SchedulerFigure, SweepFigure } from "@/components/mdx/figures";
 import { pageMeta } from "@/lib/meta";
 
@@ -57,30 +57,35 @@ const ITEMS = [
 
 export default function LabPage() {
   return (
-    <Container>
+    <Container section="/lab">
       <PageHeader title="Lab">
         <p>
           Interactive versions of the ideas in my posts. Each one runs on the same data or model the post uses, and links back to
           it.
         </p>
       </PageHeader>
-      <nav aria-label="Explainers on this page">
-        <ol>
+      <nav aria-label="Explainers on this page" className="mb-10">
+        <ul className="chips">
           {ITEMS.map((it) => (
             <li key={it.id}>
               <a href={`#${it.id}`}>{it.title}</a>
             </li>
           ))}
-        </ol>
+        </ul>
       </nav>
       {ITEMS.map((it) => (
-        <section key={it.id} aria-labelledby={it.id}>
-          <h2 id={it.id}>{it.title}</h2>
-          <p>
-            {it.blurb} <a href={it.post}>Read the post</a>
-          </p>
+        <Section
+          key={it.id}
+          id={it.id}
+          title={it.title}
+          aside={
+            <p>
+              {it.blurb} <a href={it.post}>Read the post</a>
+            </p>
+          }
+        >
           {it.node}
-        </section>
+        </Section>
       ))}
     </Container>
   );

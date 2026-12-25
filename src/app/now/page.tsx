@@ -1,5 +1,5 @@
 import { DraftBanner } from "@/components/article";
-import { Container, PageHeader } from "@/components/lists";
+import { Container, PageHeader, Section } from "@/components/lists";
 import { getNowEntries } from "@/lib/content";
 import { monthYear } from "@/lib/format";
 import { loadNowBody } from "@/lib/mdx";
@@ -22,14 +22,23 @@ export default async function NowPage() {
         <p>What I&apos;m working on and learning this month. Older months stay below, so this doubles as a learning log.</p>
       </PageHeader>
       {latest?.draft ? <DraftBanner /> : null}
-      {LatestBody ? <LatestBody /> : <p>Nothing here yet.</p>}
+      {latest && LatestBody ? (
+        <Section id={latest.month} title="This month">
+          <div className="body">
+            <LatestBody />
+          </div>
+        </Section>
+      ) : (
+        <p>Nothing here yet.</p>
+      )}
       {older.map((e, i) => {
         const Body = bodies[i + 1]!;
         return (
-          <section key={e.month} aria-labelledby={e.month}>
-            <h2 id={e.month}>{monthYear(e.month)}</h2>
-            <Body />
-          </section>
+          <Section key={e.month} id={e.month} title={monthYear(e.month)}>
+            <div className="body">
+              <Body />
+            </div>
+          </Section>
         );
       })}
     </Container>

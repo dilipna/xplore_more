@@ -31,7 +31,7 @@ export function TLDR({ children }: { children: ReactNode }) {
   return (
     <div className="not-prose my-8 border-l-[3px] border-accent pl-5 font-serif text-[1.08rem] leading-relaxed text-ink">
       <p className="mb-1 font-sans text-[0.72rem] font-semibold uppercase tracking-[0.08em] text-accent">In short</p>
-      <div className="[&_a.metric]:text-ink [&_p+p]:mt-3">{children}</div>
+      <div className="[&_a.metric]:text-ink [&_a:not(.metric)]:text-accent [&_a:not(.metric)]:underline [&_p+p]:mt-3">{children}</div>
     </div>
   );
 }

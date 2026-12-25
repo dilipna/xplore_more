@@ -12,7 +12,7 @@ export function PR({ repo, n, label }: { repo: string; n: number; label?: string
       <a href={c.url} title={c.title}>
         {label ?? `${repo.split("/")[1]}#${n}`}
       </a>{" "}
-      (<StatusChip status={c.status} />)
+      <StatusChip status={c.status} />
     </>
   );
 }

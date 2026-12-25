@@ -1,4 +1,4 @@
-import { Container, PageHeader, PrList } from "@/components/lists";
+import { Container, PageHeader, PrList, Section } from "@/components/lists";
 import { getTopics } from "@/lib/content";
 import { compactNumber, monthYear, plural, shortDate } from "@/lib/format";
 import { pageMeta } from "@/lib/meta";
@@ -23,7 +23,7 @@ export default function OpenSourcePage() {
     .filter((g) => g.items.length);
 
   return (
-    <Container>
+    <Container section="/open-source">
       <PageHeader title="Open source">
         <p>
           Pull requests I&apos;ve opened in projects I don&apos;t maintain. Mostly bug fixes I found by measuring something
@@ -38,25 +38,21 @@ export default function OpenSourcePage() {
       </PageHeader>
 
       {featured.length ? (
-        <section aria-labelledby="featured">
-          <h2 id="featured">Highlights</h2>
+        <Section id="featured" title="Highlights">
           <PrList prs={featured} />
-        </section>
+        </Section>
       ) : null}
 
       {groups.map((g) => (
-        <section key={g.topic.slug} aria-labelledby={`area-${g.topic.slug}`}>
-          <h2 id={`area-${g.topic.slug}`}>{g.topic.label}</h2>
+        <Section key={g.topic.slug} id={`area-${g.topic.slug}`} title={g.topic.label}>
           <PrList prs={g.items} />
-        </section>
+        </Section>
       ))}
 
       {open.length ? (
-        <section aria-labelledby="in-review">
-          <h2 id="in-review">In review</h2>
-          <p>Open pull requests. Not merged yet, and they may not be.</p>
+        <Section id="in-review" title="In review" aside={<p>Not merged yet, and they may not be.</p>}>
           <PrList prs={open} />
-        </section>
+        </Section>
       ) : null}
     </Container>
   );

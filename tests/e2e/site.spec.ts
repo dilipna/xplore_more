@@ -89,15 +89,21 @@ test("a post with a wide table still fits when fonts are wider than ours", async
   expect(await overflowing(page)).toEqual([]);
 });
 
-test("dark mode follows the system and passes axe", async ({ page }) => {
+test("pages stay white when the system is in dark mode", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
-  const index = (await (await page.request.get("/search.json")).json()) as Array<{ type: string; url: string }>;
-  const posts = index.filter((d) => d.type === "post").map((d) => d.url);
-  for (const path of ["/", "/open-source", "/resources", "/lab", ...posts.slice(0, 1)]) {
+  for (const path of ["/", "/open-source", "/resources", "/lab", "/blog/spec-decode-preemption"]) {
     await page.goto(path);
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor), path).toBe("rgb(18, 18, 18)");
-    const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
-    expect(axe.violations.map((v) => v.id), `axe (dark) on ${path}`).toEqual([]);
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor), path).toBe("rgb(255, 255, 255)");
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), path).toBe("light");
+  }
+});
+
+test("the header marks the current section", async ({ page }) => {
+  const accent = "rgb(31, 95, 74)";
+  for (const [path, href] of [["/resources", "/resources"], ["/blog/spec-decode-preemption", "/blog"], ["/about", "/about"]] as const) {
+    await page.goto(path);
+    const marked = await page.$$eval("header nav[aria-label=Main] a", (as, c) => as.filter((a) => getComputedStyle(a).color === c).map((a) => a.getAttribute("href")), accent);
+    expect(marked, path).toEqual([href]);
   }
 });
 

@@ -2,7 +2,8 @@ import { githubUrl, repoUrl, site } from "@/site.config";
 
 export function SiteFooter() {
   return (
-    <footer data-site-footer className="site-bar site-footer">
+    <footer data-site-footer className="site-footer">
+      <div className="shell">
       <nav aria-label="Footer">
         <a href="/topics">Topics</a>
         <a href="/now">Now</a>
@@ -19,6 +20,7 @@ export function SiteFooter() {
       <p>
         © {new Date().getFullYear()} {site.name}
       </p>
+      </div>
     </footer>
   );
 }

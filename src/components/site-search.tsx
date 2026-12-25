@@ -63,17 +63,17 @@ export function SiteSearch() {
             ? `${results.length === 30 ? "First 30 results" : `${results.length} result${results.length === 1 ? "" : "s"}`}`
             : ""}
       </p>
-      <ul className="entries">
+      <ul className="entries compact">
         {results.map((r) => (
           <li key={r.id}>
-            <a href={r.url}>{r.title}</a>
-            <br />
-            <small>
-              {TYPE_LABEL[r.type]}
-              {r.meta ? `, ${r.meta}` : ""}
-            </small>
-            <br />
-            {r.summary}
+            <a href={r.url} className="title">
+              {r.title}
+            </a>
+            <p className="facts">
+              <span className="pill">{TYPE_LABEL[r.type]}</span>
+              {r.meta ? <span>{r.meta}</span> : null}
+            </p>
+            <p className="about">{r.summary}</p>
           </li>
         ))}
       </ul>

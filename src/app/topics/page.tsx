@@ -22,24 +22,20 @@ export default function TopicsIndex() {
       <PageHeader title="Topics">
         <p>Each topic page collects everything I have on it: posts, notes, pull requests and things to read.</p>
       </PageHeader>
-      <ul className="entries">
+      <ul className="cards">
         {rows.map((t) => {
           const reading = resourcesFor(t.slug).length;
           return (
             <li key={t.slug}>
-              <a href={`/topics/${t.slug}`}>{t.label}</a>
-              <br />
-              <small>
-                {[
-                  t.writing ? plural(t.writing, "post or note", "posts and notes") : null,
-                  t.prs ? plural(t.prs, "pull request") : null,
-                  reading ? plural(reading, "resource") : null,
-                ]
-                  .filter(Boolean)
-                  .join(", ")}
-              </small>
-              <br />
-              {t.description}
+              <a href={`/topics/${t.slug}`} className="title">
+                {t.label}
+              </a>
+              <p className="about">{t.description}</p>
+              <p className="facts">
+                {t.writing ? <span>{plural(t.writing, "post or note", "posts and notes")}</span> : null}
+                {t.prs ? <span>{plural(t.prs, "pull request")}</span> : null}
+                {reading ? <span>{plural(reading, "resource")}</span> : null}
+              </p>
             </li>
           );
         })}

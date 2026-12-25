@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { Container, NoteList, PageHeader, PostList, PrList, ResourceList } from "@/components/lists";
+import { Container, NoteList, PageHeader, PostList, PrList, ResourceList, Section } from "@/components/lists";
 import { getNotes, getPosts, getTopics } from "@/lib/content";
 import { pageMeta } from "@/lib/meta";
 import { getContributions } from "@/lib/oss";
@@ -47,28 +47,24 @@ export default async function TopicPage({ params }: Props) {
         </p>
       </PageHeader>
       {posts.length ? (
-        <section aria-labelledby="t-posts">
-          <h2 id="t-posts">Writing</h2>
+        <Section id="t-posts" title="Writing">
           <PostList posts={posts} />
-        </section>
+        </Section>
       ) : null}
       {notes.length ? (
-        <section aria-labelledby="t-notes">
-          <h2 id="t-notes">Notes</h2>
+        <Section id="t-notes" title="Notes">
           <NoteList notes={notes} />
-        </section>
+        </Section>
       ) : null}
       {prs.length ? (
-        <section aria-labelledby="t-prs">
-          <h2 id="t-prs">Pull requests</h2>
+        <Section id="t-prs" title="Pull requests">
           <PrList prs={prs} />
-        </section>
+        </Section>
       ) : null}
       {reading.length ? (
-        <section aria-labelledby="t-reading">
-          <h2 id="t-reading">Reading</h2>
+        <Section id="t-reading" title="Reading">
           <ResourceList items={reading} />
-        </section>
+        </Section>
       ) : null}
     </Container>
   );

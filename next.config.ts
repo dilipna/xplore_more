@@ -1,8 +1,8 @@
 import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
 
-// Strict headers in production. 'unsafe-inline' is needed for the pre-paint theme script,
-// Next's inline RSC payload, and the inline styles KaTeX and Shiki emit. Dev keeps Next's defaults.
+// Strict headers in production. 'unsafe-inline' is needed for
+// Next's inline RSC payload and the inline styles KaTeX and Shiki emit. Dev keeps Next's defaults.
 const CSP = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
@@ -54,7 +54,7 @@ const withMDX = createMDX({
         "rehype-pretty-code",
         {
           // Chosen by computing every token colour against our code backgrounds: all >= 4.5:1.
-          theme: { light: "github-light-high-contrast", dark: "github-dark-default" },
+          theme: { light: "github-light-high-contrast" },
           keepBackground: false,
           defaultLang: { block: "text" },
         },

@@ -1,5 +1,6 @@
-import { Container, PageHeader, ResourceList } from "@/components/lists";
+import { Container, PageHeader, ResourceList, Section } from "@/components/lists";
 import { getTopics } from "@/lib/content";
+import { plural } from "@/lib/format";
 import { pageMeta } from "@/lib/meta";
 import { getResources } from "@/lib/resources";
 import { repoUrl, site } from "@/site.config";
@@ -19,26 +20,30 @@ export default function ResourcesPage() {
   if (blogs.length) groups.push({ id: "blogs", label: "Blogs", items: blogs });
 
   return (
-    <Container>
+    <Container section="/resources">
       <PageHeader title="Resources">
         <p>
           {all.length} papers, docs, repositories, books and essays on the subjects I write about, each with a line on what
           it&apos;s good for. If a link is broken or something obvious is missing,{" "}
           <a href={repoUrl(site.sourceRepo, "/issues/new?title=Resources")}>open an issue</a>.
         </p>
-        <ul className="two-col sm:columns-2">
+      </PageHeader>
+      <nav aria-label="Topics on this page" className="mb-10">
+        <ul className="chips">
           {groups.map((g) => (
             <li key={g.id}>
-              <a href={`#${g.id}`}>{g.label}</a> ({g.items.length})
+              <a href={`#${g.id}`}>
+                {g.label}
+                <span className="n">{g.items.length}</span>
+              </a>
             </li>
           ))}
         </ul>
-      </PageHeader>
+      </nav>
       {groups.map((g) => (
-        <section key={g.id} aria-labelledby={g.id}>
-          <h2 id={g.id}>{g.label}</h2>
+        <Section key={g.id} id={g.id} title={g.label} aside={<p>{plural(g.items.length, "item")}</p>}>
           <ResourceList items={g.items} />
-        </section>
+        </Section>
       ))}
     </Container>
   );

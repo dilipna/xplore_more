@@ -32,7 +32,7 @@ export async function ogImage({ eyebrow, title, subtitle, meta }: { eyebrow: str
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#fbfaf7",
+          background: "#ffffff",
           padding: "64px 72px 56px",
           borderBottom: "10px solid #1f5f4a",
         }}

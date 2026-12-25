@@ -1,5 +1,5 @@
 import { DraftBanner } from "@/components/article";
-import { Container, PageHeader } from "@/components/lists";
+import { Container, PageHeader, Section } from "@/components/lists";
 import { getPage } from "@/lib/content";
 import { loadPageBody } from "@/lib/mdx";
 import { pageMeta } from "@/lib/meta";
@@ -21,7 +21,7 @@ export default async function ColophonPage() {
       <PageHeader title="Colophon">
         <p>How this site is built, and the rules it holds itself to.</p>
       </PageHeader>
-        <h2>Numbers come with receipts</h2>
+      <Section id="numbers-come-with-receipts" title="Numbers come with receipts">
         <p>
           Posts never type a headline number by hand. A number with a dotted underline is read at build time from a data
           file vendored into the repo, and it links to the exact line of that file at the commit it came from. If a post
@@ -45,32 +45,38 @@ export default async function ColophonPage() {
           Pull-request statuses on this site come from GitHub&apos;s API on every deploy, so an open PR can never be shown
           as merged.
         </p>
-
-        <h2>Stack</h2>
+      </Section>
+      <Section id="stack" title="Stack">
         <ul>
           <li>Every page is HTML and CSS, generated at build time. JavaScript loads only on the pages that need it: search, the lab, and posts with an interactive chart.</li>
           <li>Next.js, React and TypeScript do the generating. A build step then removes React from every page that has nothing interactive on it.</li>
           <li>MDX for posts, with KaTeX for math and Shiki for code highlighting, both at build time.</li>
-          <li>No web fonts apart from KaTeX&apos;s for math. Text uses fonts your device already has, and light or dark follows your system setting.</li>
+          <li>Source Serif 4 for reading, IBM Plex Sans for everything around it, and JetBrains Mono for code, all served from this site. No font service sees who visits.</li>
           <li>Charts are hand-written SVG with keyboard support and a table view for every chart.</li>
           <li>Search runs in your browser over a static index.</li>
           <li>Set up to deploy to Vercel from GitHub Actions, only after the checks pass.</li>
         </ul>
-
-        <h2>Checks on every change</h2>
+      </Section>
+      <Section id="checks-on-every-change" title="Checks on every change">
         <ul>
           <li>Type checking, linting and unit tests, including parity tests that run the site&apos;s TypeScript ports against output from the original Python models.</li>
           <li>Accessibility tests (axe) and layout checks at desktop and phone widths in a real browser.</li>
           <li>A privacy scan of the source and the built pages, and a guard that fails if a draft is ever committed.</li>
           <li>A secret scan over the full git history, and a weekly external link check.</li>
         </ul>
-
+      </Section>
+      <Section id="source" title="Source">
         {page?.draft ? <DraftBanner /> : null}
-        {Body ? <Body /> : null}
+        {Body ? (
+          <div className="body">
+            <Body />
+          </div>
+        ) : null}
 
         <p>
           The source is on <a href={repoUrl(site.sourceRepo)}>GitHub</a>, and the code is MIT-licensed.
         </p>
+      </Section>
     </Container>
   );
 }

@@ -10,7 +10,7 @@ export const metadata = pageMeta({
 
 export default function SearchPage() {
   return (
-    <Container>
+    <Container section="/search">
       <PageHeader title="Search" />
       <SiteSearch />
       <noscript>

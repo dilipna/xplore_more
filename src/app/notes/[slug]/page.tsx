@@ -37,7 +37,7 @@ export default async function NotePage({ params }: Props) {
   const Body = await loadNoteBody(note.stem);
   const { newer, older } = adjacent(getNotes(), note.slug);
   return (
-    <Container>
+    <Container section="/notes">
       <article>
         <script
           type="application/ld+json"
@@ -50,21 +50,32 @@ export default async function NotePage({ params }: Props) {
             author: personJsonLd(),
           })}
         />
-        <header>
+        <header className="article-head">
           <h1>{note.title}</h1>
-          <p>
-            <time dateTime={note.date}>{longDate(note.date)}</time>. Filed under <Tags tags={note.tags} />.
-          </p>
         </header>
-        {note.draft ? <DraftBanner /> : null}
-        <Body />
-        <FurtherReading items={resolveResources(note.resources, note.url)} />
+        <div className="article-grid">
+          <aside className="article-side" aria-label="About this note">
+            <p>
+              <time dateTime={note.date}>{longDate(note.date)}</time>
+            </p>
+            <p>
+              <Tags tags={note.tags} />
+            </p>
+          </aside>
+          <div className="article-main">
+            {note.draft ? <DraftBanner /> : null}
+            <div className="body">
+              <Body />
+            </div>
+            <FurtherReading items={resolveResources(note.resources, note.url)} />
+            <footer data-no-print>
+              <hr />
+              <Neighbours newer={newer} older={older} label="notes" />
+              <ReportIssue title={note.title} path={note.url} />
+            </footer>
+          </div>
+        </div>
       </article>
-      <footer data-no-print>
-        <hr />
-        <Neighbours newer={newer} older={older} label="notes" />
-        <ReportIssue title={note.title} path={note.url} />
-      </footer>
     </Container>
   );
 }

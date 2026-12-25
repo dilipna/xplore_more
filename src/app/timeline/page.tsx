@@ -1,9 +1,8 @@
-import type { ReactNode } from "react";
-import { Container, PageHeader } from "@/components/lists";
-import { getNotes, getPosts } from "@/lib/content";
-import { monthYear, shortDate } from "@/lib/format";
+import { ActivityLegend, ActivityStrip } from "@/components/activity";
+import { Container, PageHeader, Section } from "@/components/lists";
+import { getActivity } from "@/lib/activity";
+import { monthYear, plural, shortDate } from "@/lib/format";
 import { pageMeta } from "@/lib/meta";
-import { getContributions } from "@/lib/oss";
 
 export const metadata = pageMeta({
   title: "Timeline",
@@ -11,56 +10,51 @@ export const metadata = pageMeta({
   path: "/timeline",
 });
 
-type Row = { key: string; date: string; kind: string; body: ReactNode };
+const KIND = { post: "Post", note: "Note", merged: "Merged" } as const;
 
 export default function TimelinePage() {
-  const rows: Row[] = [
-    ...getPosts().map((p) => ({ key: p.url, date: p.date, kind: "Post", body: <a href={p.url}>{p.title}</a> })),
-    ...getNotes().map((n) => ({ key: n.url, date: n.date, kind: "Note", body: <a href={n.url}>{n.title}</a> })),
-    ...getContributions()
-      .filter((c) => c.status === "merged")
-      .map((c) => ({
-        key: c.key,
-        date: c.date,
-        kind: "Merged",
-        body: (
-          <>
-            <a href={`/open-source#${c.anchor}`}>{c.title}</a> ({c.repo})
-          </>
-        ),
-      })),
-  ].sort((a, b) => b.date.localeCompare(a.date)); // stable: posts, then notes, then PRs within a day
+  const rows = getActivity();
   const months = [...new Set(rows.map((r) => r.date.slice(0, 7)))];
 
   return (
-    <Container>
+    <Container section="/timeline">
       <PageHeader title="Timeline">
         <p>Everything here in date order: posts, notes, and pull requests on the day they were merged.</p>
-        <p>
-          Jump to{" "}
-          {months.map((m, i) => (
-            <span key={m}>
-              {i ? ", " : ""}
-              <a href={`#${m}`}>{monthYear(m)}</a>
-            </span>
-          ))}
-          .
-        </p>
       </PageHeader>
-      {months.map((m) => (
-        <section key={m} aria-labelledby={m}>
-          <h2 id={m}>{monthYear(m)}</h2>
-          <ul>
-            {rows
-              .filter((r) => r.date.startsWith(m))
-              .map((r) => (
+      <Section id="overview" title="At a glance" aside={<ActivityLegend />}>
+        <ActivityStrip />
+        <nav aria-label="Months" className="mt-5">
+          <ul className="chips">
+            {months.map((m) => (
+              <li key={m}>
+                <a href={`#${m}`}>{monthYear(m)}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </Section>
+      {months.map((m) => {
+        const items = rows.filter((r) => r.date.startsWith(m));
+        return (
+          <Section key={m} id={m} title={monthYear(m)} aside={<p>{plural(items.length, "entry", "entries")}</p>}>
+            <ul className="log">
+              {items.map((r) => (
                 <li key={r.key}>
-                  <time dateTime={r.date}>{shortDate(r.date).replace(/, \d{4}$/, "")}</time>. {r.kind}: {r.body}
+                  <span aria-hidden className={`dot kind-${r.kind}`} />
+                  <time dateTime={r.date}>{shortDate(r.date).replace(/, \d{4}$/, "")}</time>
+                  <span>
+                    <a href={r.url}>{r.title}</a>{" "}
+                    <span className="facts-inline">
+                      {KIND[r.kind]}
+                      {r.repo ? ` in ${r.repo}` : ""}
+                    </span>
+                  </span>
                 </li>
               ))}
-          </ul>
-        </section>
-      ))}
+            </ul>
+          </Section>
+        );
+      })}
     </Container>
   );
 }

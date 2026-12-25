@@ -43,7 +43,7 @@ export default async function PostPage({ params }: Props) {
   const { newer, older } = adjacent(getPosts(), post.slug);
 
   return (
-    <Container>
+    <Container section="/blog">
       <article>
         <script
           type="application/ld+json"
@@ -61,55 +61,62 @@ export default async function PostPage({ params }: Props) {
             author: personJsonLd(),
           })}
         />
-        <header>
+        <header className="article-head">
           <h1>{post.title}</h1>
-          <p>
-            <time dateTime={post.date}>{longDate(post.date)}</time>
-            {post.updated ? (
-              <>
-                {" "}
-                (updated <time dateTime={post.updated}>{longDate(post.updated)}</time>)
-              </>
-            ) : null}
-            . {post.readingMinutes} min read. Filed under <Tags tags={post.tags} />.
-          </p>
-          <p>
-            <em>{post.summary}</em>
-          </p>
+          <p className="lede">{post.summary}</p>
         </header>
-        {post.draft ? <DraftBanner /> : null}
-        <Toc headings={post.headings} />
-        <Body />
-        <FurtherReading items={resolveResources(post.resources, post.url)} />
+        <div className="article-grid">
+          <aside className="article-side" aria-label="About this post">
+            <p>
+              <time dateTime={post.date}>{longDate(post.date)}</time>
+            </p>
+            {post.updated ? (
+              <p>
+                Updated <time dateTime={post.updated}>{longDate(post.updated)}</time>
+              </p>
+            ) : null}
+            <p>{post.readingMinutes} min read</p>
+            <p>
+              <Tags tags={post.tags} />
+            </p>
+            <Toc headings={post.headings} />
+          </aside>
+          <div className="article-main">
+            {post.draft ? <DraftBanner /> : null}
+            <div className="body">
+              <Body />
+            </div>
+            <FurtherReading items={resolveResources(post.resources, post.url)} />
+            <footer data-no-print>
+              <hr />
+              {series.length > 1 ? (
+                <>
+                  <p>This is part of a series, {post.series}:</p>
+                  <ol>
+                    {series.map((p) => (
+                      <li key={p.slug}>{p.slug === post.slug ? <strong>{p.title}</strong> : <a href={p.url}>{p.title}</a>}</li>
+                    ))}
+                  </ol>
+                </>
+              ) : null}
+              {related.length ? (
+                <>
+                  <p>Related posts:</p>
+                  <ul>
+                    {related.map((p) => (
+                      <li key={p.slug}>
+                        <a href={p.url}>{p.title}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+              <Neighbours newer={newer} older={older} label="writing" />
+              <ReportIssue title={post.title} path={post.url} />
+            </footer>
+          </div>
+        </div>
       </article>
-
-      <footer data-no-print>
-        <hr />
-        {series.length > 1 ? (
-          <>
-            <p>This is part of a series, {post.series}:</p>
-            <ol>
-              {series.map((p) => (
-                <li key={p.slug}>{p.slug === post.slug ? <strong>{p.title}</strong> : <a href={p.url}>{p.title}</a>}</li>
-              ))}
-            </ol>
-          </>
-        ) : null}
-        {related.length ? (
-          <>
-            <p>Related posts:</p>
-            <ul>
-              {related.map((p) => (
-                <li key={p.slug}>
-                  <a href={p.url}>{p.title}</a>
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : null}
-        <Neighbours newer={newer} older={older} label="writing" />
-        <ReportIssue title={post.title} path={post.url} />
-      </footer>
     </Container>
   );
 }
