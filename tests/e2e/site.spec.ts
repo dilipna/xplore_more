@@ -83,6 +83,12 @@ test(`every page in the sitemap loads, passes axe and fits the viewport (${shard
   }
 });
 
+test("a post with a wide table still fits when fonts are wider than ours", async ({ page }) => {
+  await page.goto("/blog/spec-decode-preemption");
+  await page.addStyleTag({ content: "body, .prose :not(pre, code, .katex *) { font-family: Verdana, 'DejaVu Sans', sans-serif !important; }" });
+  expect(await overflowing(page)).toEqual([]);
+});
+
 test("dark mode follows the system and passes axe", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   const index = (await (await page.request.get("/search.json")).json()) as Array<{ type: string; url: string }>;

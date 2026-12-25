@@ -296,6 +296,10 @@
   font-variant-numeric: tabular-nums;
   margin: 0;
 }
+/* Scroll boxes contain their absolutely positioned children (sr-only text), or those widen the page. */
+.prose :where(.table-scroll, .overflow-x-auto, .overflow-auto) {
+  position: relative;
+}
 .prose .table-scroll {
   overflow-x: auto;
   margin: 1.6em 0;
