@@ -47,7 +47,7 @@ export function ScoreTimeline({ points, threshold = 0.5, title }: { points: Poin
   return (
     <div ref={ref} className="relative font-sans">
       {narrow ? (
-        <div className="mb-1 flex gap-4 text-[0.75rem] text-muted" aria-hidden>
+        <div className="mb-1 flex gap-4 text-[0.86rem] text-muted" aria-hidden>
           <span>
             <KeyLine color="var(--viz-2)" />
             lifetime mean
@@ -68,7 +68,7 @@ export function ScoreTimeline({ points, threshold = 0.5, title }: { points: Poin
         onPointerLeave={() => setActive(null)}
         onKeyDown={onKey}
         onBlur={() => setActive(null)}
-        className="block touch-pan-y rounded-md outline-offset-4"
+        className="block touch-pan-y outline-offset-4"
       >
         {[0, 0.5, 1, 1.5, 2].map((v) => (
           <g key={v} aria-hidden>

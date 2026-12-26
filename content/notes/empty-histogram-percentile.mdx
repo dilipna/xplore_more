@@ -2,6 +2,7 @@
 title: A pod that had never served a request reported a 300 ms p99
 date: 2026-12-22
 tags: [llm-serving, observability]
+mark: 300 ms
 resources: [prom-histograms, sre-monitoring]
 summary: AIBrix exported latency percentiles for histograms with no observations, so idle and freshly restarted pods showed latencies nobody had measured.
 ---

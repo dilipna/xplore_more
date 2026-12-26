@@ -58,7 +58,7 @@ export function Tooltip({ x, y, width, children }: { x: number; y: number; width
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none absolute z-10 rounded-md border border-line bg-surface px-3 py-2 font-sans text-[0.78rem] leading-snug text-ink shadow-[0_4px_16px_rgba(0,0,0,0.08)]"
+      className="pointer-events-none absolute z-10 border-2 border-ink bg-surface px-3 py-2 font-sans text-[0.88rem] leading-snug text-ink"
       style={{ left, top: Math.max(0, y), width: w, transform: "translateY(-100%)" }}
     >
       {children}
@@ -82,8 +82,8 @@ export function TableView({
 }) {
   return (
     <details className="mt-3 font-sans text-[0.82rem] text-muted" data-no-print>
-      <summary className="cursor-pointer select-none hover:text-ink">Show the numbers</summary>
-      <div className="mt-2 max-h-80 overflow-auto rounded-md border border-line" tabIndex={0} role="region" aria-label={caption}>
+      <summary className="cursor-pointer select-none text-accent hover:text-ink">Show the numbers</summary>
+      <div className="mt-2 max-h-80 overflow-auto" tabIndex={0} role="region" aria-label={caption}>
         <table className="w-full border-collapse text-left tnum">
           <caption className="sr-only">{caption}</caption>
           <thead className="sticky top-0 bg-surface">

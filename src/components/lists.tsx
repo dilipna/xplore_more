@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import type { Note, Post } from "@/lib/content";
 import { getPost, topicMap } from "@/lib/content";
+import { drawingFor, KIND_COLORS } from "@/lib/drawings";
 import { compactNumber, shortDate } from "@/lib/format";
 import type { Contribution } from "@/lib/oss";
 import type { Resource } from "@/lib/resources";
-import { StatusChip } from "./pr-status";
+import { Drawing } from "./drawing";
+import { DiffStat, StatusWord } from "./pr-status";
 
 /** The page shell. `section` is the header link to mark as current. */
 export function Container({ section, children }: { section?: string; children: ReactNode }) {
@@ -24,15 +26,16 @@ export function PageHeader({ title, children }: { title: string; children?: Reac
   );
 }
 
-/** A labelled band of the page: heading (and any aside) on the left, content on the right. */
-export function Section({ id, title, aside, children }: { id: string; title: string; aside?: ReactNode; children: ReactNode }) {
+/** The colour a section or list takes: blue posts, orange notes, green pull requests, violet reading. */
+export type Hue = "post" | "note" | "merged" | "reading" | "lab" | "time" | "me";
+
+/** A heading, an optional sentence under it, and the content. */
+export function Section({ id, title, aside, hue, children }: { id: string; title: string; aside?: ReactNode; hue?: Hue; children: ReactNode }) {
   return (
-    <section className="row" aria-labelledby={id}>
+    <section className={hue ? `row c-${hue}` : "row"} aria-labelledby={id}>
       <div className="row-head">
-        <div>
-          <h2 id={id}>{title}</h2>
-          {aside}
-        </div>
+        <h2 id={id}>{title}</h2>
+        {aside}
       </div>
       <div className="row-body">{children}</div>
     </section>
@@ -55,39 +58,50 @@ export function Tags({ tags }: { tags: string[] }) {
 
 const Draft = ({ on }: { on: boolean }) => (on ? <strong className="text-warn"> [draft]</strong> : null);
 
-export function PostList({ posts }: { posts: Post[] }) {
+/** Posts. With `drawings`, each one opens with the strip drawn from its data. */
+export function PostList({ posts, drawings = false, label }: { posts: Post[]; drawings?: boolean; label?: (p: Post) => string }) {
   return (
-    <ul className="entries">
-      {posts.map((p) => (
-        <li key={p.slug}>
-          <a href={p.url} className="title">
-            {p.title}
-          </a>
-          <Draft on={p.draft} />
-          <p className="facts">
-            <time dateTime={p.date}>{shortDate(p.date)}</time>
-            <span>{p.readingMinutes} min read</span>
-          </p>
-          <p className="about">{p.summary}</p>
-        </li>
-      ))}
+    <ul className={drawings ? "entries drawn c-post" : "entries c-post"}>
+      {posts.map((p) => {
+        const strip = drawings ? drawingFor(p.slug) : undefined;
+        return (
+          <li key={p.slug}>
+            {strip ? <Drawing data={strip} /> : null}
+            <a href={p.url} className="title">
+              {p.title}
+            </a>
+            <Draft on={p.draft} />
+            <p className="about">{p.summary}</p>
+            <p className="facts">
+              {label ? <span>{label(p)}</span> : null}
+              <time dateTime={p.date}>{shortDate(p.date)}</time>
+              <span>{p.readingMinutes} min read</span>
+            </p>
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
 export function NoteList({ notes, summaries = true }: { notes: Note[]; summaries?: boolean }) {
   return (
-    <ul className={summaries ? "entries" : "entries compact"}>
+    <ul className={`entries marked c-note${summaries ? "" : " compact"}`}>
       {notes.map((n) => (
         <li key={n.slug}>
-          <a href={n.url} className="title">
-            {n.title}
-          </a>
-          <Draft on={n.draft} />
-          <p className="facts">
-            <time dateTime={n.date}>{shortDate(n.date)}</time>
-          </p>
-          {summaries ? <p className="about">{n.summary}</p> : null}
+          <span className="note-mark" aria-hidden>
+            {n.mark}
+          </span>
+          <div>
+            <a href={n.url} className="title">
+              {n.title}
+            </a>
+            <Draft on={n.draft} />
+            {summaries ? <p className="about">{n.summary}</p> : null}
+            <p className="facts">
+              <time dateTime={n.date}>{shortDate(n.date)}</time>
+            </p>
+          </div>
         </li>
       ))}
     </ul>
@@ -96,7 +110,7 @@ export function NoteList({ notes, summaries = true }: { notes: Note[]; summaries
 
 export function PrList({ prs, summaries = true }: { prs: Contribution[]; summaries?: boolean }) {
   return (
-    <ul className="entries compact">
+    <ul className="entries compact c-merged">
       {prs.map((c) => {
         // Link the write-up only once it is published (or visible as a draft locally).
         const writeup = c.writeup ? getPost(c.writeup) : undefined;
@@ -106,7 +120,7 @@ export function PrList({ prs, summaries = true }: { prs: Contribution[]; summari
               {c.title}
             </a>
             <p className="facts">
-              <StatusChip status={c.status} />
+              <StatusWord status={c.status} />
               <span>
                 {c.repo} #{c.number}
               </span>
@@ -114,21 +128,20 @@ export function PrList({ prs, summaries = true }: { prs: Contribution[]; summari
                 {c.status === "open" ? "opened " : ""}
                 {shortDate(c.date)}
               </time>
-              {summaries ? (
-                <span>
-                  +{c.additions.toLocaleString("en-US")} −{c.deletions.toLocaleString("en-US")}
-                </span>
-              ) : null}
+              <span>
+                +{c.additions.toLocaleString("en-US")} −{c.deletions.toLocaleString("en-US")}
+              </span>
               {summaries && c.stars >= 100 ? <span>{compactNumber(c.stars)} stars</span> : null}
             </p>
+            <DiffStat additions={c.additions} deletions={c.deletions} />
             {summaries || writeup ? (
               <p className="about">
                 {summaries ? c.summary : null}
                 {writeup ? (
-                  <>
+                  <span className="c-post">
                     {" "}
                     Write-up: <a href={writeup.url}>{writeup.title}</a>
-                  </>
+                  </span>
                 ) : null}
               </p>
             ) : null}
@@ -141,14 +154,14 @@ export function PrList({ prs, summaries = true }: { prs: Contribution[]; summari
 
 export function ResourceList({ items }: { items: Resource[] }) {
   return (
-    <ul className={items.length > 3 ? "entries library" : "entries compact"}>
+    <ul className={`entries c-reading ${items.length > 3 ? "library" : "compact"}`}>
       {items.map((r) => (
         <li key={r.id}>
           <a href={r.url} rel="noopener" className="title">
             {r.title}
           </a>
           <p className="facts">
-            <span className="pill">{r.kind}</span>
+            <span style={{ color: KIND_COLORS[r.kind] }}>{r.kind}</span>
             <span>{r.by}</span>
           </p>
           <p className="about">{r.why}</p>
@@ -162,7 +175,7 @@ export function ResourceList({ items }: { items: Resource[] }) {
 export function FurtherReading({ items }: { items: Resource[] }) {
   if (!items.length) return null;
   return (
-    <section aria-labelledby="further-reading">
+    <section aria-labelledby="further-reading" className="c-reading">
       <h2 id="further-reading">Further reading</h2>
       <ResourceList items={items} />
     </section>

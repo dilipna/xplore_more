@@ -1,5 +1,5 @@
 import { findContribution } from "@/lib/oss";
-import { StatusChip } from "../pr-status";
+import { StatusWord } from "../pr-status";
 
 /** An inline pull-request reference whose status comes from the GitHub snapshot. */
 export function PR({ repo, n, label }: { repo: string; n: number; label?: string }) {
@@ -12,7 +12,7 @@ export function PR({ repo, n, label }: { repo: string; n: number; label?: string
       <a href={c.url} title={c.title}>
         {label ?? `${repo.split("/")[1]}#${n}`}
       </a>{" "}
-      <StatusChip status={c.status} />
+      (<StatusWord status={c.status} />)
     </>
   );
 }

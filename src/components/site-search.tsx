@@ -13,6 +13,8 @@ const TYPE_LABEL: Record<SearchDoc["type"], string> = {
   page: "page",
 };
 
+const TYPE_COLOR: Partial<Record<SearchDoc["type"], string>> = { post: "c-post", note: "c-note", pr: "c-merged", resource: "c-reading" };
+
 function buildIndex(docs: SearchDoc[]) {
   const ms = new MiniSearch<SearchDoc>({
     fields: ["title", "summary", "headings", "tags", "meta"],
@@ -65,12 +67,12 @@ export function SiteSearch() {
       </p>
       <ul className="entries compact">
         {results.map((r) => (
-          <li key={r.id}>
+          <li key={r.id} className={TYPE_COLOR[r.type]}>
             <a href={r.url} className="title">
               {r.title}
             </a>
             <p className="facts">
-              <span className="pill">{TYPE_LABEL[r.type]}</span>
+              <span>{TYPE_LABEL[r.type]}</span>
               {r.meta ? <span>{r.meta}</span> : null}
             </p>
             <p className="about">{r.summary}</p>

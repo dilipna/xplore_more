@@ -51,29 +51,29 @@ export default async function NotePage({ params }: Props) {
           })}
         />
         <header className="article-head">
+          {note.mark ? (
+            <p className="note-mark" aria-hidden>
+              {note.mark}
+            </p>
+          ) : null}
           <h1>{note.title}</h1>
-        </header>
-        <div className="article-grid">
-          <aside className="article-side" aria-label="About this note">
-            <p>
-              <time dateTime={note.date}>{longDate(note.date)}</time>
-            </p>
-            <p>
+          <p className="facts">
+            <time dateTime={note.date}>{longDate(note.date)}</time>
+            <span>
               <Tags tags={note.tags} />
-            </p>
-          </aside>
-          <div className="article-main">
+            </span>
+          </p>
+        </header>
+        <div className="article-main">
             {note.draft ? <DraftBanner /> : null}
             <div className="body">
               <Body />
             </div>
             <FurtherReading items={resolveResources(note.resources, note.url)} />
             <footer data-no-print>
-              <hr />
               <Neighbours newer={newer} older={older} label="notes" />
               <ReportIssue title={note.title} path={note.url} />
             </footer>
-          </div>
         </div>
       </article>
     </Container>

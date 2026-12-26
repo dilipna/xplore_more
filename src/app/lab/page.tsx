@@ -64,8 +64,8 @@ export default function LabPage() {
           it.
         </p>
       </PageHeader>
-      <nav aria-label="Explainers on this page" className="mb-10">
-        <ul className="chips">
+      <nav aria-label="Explainers on this page" className="mt-4">
+        <ul className="run">
           {ITEMS.map((it) => (
             <li key={it.id}>
               <a href={`#${it.id}`}>{it.title}</a>
@@ -80,7 +80,7 @@ export default function LabPage() {
           title={it.title}
           aside={
             <p>
-              {it.blurb} <a href={it.post}>Read the post</a>
+              {it.blurb} <a href={it.post} className="c-post">Read the post</a>
             </p>
           }
         >

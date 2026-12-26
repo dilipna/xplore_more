@@ -9,6 +9,8 @@ export const site = {
   /** Used in the header and in <title> templates. */
   title: "Dilip Nallamasa",
   tagline: "I find the quietly wrong numbers in LLM inference, prove them, and fix them.",
+  /** Phrases of the tagline the home page marks up: a squiggle, a dotted line, a highlighter. */
+  taglineMarks: { wrong: "quietly wrong numbers", proved: "prove them", fixed: "fix them" },
   /** One or two sentences under the tagline on the home page, in my own voice. */
   intro:
     "I'm Dilip. I work on LLM inference: KV caches, scheduling, speculative decoding and the benchmarks that measure them. Everything here comes with the data behind it, most of it measured on a 4 GB laptop GPU.",

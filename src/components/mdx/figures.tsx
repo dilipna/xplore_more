@@ -19,7 +19,7 @@ import { toySweep } from "@/lib/spec-sched";
 function SourceLink({ src, path = "" }: { src: string; path?: string }) {
   const r = receipt(src, path);
   return (
-    <a href={r.url} className="font-mono text-[0.78rem]">
+    <a href={r.url} className="font-mono text-[0.88rem]">
       {r.label}
     </a>
   );
@@ -75,7 +75,7 @@ export function QueryTypeTable() {
         </>
       }
     >
-      <div className="overflow-x-auto border border-line" tabIndex={0} role="region" aria-label="Table">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Table">
         <table className="w-full border-collapse font-sans text-[0.85rem] tnum">
           <thead>
             <tr className="border-b border-line-strong text-left text-muted">
@@ -150,7 +150,7 @@ export function RouterLagSimulator() {
         </>
       }
     >
-      <div className="rounded-xl border border-line bg-surface p-4 sm:p-5">
+      <div className="font-sans">
         <LagSimulator ns={N_STEPS} curves={curves} />
       </div>
     </Figure>
@@ -201,7 +201,7 @@ export function WireTable({
         </>
       }
     >
-      <div className="overflow-x-auto border border-line" tabIndex={0} role="region" aria-label="Table">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Table">
         <table className="w-full border-collapse font-sans text-[0.85rem] tnum">
           <thead>
             <tr className="border-b border-line-strong text-left text-muted">
@@ -354,17 +354,17 @@ export function ArrivalFigure() {
         </>
       }
     >
-      <div className="rounded-xl border border-line bg-surface p-4 font-sans">
+      <div className="font-sans">
         {rows.map((r) => {
           const groups = [...new Set(r.times)].map((t) => ({ t, n: r.times.filter((x) => x === t).length }));
           return (
             <div key={r.label} className="mb-3 flex items-center gap-3">
-              <span className="w-14 shrink-0 text-[0.78rem] font-medium text-ink">{r.label}</span>
+              <span className="w-14 shrink-0 text-[0.88rem] font-medium text-ink">{r.label}</span>
               <div className="relative h-16 flex-1 border-b border-line-strong" role="img" aria-label={`${r.label}: ${groups.map((g) => `${g.n} requests at ${g.t} s`).join(", ")}`}>
                 {groups.map((g) => (
                   <div key={g.t} className="absolute bottom-0 flex -translate-x-1/2 flex-col items-center" style={{ left: `${(g.t / d.window_s) * 100}%` }}>
                     <span className="mb-0.5 font-mono text-[0.68rem] text-ink">×{g.n}</span>
-                    <span className="w-2.5 rounded-t-sm bg-viz-1" style={{ height: `${g.n * 4}px` }} />
+                    <span className="w-2.5 bg-viz-1" style={{ height: `${g.n * 4}px` }} />
                   </div>
                 ))}
               </div>
@@ -390,21 +390,21 @@ export function RequestAnatomy() {
   const cls: Record<string, string> = { queue: "border border-dashed border-line-strong bg-paper", prefill: "bg-viz-muted", decode: "bg-viz-1" };
   return (
     <Figure caption="A sketch, not a measurement. TTFT covers queueing and prefill; TPOT only covers the gaps between tokens once decoding has started.">
-      <div className="rounded-xl border border-line bg-surface p-4 font-sans">
+      <div className="font-sans">
         {rows.map((r) => (
           <div key={r.label} className="mb-2.5 flex items-center gap-3">
-            <span className="w-20 shrink-0 text-[0.78rem] text-ink">{r.label}</span>
+            <span className="w-20 shrink-0 text-[0.88rem] text-ink">{r.label}</span>
             <div className="flex h-5 flex-1 gap-[2px]">
               {r.parts.map((p, i) => (
-                <span key={i} className={`h-full rounded-sm ${cls[p.kind]}`} style={{ width: `${p.w}%` }} />
+                <span key={i} className={`h-full ${cls[p.kind]}`} style={{ width: `${p.w}%` }} />
               ))}
             </div>
           </div>
         ))}
-        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[0.72rem] text-muted">
-          <li className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-4 rounded-sm border border-dashed border-line-strong" /> waiting for a slot</li>
-          <li className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-4 rounded-sm bg-viz-muted" /> prefill (ends at the first token)</li>
-          <li className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-4 rounded-sm bg-viz-1" /> one decoded token per step</li>
+        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[0.84rem] text-muted">
+          <li className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-4 border border-dashed border-line-strong" /> waiting for a slot</li>
+          <li className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-4 bg-viz-muted" /> prefill (ends at the first token)</li>
+          <li className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-4 bg-viz-1" /> one decoded token per step</li>
         </ul>
       </div>
     </Figure>

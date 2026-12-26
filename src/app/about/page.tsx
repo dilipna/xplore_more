@@ -105,7 +105,7 @@ export default async function AboutPage() {
       </Section>
 
       <Section id="elsewhere" title="Elsewhere">
-        <ul className="chips">
+        <ul className="run">
           <li>
             <a href={githubUrl()} rel="me noopener">GitHub</a>
           </li>

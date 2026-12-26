@@ -33,7 +33,7 @@ export default function OpenSourcePage() {
           {stats.merged} merged in {plural(stats.mergedRepos, "repository", "repositories")}, {stats.open} in review.{" "}
           {compactNumber(stats.linesMerged)} lines changed in the merged ones, tests and data files included.
           {stats.firstMerged ? ` The first was merged in ${monthYear(stats.firstMerged)}.` : ""} Status, titles and sizes come
-          from GitHub, last read on {shortDate(stats.asOf)}.
+          from GitHub, last read on {shortDate(stats.asOf)}. The rows of + and − show each one&apos;s size, on a square-root scale.
         </p>
       </PageHeader>
 

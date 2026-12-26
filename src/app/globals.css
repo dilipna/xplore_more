@@ -1,33 +1,79 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-/* White pages, one green accent. Serif for reading and titles, sans for everything around them.
-   Sections put their label in a left column and the content beside it. Always light. */
+/* A plain white page: text, links and drawings, nothing that looks like an app.
+   Colour does the work. Every section has its own, and it means the same thing everywhere:
+   blue posts, orange notes, green pull requests, violet reading. Always light. */
 
 /* ---------------------------------------------------------------- tokens */
 :root {
   --paper: #ffffff;
   --surface: #ffffff;
   --ink: #16191b;
-  --muted: #4f565b;
-  --faint: #687076;
-  --line: #e3e7e9;
-  --line-strong: #bfc6ca;
-  --accent: #1f5f4a; /* the green of the site icon and share cards */
-  --accent-soft: #e8f2ed;
-  --merged: #1f6b3a;
-  --warn: #855600;
-  --warn-soft: #fbf3df;
-  --blue: #2b4f8f;
-  --blue-soft: #e4ebf7;
-  --code-bg: #f6f7f7; /* the code theme's comment colour clears 4.5:1 on this */
-  --mark: #fff2b8;
-  /* chart series: validated with the dataviz palette checker on white */
-  --viz-1: #257de0;
-  --viz-2: #f47230;
-  --viz-3: #00a383;
+  --muted: #4b5257;
+  --faint: #676e74;
+  --line: #e3e6e8;
+  --line-strong: #b9bfc3;
+
+  /* Kept in step with COLORS in src/lib/drawings.ts. All clear 4.5:1 on white; the first four
+     were checked with the dataviz palette checker as chart series. */
+  --c-post: #1a4dff;
+  --c-note: #d63a00;
+  --c-merged: #00854a;
+  --c-reading: #8b2bff;
+  --c-lab: #d1006c;
+  --c-time: #00757f;
+  --c-me: #d0021b;
+  --yellow: #ffd60a;
+
+  --merged: var(--c-merged);
+  --warn: #a14300;
+  --warn-soft: #fff6d6;
+  --blue: var(--c-post);
+  --blue-soft: #e8edff;
+  --code-bg: #f6f7f8; /* the code theme's comment colour clears 4.5:1 on this */
+  --mark: #ffe95c;
+  --viz-1: var(--c-post);
+  --viz-2: var(--c-note);
+  --viz-3: var(--c-merged);
   --viz-muted: #8a867c;
+  --accent: var(--c-post);
   color-scheme: light;
+}
+
+/* The colour of a section, or of a list that belongs to one. */
+.c-post,
+[data-section="/blog"] {
+  --accent: var(--c-post);
+}
+.c-note,
+[data-section="/notes"] {
+  --accent: var(--c-note);
+}
+.c-merged,
+[data-section="/open-source"] {
+  --accent: var(--c-merged);
+}
+.c-reading,
+[data-section="/resources"] {
+  --accent: var(--c-reading);
+}
+.c-lab,
+[data-section="/lab"] {
+  --accent: var(--c-lab);
+}
+.c-time,
+[data-section="/timeline"] {
+  --accent: var(--c-time);
+}
+.c-me,
+[data-section="/about"] {
+  --accent: var(--c-me);
+}
+:root,
+[data-section],
+:is(.c-post, .c-note, .c-merged, .c-reading, .c-lab, .c-time, .c-me) {
+  --accent-soft: color-mix(in srgb, var(--accent) 11%, #ffffff);
 }
 
 @theme inline {
@@ -78,8 +124,8 @@
     border-radius: 3px;
   }
   a {
-    text-underline-offset: 0.2em;
-    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    text-decoration-thickness: 1.5px;
   }
   hr {
     border-color: var(--line);
@@ -103,14 +149,9 @@
 /* ---------------------------------------------------------------- page */
 .shell,
 .page {
-  max-width: 70rem;
+  max-width: 62rem;
   margin-inline: auto;
   padding-inline: 1.25rem;
-}
-.page {
-  --gutter: 13rem;
-  --gap: 3rem;
-  padding-bottom: 2rem;
 }
 .skip {
   position: absolute;
@@ -120,46 +161,30 @@
   position: static;
 }
 
-/* header */
-.site-header {
-  border-bottom: 1px solid var(--line);
-}
+/* The top line: a name, then the sections, each in its own colour. */
 .site-header .shell {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.35rem 2rem;
-  padding-block: 0.8rem;
-}
-.site-name {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-weight: 600;
-  color: var(--ink);
-  text-decoration: none;
-}
-.site-name svg {
-  width: 1.6rem;
-  height: 1.6rem;
+  gap: 0.2rem 1.15rem;
+  padding-top: 1.5rem;
+  font-size: 1.02rem;
 }
 .site-header nav {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 1.35rem;
-  margin-inline: -0.1rem;
-  font-size: 0.94rem;
+  display: contents;
 }
-.site-header nav a {
-  padding-block: 0.3rem;
-  color: var(--muted);
-  text-decoration: none;
-  border-bottom: 2px solid transparent;
+.site-header a {
+  padding-block: 0.2rem;
+  color: var(--accent);
 }
-.site-header nav a:hover {
+.site-header a.site-name {
+  margin-right: 0.5rem;
+  font-weight: 700;
   color: var(--ink);
-  border-color: var(--line-strong);
+  text-decoration: none;
+}
+.site-header a:hover,
+.site-footer a:hover {
+  background: var(--accent-soft);
 }
 /* The current section, without JavaScript: each page's container names its section. */
 body:has([data-section="/blog"]) .site-header a[href="/blog"],
@@ -170,69 +195,73 @@ body:has([data-section="/lab"]) .site-header a[href="/lab"],
 body:has([data-section="/open-source"]) .site-header a[href="/open-source"],
 body:has([data-section="/about"]) .site-header a[href="/about"],
 body:has([data-section="/search"]) .site-header a[href="/search"] {
-  color: var(--accent);
-  border-color: var(--accent);
+  font-weight: 700;
+  text-decoration-thickness: 4px;
 }
 
-/* footer */
-.site-footer {
-  margin-top: 3rem;
-  border-top: 1px solid var(--line);
-  font-size: 0.92rem;
-  color: var(--muted);
+@media (max-width: 30rem) {
+  .site-header .shell {
+    gap: 0.2rem 0.85rem;
+    font-size: 0.95rem;
+  }
 }
+
 .site-footer .shell {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.75rem 2rem;
-  padding-block: 1.75rem 2.5rem;
+  gap: 0.2rem 1.15rem;
+  padding-block: 5rem 3rem;
+  font-size: 0.95rem;
+  color: var(--muted);
 }
 .site-footer nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 1.35rem;
+  display: contents;
 }
 .site-footer a {
-  color: var(--muted);
-  text-decoration: none;
-}
-.site-footer a:hover {
-  color: var(--accent);
-  text-decoration: underline;
+  padding-block: 0.2rem;
+  color: var(--ink);
 }
 
-/* ---------------------------------------------------------------- sections: label left, content right */
+/* ---------------------------------------------------------------- headings and sections */
+.prose .page-head h1,
+.prose .article-head h1 {
+  margin: 0;
+  color: var(--accent);
+  text-wrap: balance;
+}
 .page-head {
-  padding-block: clamp(2rem, 5vw, 3rem) 2rem;
+  padding-block: clamp(2.5rem, 7vw, 4.5rem) 1rem;
+}
+.prose .page-head h1 {
+  font-size: clamp(3rem, 1.6rem + 6vw, 6rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
 }
 .page-head .lede {
-  max-width: 44rem;
-  font-size: 1.12rem;
-  color: var(--muted);
+  max-width: 42rem;
+  margin-top: 1.4rem;
+  font-size: 1.2rem;
+  line-height: 1.55;
 }
 .row {
-  border-top: 1px solid var(--line);
-  padding-block: 1.9rem 2.4rem;
+  padding-top: clamp(2.75rem, 6vw, 4rem);
 }
 .row > .row-body {
   min-width: 0;
 }
 .prose .row-head h2 {
   margin: 0;
-  font-family: var(--font-sans);
-  font-size: 1.06rem;
-  font-weight: 600;
-  line-height: 1.4;
+  font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.7rem);
+  line-height: 1.1;
+  letter-spacing: -0.022em;
+  color: var(--accent);
 }
 .row-head {
-  margin-bottom: 1.1rem;
-  font-size: 0.94rem;
-  color: var(--muted);
+  margin-bottom: 1.5rem;
 }
 .prose .row-head p {
-  margin: 0.35rem 0 0;
-  line-height: 1.5;
+  max-width: 42rem;
+  margin: 0.5rem 0 0;
 }
 .prose .row-body > :first-child {
   margin-top: 0;
@@ -240,103 +269,93 @@ body:has([data-section="/search"]) .site-header a[href="/search"] {
 .prose .row-body > :last-child {
   margin-bottom: 0;
 }
-@media (min-width: 60rem) {
-  .row,
-  .article-grid {
-    display: grid;
-    grid-template-columns: var(--gutter) minmax(0, 1fr);
-    column-gap: var(--gap);
-  }
-  .row-head {
-    margin-bottom: 0;
-  }
-  .row-head > div,
-  .article-side {
-    position: sticky;
-    top: 1.75rem;
-  }
-}
 
 /* ---------------------------------------------------------------- home */
 .hero {
-  padding-block: clamp(2.5rem, 6vw, 4rem) clamp(2.25rem, 5vw, 3.25rem);
+  padding-block: clamp(2.5rem, 7vw, 4.75rem) clamp(1.75rem, 4vw, 2.5rem);
 }
 .prose .hero h1 {
-  max-width: 21em;
   margin: 0;
-  font-size: clamp(2.1rem, 1.3rem + 3vw, 3.4rem);
-  line-height: 1.08;
-  letter-spacing: -0.022em;
+  font-size: clamp(2.5rem, 1.2rem + 5.4vw, 5.1rem);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
-.prose .hero .lede {
-  max-width: 42rem;
-  margin-block: 1.4rem 0;
-  font-size: 1.16rem;
-  line-height: 1.6;
+/* The headline marks itself up the way a proofreader would: a squiggle under what's wrong,
+   the site's dotted "receipt" line under what's proved, a highlighter over what's fixed. */
+.mark-wrong,
+.mark-proved,
+.mark-fixed {
+  font-weight: inherit;
+}
+.mark-wrong {
+  text-decoration: underline wavy #ff1f3d;
+  text-decoration-thickness: 0.055em;
+  text-underline-offset: 0.13em;
+  text-decoration-skip-ink: none;
+}
+.mark-proved {
+  text-decoration: underline dotted var(--c-post);
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.14em;
+  text-decoration-skip-ink: none;
+}
+.mark-fixed {
+  background: linear-gradient(transparent 16%, #7dffb2 16%, #7dffb2 94%, transparent 94%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.prose .hero p {
+  max-width: 44rem;
+  margin-block: 1.6rem 0;
+  font-size: 1.22rem;
+  line-height: 1.55;
+}
+.prose .hero p + p {
+  margin-top: 0.9rem;
+}
+
+/* ---------------------------------------------------------------- drawings */
+.prose .strip,
+.prose .numbers {
+  margin: 0;
+}
+.strip svg {
+  display: block;
+  width: 100%;
+  height: clamp(4.5rem, 13vw, 8.5rem);
+}
+.prose .strip figcaption,
+.prose .numbers figcaption {
+  max-width: 44rem;
+  margin-top: 0.7rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
   color: var(--muted);
 }
-.prose .hero .status {
-  max-width: 42rem;
-  margin-block: 1.1rem 0;
-  padding-left: 0.95rem;
-  border-left: 3px solid var(--accent);
+.numbers > div {
+  font-family: var(--font-mono);
+  font-size: clamp(0.72rem, 0.55rem + 0.75vw, 1.02rem);
+  line-height: 1.55;
+  text-align: justify;
+  font-variant-numeric: tabular-nums;
 }
-.buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-top: 1.75rem;
+.n-last {
+  color: var(--c-post);
 }
-.prose a.button {
-  padding: 0.5rem 1.05rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 7px;
-  font-size: 0.97rem;
-  font-weight: 500;
+.n-first {
+  color: var(--c-note);
+}
+.n-slow {
+  font-weight: 600;
   color: var(--ink);
-  text-decoration: none;
+  background: var(--yellow);
 }
-.prose a.button:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-.prose a.button.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #ffffff;
-}
-.prose a.button.primary:hover {
-  background: #174a39;
+.prose .numbers figcaption {
+  font-size: 1.05rem;
 }
 
-/* cards: the series on the home page, the topic index, previous and next */
-.prose .cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-  gap: 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.prose .cards > li {
-  position: relative;
-  margin: 0;
-  padding: 1.1rem 1.25rem 1.2rem;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  transition: border-color 0.15s;
-}
-.prose .cards > li:hover {
-  border-color: var(--accent);
-}
-.prose .cards a.title::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-
-/* lists of posts, notes, PRs and resources: a title, a line of facts, a sentence */
+/* ---------------------------------------------------------------- lists: a title, a line of facts, a sentence */
 .prose .entries {
   margin: 0;
   padding: 0;
@@ -344,184 +363,207 @@ body:has([data-section="/search"]) .site-header a[href="/search"] {
 }
 .prose .entries > li {
   margin: 0;
-  padding: 1.15rem 0;
-  border-top: 1px solid var(--line);
+  padding: 0 0 1.9rem;
   overflow-wrap: break-word;
 }
-.prose .entries > li:first-child {
-  padding-top: 0;
-  border-top: 0;
+.prose .entries > li:last-child {
+  padding-bottom: 0;
 }
 .prose .entries.compact > li {
-  padding-block: 0.95rem;
+  padding-bottom: 1.35rem;
 }
-.prose .entries.compact > li:first-child {
-  padding-top: 0;
+.prose .entries.drawn > li {
+  padding-bottom: clamp(2.75rem, 6vw, 4rem);
 }
 .prose .title {
   font-family: var(--font-serif);
-  font-size: 1.24rem;
+  font-size: 1.42rem;
   font-weight: 600;
-  line-height: 1.3;
-  color: var(--ink);
-  text-decoration: none;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+  color: var(--accent);
+}
+.prose .drawn .title {
+  display: inline-block;
+  margin-top: 0.9rem;
+  font-size: clamp(1.6rem, 1.2rem + 1.7vw, 2.3rem);
+  line-height: 1.14;
+  letter-spacing: -0.02em;
 }
 .prose .compact .title,
 .prose .library .title {
   font-family: var(--font-sans);
-  font-size: 1rem;
+  font-size: 1.08rem;
   font-weight: 500;
-  line-height: 1.45;
+  line-height: 1.4;
+  letter-spacing: 0;
 }
-.prose a.title:hover,
-.prose .cards > li:hover a.title {
-  color: var(--accent);
-  text-decoration: underline;
+.prose a.title {
+  text-decoration-color: color-mix(in srgb, var(--accent) 38%, #ffffff);
+}
+.prose a.title:hover {
+  background: var(--accent-soft);
+  text-decoration-color: currentColor;
 }
 .prose .facts {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.15rem 0.75rem;
-  margin: 0.3rem 0 0;
-  font-size: 0.89rem;
+  gap: 0.1rem 0.9rem;
+  margin: 0.25rem 0 0;
+  font-size: 0.95rem;
   line-height: 1.5;
   color: var(--faint);
   font-variant-numeric: tabular-nums;
 }
 .prose .about {
   max-width: 44rem;
-  margin: 0.4rem 0 0;
+  margin: 0.35rem 0 0;
   line-height: 1.55;
-  color: var(--muted);
 }
 .prose p.more {
-  margin: 1.4rem 0 0;
+  margin: 1.75rem 0 0;
+  font-size: 1.08rem;
 }
 @media (min-width: 48rem) {
   .prose .library {
     columns: 2;
-    column-gap: 2.5rem;
+    column-gap: 3rem;
   }
   .prose .library > li,
-  .prose .library > li:first-child {
-    padding-block: 0 1.5rem;
-    border-top: 0;
+  .prose .library > li:last-child {
+    padding-bottom: 1.6rem;
     break-inside: avoid;
   }
 }
 
-.pill {
-  display: inline-block;
-  padding: 0.05rem 0.5rem;
-  border-radius: 99px;
-  font-family: var(--font-sans);
-  font-size: 0.8rem;
+/* Notes carry the number or the characters the story is about. */
+.prose .marked > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.note-mark {
+  font-family: var(--font-mono);
   font-weight: 500;
-  line-height: 1.5;
-  white-space: nowrap;
-  background: var(--code-bg);
-  color: var(--muted);
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+  color: var(--accent);
+  white-space: pre;
 }
-.pill.merged {
-  background: var(--accent-soft);
-  color: var(--merged);
+.marked .note-mark {
+  font-size: 2.1rem;
 }
-.pill.open {
-  background: var(--warn-soft);
+.article-head .note-mark {
+  margin: 0 0 1.2rem;
+  font-size: clamp(3.4rem, 2rem + 9vw, 8rem);
+}
+@media (min-width: 48rem) {
+  .prose .marked > li {
+    grid-template-columns: 11rem minmax(0, 1fr);
+    align-items: baseline;
+  }
+  .marked .note-mark {
+    font-size: 2.5rem;
+  }
+}
+
+.merged-word {
+  color: var(--c-merged);
+}
+.open-word {
   color: var(--warn);
 }
 
-.prose .chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+/* A pull request's size as a run of plus and minus signs, like git diff --stat. */
+.diffstat {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1;
+  letter-spacing: -0.1em;
+  overflow-wrap: anywhere;
+}
+.diffstat .add {
+  color: var(--c-merged);
+}
+.diffstat .del {
+  color: var(--c-lab);
+}
+
+/* Words in a run: topics, months, contents. */
+.prose .run {
+  max-width: 50rem;
   margin: 0;
   padding: 0;
   list-style: none;
+  font-size: 1.08rem;
+  line-height: 1.85;
 }
-.prose .chips li {
+.prose .run li {
+  display: inline;
   margin: 0;
   padding: 0;
 }
-.prose .chips a {
-  display: inline-block;
-  padding: 0.28rem 0.8rem;
-  border: 1px solid var(--line);
-  border-radius: 99px;
-  font-size: 0.92rem;
-  color: var(--ink);
-  text-decoration: none;
+.prose .run a {
+  padding-block: 0.22em; /* a comfortable tap target on a phone */
 }
-.prose .chips a:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+.prose .run li:not(:last-child)::after {
+  content: " / ";
+  color: var(--line-strong);
 }
-.chips .n {
-  margin-left: 0.35rem;
+.run .n {
+  margin-left: 0.3rem;
+  font-size: 0.9rem;
   color: var(--faint);
   font-variant-numeric: tabular-nums;
 }
+.prose .run.big {
+  max-width: none;
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 1.1rem + 1.1vw, 1.9rem);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.prose .shelf-key {
+  max-width: 44rem;
+  margin-block: 0.7rem 0;
+}
+
+/* One round mark per item, in the item's colour. */
+.tally {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 1.25rem;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  overflow-wrap: anywhere;
+}
 
 /* ---------------------------------------------------------------- timeline */
-.dot {
-  display: inline-block;
-  flex: none;
-  width: 0.62rem;
-  height: 0.62rem;
-  border-radius: 50%;
-}
 .kind-merged {
-  fill: var(--viz-3);
-  background: var(--viz-3);
+  fill: var(--c-merged);
 }
 .kind-post {
-  fill: var(--viz-1);
-  background: var(--viz-1);
+  fill: var(--c-post);
 }
 .kind-note {
-  fill: var(--viz-2);
-  background: var(--viz-2);
-}
-.prose .legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.2rem 1.25rem;
-  margin: 0.6rem 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.94rem;
-  color: var(--ink);
-}
-.prose .legend li {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-}
-@media (min-width: 60rem) {
-  .prose .row-head .legend {
-    display: block;
-  }
+  fill: var(--c-note);
 }
 .activity svg {
   display: block;
   width: 100%;
   height: auto;
-  border-bottom: 1px solid var(--line-strong);
 }
 .activity .months {
   position: relative;
-  height: 1.7rem;
-  font-size: 0.84rem;
-  color: var(--faint);
+  height: 1.9rem;
+  margin-top: 0.35rem;
+  font-size: 0.95rem;
+  color: var(--muted);
 }
 .activity .months span {
   position: absolute;
   top: 0;
-  padding: 0.3rem 0 0 0.4rem;
-  border-left: 1px solid var(--line-strong);
 }
 .prose .log {
   margin: 0;
@@ -530,103 +572,57 @@ body:has([data-section="/search"]) .site-header a[href="/search"] {
 }
 .prose .log > li {
   display: grid;
-  grid-template-columns: 0.62rem 3.6rem minmax(0, 1fr);
-  column-gap: 0.8rem;
+  grid-template-columns: 4.2rem minmax(0, 1fr);
   align-items: baseline;
   margin: 0;
-  padding: 0.42rem 0;
+  padding: 0.3rem 0;
   overflow-wrap: break-word;
 }
-.prose .log > li:first-child {
-  padding-top: 0;
-}
 .prose .log time {
-  font-size: 0.92rem;
   color: var(--faint);
   font-variant-numeric: tabular-nums;
 }
-.prose .log a {
-  color: var(--ink);
-  text-decoration: none;
-}
-.prose .log a:hover {
-  color: var(--accent);
-  text-decoration: underline;
-}
 .log .facts-inline {
-  font-size: 0.89rem;
+  font-size: 0.92rem;
   color: var(--faint);
 }
 
 /* ---------------------------------------------------------------- posts and notes */
 .article-head {
-  padding-block: clamp(2rem, 5vw, 3rem) 1.75rem;
+  padding-top: clamp(1.75rem, 5vw, 3rem);
 }
 .prose .article-head h1 {
-  max-width: 24em;
-  margin: 0;
-  font-size: clamp(1.95rem, 1.4rem + 2.2vw, 2.9rem);
-  line-height: 1.12;
-  letter-spacing: -0.018em;
-  text-wrap: balance;
+  margin-top: clamp(1.75rem, 4vw, 2.75rem);
+  font-size: clamp(2.3rem, 1.3rem + 4.4vw, 4.4rem);
+  line-height: 1.04;
+  letter-spacing: -0.032em;
+}
+.prose .article-head .note-mark + h1 {
+  margin-top: 0;
 }
 .prose .article-head .lede {
-  max-width: 42rem;
-  margin: 1.1rem 0 0;
-  font-size: 1.16rem;
-  line-height: 1.55;
-  color: var(--muted);
-}
-.article-grid {
-  border-top: 1px solid var(--line);
-  padding-top: 1.75rem;
-}
-.article-side {
-  align-self: start;
-  margin-bottom: 2rem;
-  font-size: 0.92rem;
+  max-width: 44rem;
+  margin: 1.4rem 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
   line-height: 1.5;
-  color: var(--muted);
 }
-.prose .article-side p {
-  margin: 0 0 0.35rem;
-}
-.prose .article-side a {
-  color: var(--muted);
-  text-decoration: none;
-}
-.prose .article-side a:hover {
-  color: var(--accent);
-  text-decoration: underline;
-}
-.prose .article-side nav {
+.prose .article-head .facts {
   margin-top: 1.2rem;
 }
-.prose .article-side nav ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-left: 1px solid var(--line);
+.prose .contents {
+  max-width: 44rem;
+  margin: 0.4rem 0 0;
+  font-size: 0.95rem;
 }
-.prose .article-side nav li {
-  margin: 0;
-  padding: 0.24rem 0 0.24rem 0.9rem;
-}
-.prose .article-side nav li.sub {
-  padding-left: 1.8rem;
-}
-.article-side strong {
-  color: var(--ink);
-}
-@media (min-width: 60rem) {
-  .article-side {
-    max-height: calc(100vh - 3.5rem);
-    overflow-y: auto;
-  }
+.prose .contents .run {
+  display: inline;
+  font-size: inherit;
 }
 .article-main {
   min-width: 0;
   max-width: 44rem;
+  padding-top: 2.25rem;
 }
 
 /* ---------------------------------------------------------------- prose */
@@ -648,16 +644,16 @@ body:has([data-section="/search"]) .site-header a[href="/search"] {
   --tw-prose-pre-bg: var(--code-bg);
   --tw-prose-th-borders: var(--line-strong);
   --tw-prose-td-borders: var(--line);
-  max-width: 70rem;
+  max-width: 62rem;
   font-family: var(--font-sans);
-  font-size: 1rem;
+  font-size: 1.06rem;
   line-height: 1.6;
 }
 /* MDX text: posts, notes and the written parts of other pages. */
 .prose .body {
   font-family: var(--font-serif);
-  font-size: 1.14rem;
-  line-height: 1.68;
+  font-size: 1.2rem;
+  line-height: 1.65;
 }
 .prose .body > :first-child {
   margin-top: 0;
@@ -683,11 +679,12 @@ body:has([data-section="/search"]) .site-header a[href="/search"] {
 .prose :where(input[type="search"]) {
   width: 100%;
   margin-top: 0.4rem;
-  padding: 0.7rem 0.9rem;
+  padding: 0.3rem 0;
   font: inherit;
-  font-size: 1.08rem;
-  border: 1px solid var(--viz-muted);
-  border-radius: 8px;
+  font-size: 1.8rem;
+  border: 0;
+  border-bottom: 3px solid var(--accent);
+  border-radius: 0;
   background: var(--surface);
 }
 
@@ -697,9 +694,10 @@ body:has([data-section="/search"]) .site-header a[href="/search"] {
   scroll-margin-top: 1.5rem;
 }
 .prose :where(h2) {
-  font-size: 1.6rem;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+  font-size: 1.95rem;
+  line-height: 1.16;
+  letter-spacing: -0.018em;
+  color: var(--accent);
   margin-top: 2em;
   margin-bottom: 0.6em;
 }
@@ -720,6 +718,7 @@ body:has([data-section="/search"]) .site-header a[href="/search"] {
 
 .prose :where(a:not(.heading-link, .metric)) {
   font-weight: inherit;
+  color: var(--accent);
 }
 .prose :where(a:not(.heading-link, .metric)):hover {
   text-decoration-thickness: 2px;
@@ -734,7 +733,7 @@ body:has([data-section="/search"]) .site-header a[href="/search"] {
   font-style: normal;
   font-weight: 400;
   color: var(--muted);
-  border-left-width: 3px;
+  border-left-width: 5px;
 }
 .prose :where(blockquote p:first-of-type)::before,
 .prose :where(blockquote p:last-of-type)::after {
@@ -747,8 +746,7 @@ body:has([data-section="/search"]) .site-header a[href="/search"] {
   font-size: 0.84em;
   font-weight: 500;
   background: var(--code-bg);
-  border-radius: 4px;
-  padding: 0.12em 0.35em;
+  padding: 0.08em 0.25em;
   white-space: break-spaces;
   overflow-wrap: anywhere;
 }
@@ -784,18 +782,14 @@ body:has([data-section="/search"]) .site-header a[href="/search"] {
   font-size: 0.8em;
 }
 
-.prose :where(img, video) {
-  border-radius: 8px;
-}
-
 .prose :where(figcaption) {
   font-family: var(--font-sans);
   font-size: 0.85rem;
   line-height: 1.5;
 }
 
-.prose :where(ul > li)::marker {
-  color: var(--faint);
+.prose :where(ol, ul):where(:not(.not-prose *)) > li::marker {
+  color: var(--accent);
 }
 
 .prose :where(hr) {
@@ -807,7 +801,36 @@ body:has([data-section="/search"]) .site-header a[href="/search"] {
   background: var(--mark);
   color: inherit;
   padding: 0 0.15em;
-  border-radius: 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* The short answer, caveats and side notes: a highlighted or coloured word, then plain text. */
+.prose .in-short {
+  margin-block: 2rem;
+  font-size: 1.32rem;
+  line-height: 1.52;
+}
+.prose .in-short > p,
+.prose .aside > p {
+  margin-block: 0 0.6rem;
+}
+.prose .in-short > p:first-child,
+.prose .aside > p:first-child {
+  margin-bottom: 0.15rem;
+}
+.prose .in-short > p:first-child > strong {
+  color: var(--accent);
+}
+.prose .aside {
+  margin-block: 1.8rem;
+  font-family: var(--font-sans);
+  font-size: 1.02rem;
+  line-height: 1.6;
+}
+.prose .caveat > p:first-child > strong {
+  padding: 0.05em 0.3em;
+  background: var(--yellow);
 }
 
 /* footnotes (remark-gfm) */
@@ -844,8 +867,9 @@ body:has([data-section="/search"]) .site-header a[href="/search"] {
   font-size: 0.84rem;
   line-height: 1.65;
   background: var(--code-bg);
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  border: 0;
+  border-left: 5px solid var(--accent);
+  border-radius: 0;
   padding: 0.9rem 0;
   margin: 0;
   overflow-x: auto;
@@ -866,12 +890,10 @@ body:has([data-section="/search"]) .site-header a[href="/search"] {
   color: var(--shiki-light);
 }
 .prose pre [data-highlighted-line] {
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-  box-shadow: inset 2px 0 0 var(--accent);
+  background: #fff3a8;
 }
 .prose pre [data-highlighted-chars] {
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
-  border-radius: 0;
+  background: #ffe95c;
   padding: 0 0.15em;
 }
 .prose code[data-line-numbers] {
@@ -891,15 +913,8 @@ body:has([data-section="/search"]) .site-header a[href="/search"] {
   font-size: 0.78rem;
   color: var(--muted);
   background: var(--code-bg);
-  border: 1px solid var(--line);
-  border-bottom: 0;
-  border-radius: 8px 8px 0 0;
-  padding: 0.45rem 1.1rem;
-}
-.prose [data-rehype-pretty-code-title] + .code-block pre,
-.prose [data-rehype-pretty-code-title] + pre {
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
+  border-left: 5px solid var(--accent);
+  padding: 0.6rem 1.1rem 0;
 }
 .prose [data-rehype-pretty-code-caption] {
   font-family: var(--font-sans);
@@ -928,7 +943,7 @@ a.metric {
   text-decoration-line: underline;
   text-decoration-style: dotted;
   text-decoration-color: var(--accent);
-  text-decoration-thickness: 1.5px;
+  text-decoration-thickness: 2px;
   text-underline-offset: 0.22em;
   white-space: nowrap;
 }

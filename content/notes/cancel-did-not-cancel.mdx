@@ -2,6 +2,7 @@
 title: Cancelling generate() didn't cancel the requests
 date: 2026-12-22
 tags: [llm-serving, agents]
+mark: await
 resources: [asyncio-tasks]
 summary: In Oumi, cancelling a batch of LLM calls left every HTTP request running, and fixing that exposed three ways a cancelled task could keep its concurrency permit forever.
 ---

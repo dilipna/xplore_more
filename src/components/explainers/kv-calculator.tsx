@@ -34,12 +34,12 @@ export function KvCalculator({ models, measured }: { models: ModelShape[]; measu
     { label: "kept free", bytes: Math.max(0, total * (1 - util) * GIB), cls: "bg-transparent" },
   ];
   const isMyServer = mi === 0 && gpu === 0 && count === 1 && util === 0.7 && overhead === 0.26 && wBytes === 2 && kvBytes === 2;
-  const select = "mt-1 block w-full rounded border border-line bg-paper px-1.5 py-1 text-[0.8rem] text-ink";
-  const label = "text-[0.75rem] text-muted";
+  const select = "mt-1 block w-full border-0 border-b-2 border-accent bg-paper px-0 py-1 text-[0.8rem] text-ink";
+  const label = "text-[0.86rem] text-muted";
 
   return (
-    <div className="rounded-xl border border-line bg-surface p-4 font-sans sm:p-5">
-      <p className="text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-muted">Try it: how many tokens fit</p>
+    <div className="font-sans">
+      <p className="text-[1.05rem] font-semibold text-accent">Try it: how many tokens fit</p>
       <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
         <label className={label}>
           Model
@@ -108,7 +108,7 @@ export function KvCalculator({ models, measured }: { models: ModelShape[]; measu
         </label>
       </div>
 
-      <p className="mt-4 rounded-md bg-paper px-3 py-2 font-mono text-[0.78rem] leading-relaxed text-ink">
+      <p className="mt-4 font-mono text-[0.88rem] leading-relaxed text-ink">
         2 × {m.layers} layers × {m.kv_heads} KV heads × {m.head_dim} dims × {kvBytes} bytes = {fmt(p.perToken / 1024, 1)} KiB per token
       </p>
 
@@ -118,9 +118,9 @@ export function KvCalculator({ models, measured }: { models: ModelShape[]; measu
           ["tokens of cache", fits ? fmt(p.tokens) : "0"],
           [`full requests at once`, fits ? fmt(p.concurrent) : "0"],
         ].map(([l, v]) => (
-          <div key={l} className="rounded-lg border border-line bg-paper px-2 py-2.5">
+          <div key={l}>
             <p className="text-[1.25rem] font-semibold leading-tight text-ink sm:text-[1.45rem]">{v}</p>
-            <p className="text-[0.7rem] leading-tight text-muted">{l}</p>
+            <p className="text-[0.82rem] leading-tight text-muted">{l}</p>
           </div>
         ))}
       </div>
@@ -129,22 +129,22 @@ export function KvCalculator({ models, measured }: { models: ModelShape[]; measu
       ) : null}
 
       <div className="mt-4">
-        <div className="flex h-7 w-full overflow-hidden rounded-md border border-line" role="img" aria-label={`GPU memory: ${parts.map((x) => `${x.label} ${gib(x.bytes)}`).join(", ")}`}>
+        <div className="flex h-7 w-full overflow-hidden" role="img" aria-label={`GPU memory: ${parts.map((x) => `${x.label} ${gib(x.bytes)}`).join(", ")}`}>
           {parts.map((x) =>
             x.bytes > 0 ? <div key={x.label} className={`${x.cls} border-r-2 border-surface last:border-r-0`} style={{ width: `${(x.bytes / (total * GIB)) * 100}%` }} /> : null,
           )}
         </div>
-        <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[0.72rem] text-muted">
+        <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[0.84rem] text-muted">
           {parts.map((x) => (
             <li key={x.label} className="flex items-center gap-1.5">
-              <span aria-hidden className={`inline-block size-2.5 rounded-sm border border-line ${x.cls}`} />
+              <span aria-hidden className={`inline-block size-2.5 border border-line ${x.cls}`} />
               {x.label} <span className="font-mono text-ink">{gib(x.bytes)}</span>
             </li>
           ))}
         </ul>
       </div>
 
-      <p className="mt-3 text-[0.75rem] leading-snug text-muted">
+      <p className="mt-3 text-[0.86rem] leading-snug text-muted">
         {isMyServer ? (
           <>
             This is the server I ran. vLLM logged {fmt(measured.gib, 2)} GiB of KV cache and {fmt(measured.tokens)} tokens; the

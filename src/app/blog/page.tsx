@@ -17,13 +17,13 @@ export default function BlogIndex() {
       <PageHeader title="Writing">
         <p>
           Long-form posts on what I built and measured. Numbers with a dotted underline link to the exact line of data they
-          were read from.
+          were read from, and the strip above each post is drawn from the same data.
         </p>
       </PageHeader>
       {posts.length === 0 ? <p>The first posts are being written.</p> : null}
       {years.map((y) => (
         <Section key={y} id={`y-${y}`} title={String(y)}>
-          <PostList posts={posts.filter((p) => year(p.date) === y)} />
+          <PostList posts={posts.filter((p) => year(p.date) === y)} drawings />
         </Section>
       ))}
     </Container>

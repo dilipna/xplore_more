@@ -63,7 +63,7 @@ export function GapColumns({
         onFocus={() => setActive((c) => c ?? highlight)}
         onBlur={() => setActive(null)}
         onPointerLeave={() => setActive(null)}
-        className="block rounded-md outline-offset-4"
+        className="block outline-offset-4"
       >
         {yTicks.map((t) => (
           <g key={t} aria-hidden>

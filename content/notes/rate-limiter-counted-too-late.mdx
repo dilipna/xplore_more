@@ -2,6 +2,7 @@
 title: A rate limit of 3 per minute that let 30 requests through in 4 seconds
 date: 2026-12-22
 tags: [llm-serving, agents]
+mark: '30 > 3'
 summary: Oumi's client-side limiter only counted a request once its response came back, so a burst sailed past it while the window still looked empty.
 ---
 

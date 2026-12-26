@@ -99,12 +99,18 @@ test("pages stay white when the system is in dark mode", async ({ page }) => {
 });
 
 test("the header marks the current section", async ({ page }) => {
-  const accent = "rgb(31, 95, 74)";
   for (const [path, href] of [["/resources", "/resources"], ["/blog/spec-decode-preemption", "/blog"], ["/about", "/about"]] as const) {
     await page.goto(path);
-    const marked = await page.$$eval("header nav[aria-label=Main] a", (as, c) => as.filter((a) => getComputedStyle(a).color === c).map((a) => a.getAttribute("href")), accent);
+    const marked = await page.$$eval("header nav[aria-label=Main] a", (as) => as.filter((a) => getComputedStyle(a).fontWeight === "700").map((a) => a.getAttribute("href")));
     expect(marked, path).toEqual([href]);
   }
+});
+
+test("every post opens with the strip drawn from its data", async ({ page }) => {
+  await page.goto("/blog");
+  const posts = await page.$$eval("main .entries > li", (lis) => lis.map((li) => [li.querySelector("a.title")!.getAttribute("href")!, li.querySelectorAll(".strip path").length] as const));
+  expect(posts.length).toBeGreaterThan(0);
+  for (const [href, paths] of posts) expect(paths, href).toBeGreaterThan(0);
 });
 
 test("pages with nothing interactive ship no JavaScript", async ({ page }) => {

@@ -84,7 +84,7 @@ export function TtftStrip({ rows, title }: { rows: Row[]; title: string }) {
           </div>
         </Tooltip>
       ) : null}
-      <p className="mt-1 text-[0.72rem] text-muted">Each dot is one request; each condition has three bands, one per fresh server. The black tick is the median.</p>
+      <p className="mt-1 text-[0.84rem] text-muted">Each dot is one request; each condition has three bands, one per fresh server. The black tick is the median.</p>
       <TableView
         caption={title}
         columns={["Condition", "Run", "p50 (ms)", "p95 (ms)", "max (ms)"]}

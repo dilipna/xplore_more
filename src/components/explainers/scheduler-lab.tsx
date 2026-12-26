@@ -29,25 +29,25 @@ function Panel({ frame, title, sub, requests, pool, totalSteps }: { frame: Frame
   const held = new Map(frame?.held.map((h) => [h.id, h.blocks]));
   const waiting = new Set(frame?.waiting);
   return (
-    <div className="rounded-lg border border-line bg-paper p-3.5">
+    <div>
       <p className="text-[0.82rem] font-semibold text-ink">{title}</p>
-      <p className="text-[0.72rem] text-muted">{sub}</p>
+      <p className="text-[0.84rem] text-muted">{sub}</p>
       <dl className="mt-2.5 grid grid-cols-3 gap-2 text-center">
         {[
           ["evictions", frame?.preemptions ?? 0],
           ["tokens redone", frame?.recomputed ?? 0],
           ["steps to finish", totalSteps],
         ].map(([label, value]) => (
-          <div key={label as string} className="rounded-md bg-surface px-1 py-1.5">
+          <div key={label as string}>
             <dd className="font-mono text-[1.05rem] font-semibold text-ink tnum">{value}</dd>
-            <dt className="text-[0.66rem] leading-tight text-muted">{label}</dt>
+            <dt className="text-[0.8rem] leading-tight text-muted">{label}</dt>
           </div>
         ))}
       </dl>
-      <div className="mt-3 flex items-center gap-2 text-[0.7rem] text-muted">
+      <div className="mt-3 flex items-center gap-2 text-[0.82rem] text-muted">
         <span className="w-16 shrink-0">KV blocks</span>
-        <div className="h-2 flex-1 overflow-hidden rounded-full bg-line" role="img" aria-label={`${used} of ${pool} blocks in use`}>
-          <div className="h-full rounded-full bg-viz-1" style={{ width: `${(used / pool) * 100}%` }} />
+        <div className="h-2 flex-1 overflow-hidden bg-line" role="img" aria-label={`${used} of ${pool} blocks in use`}>
+          <div className="h-full bg-viz-1" style={{ width: `${(used / pool) * 100}%` }} />
         </div>
         <span className="w-12 text-right font-mono tnum">
           {used}/{pool}
@@ -58,11 +58,11 @@ function Panel({ frame, title, sub, requests, pool, totalSteps }: { frame: Frame
           const blocks = held.get(id) ?? 0;
           const state = evicted.has(id) ? "evicted" : held.has(id) ? (dropped.has(id) ? "no drafts" : "running") : waiting.has(id) ? "waiting" : "done";
           return (
-            <li key={id} className="flex items-center gap-2 text-[0.72rem]">
+            <li key={id} className="flex items-center gap-2 text-[0.84rem]">
               <span className="w-7 shrink-0 font-mono text-muted">{name(id)}</span>
-              <div className="relative h-3 flex-1 rounded-sm bg-surface">
+              <div className="relative h-3 flex-1 bg-surface">
                 <div
-                  className={`absolute inset-y-0 left-0 rounded-sm ${evicted.has(id) ? "bg-viz-2" : "bg-viz-1"}`}
+                  className={`absolute inset-y-0 left-0 ${evicted.has(id) ? "bg-viz-2" : "bg-viz-1"}`}
                   style={{ width: `${((evicted.has(id) ? 2 : blocks) / pool) * 100}%`, opacity: state === "no drafts" ? 0.55 : 1 }}
                 />
               </div>
@@ -71,7 +71,7 @@ function Panel({ frame, title, sub, requests, pool, totalSteps }: { frame: Frame
           );
         })}
       </ul>
-      <p className="mt-2.5 min-h-[2.6rem] text-[0.75rem] leading-snug text-ink">{frame ? describe(frame.events) : ""}</p>
+      <p className="mt-2.5 min-h-[2.6rem] text-[0.86rem] leading-snug text-ink">{frame ? describe(frame.events) : ""}</p>
     </div>
   );
 }
@@ -114,32 +114,32 @@ export function SchedulerLab() {
   const slider = "w-full accent-[var(--accent)]";
 
   return (
-    <div className="rounded-xl border border-line bg-surface p-4 font-sans sm:p-5">
-      <p className="text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-muted">Try it: a KV pool under pressure</p>
+    <div className="font-sans">
+      <p className="text-[1.05rem] font-semibold text-accent">Try it: a KV pool under pressure</p>
       <p className="mt-1 text-[0.85rem] text-muted">
         Both sides run the same requests with the same accepted drafts. Only the decision on a full pool differs. Each
         request has a 40-token prompt and writes 120 tokens; a block holds 16.
       </p>
       <div className="mt-4 grid grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-4">
-        <label className="text-[0.75rem] text-muted">
+        <label className="text-[0.86rem] text-muted">
           KV pool: <span className="font-mono text-ink">{pool} blocks</span>
           <input type="range" min={24} max={48} step={4} value={pool} onChange={(e) => restart(setPool)(+e.target.value)} className={slider} />
         </label>
-        <label className="text-[0.75rem] text-muted">
+        <label className="text-[0.86rem] text-muted">
           Requests: <span className="font-mono text-ink">{requests}</span>
           <input type="range" min={4} max={8} value={requests} onChange={(e) => restart(setRequests)(+e.target.value)} className={slider} />
         </label>
-        <label className="text-[0.75rem] text-muted">
+        <label className="text-[0.86rem] text-muted">
           Drafts per step: <span className="font-mono text-ink">{k}</span>
           <input type="range" min={0} max={6} value={k} onChange={(e) => restart(setK)(+e.target.value)} className={slider} />
         </label>
-        <label className="text-[0.75rem] text-muted" htmlFor={`${id}-acc`}>
+        <label className="text-[0.86rem] text-muted" htmlFor={`${id}-acc`}>
           Drafts accepted
           <select
             id={`${id}-acc`}
             value={acceptance}
             onChange={(e) => restart(setAcceptance)(+e.target.value)}
-            className="mt-1 block w-full rounded border border-line bg-paper px-1.5 py-1 text-ink"
+            className="mt-1 block w-full border-0 border-b-2 border-accent bg-paper px-0 py-1 text-ink"
           >
             <option value={0.2}>20% (poor drafter)</option>
             <option value={0.5}>50%</option>
@@ -148,20 +148,20 @@ export function SchedulerLab() {
         </label>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => setPlaying((p) => !p)} className="rounded-md border border-line bg-paper px-3 py-1.5 text-[0.8rem] font-medium text-ink hover:border-line-strong">
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <button type="button" onClick={() => setPlaying((p) => !p)} className="min-w-8 cursor-pointer py-1 text-[0.95rem] text-accent underline decoration-2 underline-offset-4">
           {playing ? "Pause" : at >= maxStep ? "Replay" : "Play"}
         </button>
-        <button type="button" onClick={() => { setPlaying(false); setStep((s) => Math.max(0, s - 1)); }} aria-label="Previous step" className="rounded-md border border-line bg-paper px-2.5 py-1.5 text-[0.8rem] text-ink hover:border-line-strong">
+        <button type="button" onClick={() => { setPlaying(false); setStep((s) => Math.max(0, s - 1)); }} aria-label="Previous step" className="min-w-8 cursor-pointer py-1 text-[0.95rem] text-accent underline decoration-2 underline-offset-4">
           ←
         </button>
-        <button type="button" onClick={() => { setPlaying(false); setStep((s) => Math.min(maxStep, s + 1)); }} aria-label="Next step" className="rounded-md border border-line bg-paper px-2.5 py-1.5 text-[0.8rem] text-ink hover:border-line-strong">
+        <button type="button" onClick={() => { setPlaying(false); setStep((s) => Math.min(maxStep, s + 1)); }} aria-label="Next step" className="min-w-8 cursor-pointer py-1 text-[0.95rem] text-accent underline decoration-2 underline-offset-4">
           →
         </button>
-        <button type="button" onClick={() => { setPlaying(false); nextEviction(); }} className="rounded-md border border-line bg-paper px-3 py-1.5 text-[0.8rem] text-ink hover:border-line-strong">
+        <button type="button" onClick={() => { setPlaying(false); nextEviction(); }} className="min-w-8 cursor-pointer py-1 text-[0.95rem] text-accent underline decoration-2 underline-offset-4">
           Next eviction on the left
         </button>
-        <label className="ml-auto flex min-w-48 flex-1 items-center gap-2 text-[0.75rem] text-muted">
+        <label className="ml-auto flex min-w-48 flex-1 items-center gap-2 text-[0.86rem] text-muted">
           <span className="whitespace-nowrap">
             Step <span className="font-mono text-ink tnum">{at + 1}</span>
           </span>
@@ -177,7 +177,7 @@ export function SchedulerLab() {
         </label>
       </div>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      <div className="mt-6 grid gap-x-10 gap-y-8 sm:grid-cols-2">
         {POLICIES.map((p, i) => (
           <Panel
             key={p.policy}
@@ -190,7 +190,7 @@ export function SchedulerLab() {
           />
         ))}
       </div>
-      <p className="mt-3 text-[0.72rem] leading-snug text-muted">
+      <p className="mt-3 text-[0.84rem] leading-snug text-muted">
         A toy model of the scheduling loop, not vLLM itself: no chunked prefill, token budget, async scheduling or timing.
         Orange marks a request evicted in this step.
       </p>

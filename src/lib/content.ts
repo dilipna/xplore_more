@@ -62,6 +62,8 @@ export const NoteFrontmatter = z
     date: isoDate,
     tags: z.array(z.string()).min(1).max(4),
     summary: z.string().min(10).max(320).optional(),
+    /** The number or characters the note is about, shown large beside it. */
+    mark: z.string().min(1).max(8).optional(),
     resources: z.array(z.string()).default([]),
   })
   .strict();
@@ -111,6 +113,7 @@ export type Note = Analysis & {
   date: string;
   tags: string[];
   summary: string;
+  mark?: string;
   resources: string[];
 };
 

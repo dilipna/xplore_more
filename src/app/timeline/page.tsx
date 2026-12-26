@@ -23,8 +23,8 @@ export default function TimelinePage() {
       </PageHeader>
       <Section id="overview" title="At a glance" aside={<ActivityLegend />}>
         <ActivityStrip />
-        <nav aria-label="Months" className="mt-5">
-          <ul className="chips">
+        <nav aria-label="Months" className="mt-6">
+          <ul className="run">
             {months.map((m) => (
               <li key={m}>
                 <a href={`#${m}`}>{monthYear(m)}</a>
@@ -40,9 +40,8 @@ export default function TimelinePage() {
             <ul className="log">
               {items.map((r) => (
                 <li key={r.key}>
-                  <span aria-hidden className={`dot kind-${r.kind}`} />
                   <time dateTime={r.date}>{shortDate(r.date).replace(/, \d{4}$/, "")}</time>
-                  <span>
+                  <span className={`c-${r.kind}`}>
                     <a href={r.url}>{r.title}</a>{" "}
                     <span className="facts-inline">
                       {KIND[r.kind]}

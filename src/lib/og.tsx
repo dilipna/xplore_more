@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
 import { site } from "@/site.config";
+import { COLORS, drawingSvg, type Drawing } from "./drawings";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -14,49 +15,49 @@ function clip(s: string, n: number) {
   return s.length <= n ? s : `${s.slice(0, s.lastIndexOf(" ", n)).replace(/[,.;:]$/, "")}…`;
 }
 
-export async function ogImage({ eyebrow, title, subtitle, meta }: { eyebrow: string; title: string; subtitle?: string; meta?: string }) {
+type Card = {
+  eyebrow: string;
+  title: string;
+  subtitle?: string;
+  meta?: string;
+  /** Title colour; ink when the card isn't for a post or note. */
+  color?: string;
+  /** The post's drawing, across the bottom of the card. */
+  strip?: Drawing;
+  /** A note's mark, set large above its title. */
+  mark?: string;
+};
+
+export async function ogImage({ eyebrow, title, subtitle, meta, color = COLORS.ink, strip, mark }: Card) {
   const [serif600, serif400, mono] = await Promise.all([
     font("source-serif-4", "source-serif-4-latin-600-normal.woff"),
     font("source-serif-4", "source-serif-4-latin-400-normal.woff"),
     font("jetbrains-mono", "jetbrains-mono-latin-400-normal.woff"),
   ]);
   const t = clip(title, 110);
-  const size = t.length > 80 ? 54 : t.length > 50 ? 62 : 70;
+  const size = t.length > 80 ? 56 : t.length > 50 ? 64 : 74;
   const host = site.url.replace(/^https?:\/\//, "");
+  const stripHeight = 150;
   return new ImageResponse(
     (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          background: "#ffffff",
-          padding: "64px 72px 56px",
-          borderBottom: "10px solid #1f5f4a",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <div style={{ width: 20, height: 20, borderRadius: 5, background: "#1f5f4a" }} />
-          <div style={{ fontFamily: "JetBrains Mono", fontSize: 22, letterSpacing: 2, color: "#5d5a53", textTransform: "uppercase" }}>
-            {eyebrow}
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#ffffff" }}>
+        <div style={{ display: "flex", flexDirection: "column", padding: "52px 64px 0" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontFamily: "Source Serif 4", fontSize: 26, color: COLORS.ink }}>
+            <div style={{ fontWeight: 600 }}>{eyebrow}</div>
+            <div>{meta ?? host}</div>
           </div>
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-          <div style={{ fontFamily: "Source Serif 4", fontWeight: 600, fontSize: size, lineHeight: 1.12, color: "#1c1b19", letterSpacing: -1 }}>
-            {t}
-          </div>
+          {mark ? <div style={{ marginTop: 34, fontFamily: "JetBrains Mono", fontSize: 120, lineHeight: 1, letterSpacing: -6, color }}>{mark}</div> : null}
+          <div style={{ marginTop: mark ? 26 : 40, fontFamily: "Source Serif 4", fontWeight: 600, fontSize: size, lineHeight: 1.08, letterSpacing: -1.8, color }}>{t}</div>
           {subtitle ? (
-            <div style={{ fontFamily: "Source Serif 4", fontWeight: 400, fontSize: 28, lineHeight: 1.4, color: "#5d5a53" }}>
-              {clip(subtitle, 150)}
-            </div>
+            <div style={{ marginTop: 20, fontFamily: "Source Serif 4", fontWeight: 400, fontSize: 27, lineHeight: 1.38, color: COLORS.ink }}>{clip(subtitle, 150)}</div>
           ) : null}
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", fontFamily: "JetBrains Mono", fontSize: 20, color: "#5d5a53" }}>
-          <div>{host}</div>
-          <div>{meta ?? ""}</div>
-        </div>
+        {strip ? (
+          // eslint-disable-next-line @next/next/no-img-element -- rendered to a PNG, never to the page
+          <img alt="" width={OG_SIZE.width} height={stripHeight} src={`data:image/svg+xml;base64,${Buffer.from(drawingSvg(strip, OG_SIZE.width, stripHeight)).toString("base64")}`} />
+        ) : (
+          <div style={{ display: "flex", height: 18, background: color }} />
+        )}
       </div>
     ),
     {

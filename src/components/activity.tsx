@@ -8,17 +8,20 @@ const KINDS: Array<[ActivityKind, string, string]> = [
   ["note", "note", "notes"],
 ];
 
+/** What each colour of dot is, as a sentence. */
 export function ActivityLegend() {
   const all = getActivity();
   return (
-    <ul className="legend">
-      {KINDS.map(([kind, one, many]) => (
-        <li key={kind}>
-          <span aria-hidden className={`dot kind-${kind}`} />
-          {plural(all.filter((a) => a.kind === kind).length, one, many)}
-        </li>
+    <p>
+      One dot for each, on the day it went out:{" "}
+      {KINDS.map(([kind, one, many], i) => (
+        <span key={kind}>
+          {i ? (i === KINDS.length - 1 ? " and " : ", ") : ""}
+          <b style={{ color: `var(--c-${kind})` }}>{plural(all.filter((a) => a.kind === kind).length, one, many)}</b>
+        </span>
       ))}
-    </ul>
+      .
+    </p>
   );
 }
 
@@ -35,7 +38,7 @@ export function ActivityStrip() {
     <div className="activity">
       <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`${plural(dots.length, "dated item")} over ${days} days, one dot each. The timeline page lists them all.`}>
         {dots.map((d) => (
-          <circle key={d.key} className={`kind-${d.kind}`} cx={(d.col + 0.5) * PITCH} cy={h - 2 - (d.level + 0.5) * PITCH} r={4.6}>
+          <circle key={d.key} className={`kind-${d.kind}`} cx={(d.col + 0.5) * PITCH} cy={h - 2 - (d.level + 0.5) * PITCH} r={5.4}>
             <title>{`${shortDate(d.date)}: ${d.title}`}</title>
           </circle>
         ))}

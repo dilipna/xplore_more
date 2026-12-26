@@ -52,6 +52,7 @@ export default async function ColophonPage() {
           <li>Next.js, React and TypeScript do the generating. A build step then removes React from every page that has nothing interactive on it.</li>
           <li>MDX for posts, with KaTeX for math and Shiki for code highlighting, both at build time.</li>
           <li>Source Serif 4 for reading, IBM Plex Sans for everything around it, and JetBrains Mono for code, all served from this site. No font service sees who visits.</li>
+          <li>The strip above each post, the numbers on the home page and the shelf of resources are drawn from the same data files at build time. Colours mean the same thing everywhere: blue posts, orange notes, green pull requests, violet reading.</li>
           <li>Charts are hand-written SVG with keyboard support and a table view for every chart.</li>
           <li>Search runs in your browser over a static index.</li>
           <li>Set up to deploy to Vercel from GitHub Actions, only after the checks pass.</li>

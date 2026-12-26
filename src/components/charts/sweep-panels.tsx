@@ -36,7 +36,7 @@ function Panel({ rows, panel, cache }: { rows: SweepRow[]; panel: (typeof PANELS
   };
   return (
     <div ref={ref} className="relative">
-      <p className="text-[0.78rem] font-semibold text-ink">{panel.title}</p>
+      <p className="text-[0.88rem] font-semibold text-ink">{panel.title}</p>
       <p className="text-[0.68rem] text-muted">
         {panel.unit}, {panel.better}
       </p>
@@ -97,9 +97,9 @@ function Panel({ rows, panel, cache }: { rows: SweepRow[]; panel: (typeof PANELS
 export function SweepPanels({ rows }: { rows: SweepRow[] }) {
   const [cache, setCache] = useState(true);
   return (
-    <div className="rounded-xl border border-line bg-surface p-4 font-sans sm:p-5">
+    <div className="font-sans">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[0.75rem] text-muted">
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[0.86rem] text-muted">
           {SERIES.map((s) => (
             <li key={s.seqs}>
               <KeyLine color={s.color} />
@@ -107,9 +107,9 @@ export function SweepPanels({ rows }: { rows: SweepRow[] }) {
             </li>
           ))}
         </ul>
-        <div role="radiogroup" aria-label="Prefix caching" className="inline-flex rounded-md border border-line p-0.5 text-[0.78rem]">
+        <div role="radiogroup" aria-label="Prefix caching" className="flex flex-wrap gap-x-5 gap-y-1 text-[0.88rem]">
           {[true, false].map((v) => (
-            <button key={String(v)} type="button" role="radio" aria-checked={cache === v} onClick={() => setCache(v)} className={`rounded px-2.5 py-1 ${cache === v ? "bg-accent-soft font-medium text-ink" : "text-muted hover:text-ink"}`}>
+            <button key={String(v)} type="button" role="radio" aria-checked={cache === v} onClick={() => setCache(v)} className={`cursor-pointer py-1 text-[0.95rem] ${cache === v ? "font-semibold text-ink" : "text-accent underline decoration-2 underline-offset-4"}`}>
               prefix caching {v ? "on" : "off"}
             </button>
           ))}
@@ -120,7 +120,7 @@ export function SweepPanels({ rows }: { rows: SweepRow[] }) {
           <Panel key={p.key} rows={rows} panel={p} cache={cache} />
         ))}
       </div>
-      <p className="mt-2 text-[0.72rem] text-muted">x axis: concurrent users (closed loop). Points are medians of three fresh-server runs; thin bars span the three.</p>
+      <p className="mt-2 text-[0.84rem] text-muted">x axis: concurrent users (closed loop). Points are medians of three fresh-server runs; thin bars span the three.</p>
       <TableView
         caption="Serving sweep, medians of three runs"
         columns={["Prefix cache", "max_num_seqs", "Users", "TTFT p95 ms", "TPOT p50 ms", "tok/s", "goodput req/s"]}

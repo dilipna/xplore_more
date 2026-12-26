@@ -33,6 +33,8 @@ pnpm build && pnpm e2e   # Playwright + axe at 1280 and 390 px
 
 To show library entries under a post or note as further reading, list their ids in its frontmatter: `resources: [pagedattention, gqa]`. An unknown id fails the build.
 
+The strip above a post is drawn from its data in `src/lib/drawings.ts`; a post without an entry there has no strip. A note can name the number or characters it's about with `mark: "3.42"` (up to 8 characters), shown large beside its title.
+
 Drafts (`<slug>.draft/`, `<name>.draft.mdx`) and per-draft `CHECKLIST.md` files are git-ignored and only render with `SHOW_DRAFTS=1`. To publish, rename the draft to drop `.draft`. CI fails if a draft is ever committed.
 
 Frontmatter is validated with zod, tags must exist in `content/topics.yaml`, and headings can't contain components (their anchors would break). Everything a post can use without imports is listed in `src/mdx-components.tsx`. The main ones:

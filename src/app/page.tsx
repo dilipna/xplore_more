@@ -1,6 +1,9 @@
+import type { ReactNode } from "react";
 import { ActivityLegend, ActivityStrip } from "@/components/activity";
+import { Drawing, RequestNumbers } from "@/components/drawing";
 import { Container, NoteList, PostList, PrList, Section } from "@/components/lists";
 import { getNotes, getNowEntries, getPosts, getTopics, tagCounts } from "@/lib/content";
+import { shelf } from "@/lib/drawings";
 import { monthYear, plural, shortDate } from "@/lib/format";
 import { jsonLd, pageMeta, personJsonLd } from "@/lib/meta";
 import { getContributions, ossStats } from "@/lib/oss";
@@ -10,6 +13,24 @@ import { githubUrl, site } from "@/site.config";
 export const metadata = pageMeta({ path: "/" });
 
 const SERIES = "Inside an inference server";
+
+/** The tagline, with the phrases named in site.config marked up. */
+function Tagline() {
+  let rest: string = site.tagline;
+  const out: ReactNode[] = [];
+  for (const [kind, phrase] of Object.entries(site.taglineMarks)) {
+    const at = rest.indexOf(phrase);
+    if (at < 0) continue;
+    out.push(rest.slice(0, at), <span key={kind} className={`mark-${kind}`}>{phrase}</span>);
+    rest = rest.slice(at + phrase.length);
+  }
+  return (
+    <h1>
+      {out}
+      {rest}
+    </h1>
+  );
+}
 
 export default function HomePage() {
   const posts = getPosts();
@@ -25,77 +46,80 @@ export default function HomePage() {
     <Container>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ ...personJsonLd(), description: site.description })} />
       <header className="hero">
-        <h1>{site.tagline}</h1>
-        <p className="lede">{site.intro}</p>
-        {site.openToWork.show ? <p className="status">{site.openToWork.text}</p> : null}
-        <div className="buttons">
-          <a href="/about" className="button primary">
-            About me
+        <Tagline />
+        <p>{site.intro}</p>
+        {site.openToWork.show ? (
+          <p>
+            <mark>{site.openToWork.text}</mark>
+          </p>
+        ) : null}
+        <p>
+          <a href="/about" className="c-me">
+            More about me
           </a>
-          <a href={githubUrl()} rel="me noopener" className="button">
+          , my{" "}
+          <a href={githubUrl()} rel="me noopener" className="c-merged">
             GitHub
-          </a>
-          <a href={site.linkedin} rel="me noopener" className="button">
+          </a>{" "}
+          and my{" "}
+          <a href={site.linkedin} rel="me noopener" className="c-post">
             LinkedIn
           </a>
-        </div>
+          .
+        </p>
       </header>
 
-      <Section id="activity" title="What I've shipped" aside={<ActivityLegend />}>
-        <ActivityStrip />
-        <p className="more">
-          One dot for each, on the day it went out. <a href="/timeline">See them all in the timeline</a>
-        </p>
-      </Section>
+      <RequestNumbers />
 
       {series.length ? (
         <Section
           id="start"
           title="Start here"
+          hue="post"
           aside={
             <p>
-              A series: {SERIES.toLowerCase()}. The <a href="/lab">lab</a> has interactive versions.
+              {plural(series.length, "post")} on what happens inside an inference server. Every strip of colour is drawn from that
+              post&apos;s own data. The{" "}
+              <a href="/lab" className="c-lab">
+                lab
+              </a>{" "}
+              has versions you can change.
             </p>
           }
         >
-          <ol className="cards">
-            {series.map((p, i) => (
-              <li key={p.slug}>
-                <small>
-                  Part {p.part ?? i + 1}, {p.readingMinutes} min read
-                </small>
-                <br />
-                <a href={p.url} className="title">
-                  {p.title}
-                </a>
-                <p className="about">{p.summary}</p>
-              </li>
-            ))}
-          </ol>
+          <PostList posts={series} drawings />
         </Section>
       ) : null}
 
-      <Section id="writing" title="Writing">
+      <Section id="writing" title="More writing" hue="post">
         <PostList posts={posts.filter((p) => p.series !== SERIES).slice(0, 8)} />
         <p className="more">
           <a href="/blog">All {plural(posts.length, "post")}</a>
         </p>
       </Section>
 
-      <Section id="notes" title="Notes" aside={<p>Short things I learned, usually the hard way.</p>}>
+      <Section id="notes" title="Notes" hue="note" aside={<p>Short things I learned, usually the hard way.</p>}>
         <NoteList notes={notes.slice(0, 6)} summaries={false} />
         <p className="more">
           <a href="/notes">All {plural(notes.length, "note")}</a>
         </p>
       </Section>
 
+      <Section id="activity" title="What I've shipped" hue="time" aside={<ActivityLegend />}>
+        <ActivityStrip />
+        <p className="more">
+          <a href="/timeline">The same thing as a list, day by day</a>
+        </p>
+      </Section>
+
       <Section
         id="open-source"
         title="Open source"
+        hue="merged"
         aside={
           <p>
             {plural(stats.merged, "pull request")} merged in {plural(stats.mergedRepos, "repository", "repositories")} I
-            don&apos;t maintain, and {stats.open} in review, counted from GitHub on {shortDate(stats.asOf)}.
+            don&apos;t maintain, and {stats.open} in review, counted from GitHub on {shortDate(stats.asOf)}. These are the latest.
           </p>
         }
       >
@@ -105,25 +129,32 @@ export default function HomePage() {
         </p>
       </Section>
 
+      <Section
+        id="library"
+        title="Things to read"
+        hue="reading"
+        aside={
+          <p>
+            <a href="/resources">{getResources().length} papers, docs, books and essays</a>, each with a line on what it&apos;s good for.
+          </p>
+        }
+      >
+        <Drawing data={shelf()} caption={false} />
+      </Section>
+
       <Section id="topics" title="Topics">
-        <ul className="chips">
+        <ul className="run big">
           {topics.map((t) => (
             <li key={t.slug}>
-              <a href={`/topics/${t.slug}`}>
-                {t.label}
-                <span className="n">{counts.get(t.slug)}</span>
-              </a>
+              <a href={`/topics/${t.slug}`}>{t.label}</a>
+              <span className="n">{counts.get(t.slug)}</span>
             </li>
           ))}
         </ul>
-        <p className="more">
-          There&apos;s also a <a href="/resources">library of {getResources().length} papers, docs and essays</a> on these
-          subjects, each with a line on what it&apos;s good for.
-        </p>
       </Section>
 
       {now ? (
-        <Section id="now" title={`Now, ${monthYear(now.month)}`}>
+        <Section id="now" title={`Now, ${monthYear(now.month)}`} hue="me">
           <p>{now.summary ?? now.excerpt}</p>
           <p className="more">
             <a href="/now">What I&apos;m doing now</a>

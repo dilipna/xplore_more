@@ -21,9 +21,9 @@ export function PrefixCacheLab({ measured }: { measured: Record<Layout, { p50: n
   const m = measured[layout];
 
   return (
-    <div className="rounded-xl border border-line bg-surface p-4 font-sans sm:p-5">
-      <p className="text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-muted">Try it: where the metadata goes</p>
-      <div role="radiogroup" aria-label="Prompt layout" className="mt-3 inline-flex flex-wrap gap-1 rounded-md border border-line p-0.5">
+    <div className="font-sans">
+      <p className="text-[1.05rem] font-semibold text-accent">Try it: where the metadata goes</p>
+      <div role="radiogroup" aria-label="Prompt layout" className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
         {(Object.keys(LAYOUTS) as Layout[]).map((k) => (
           <button
             key={k}
@@ -31,7 +31,7 @@ export function PrefixCacheLab({ measured }: { measured: Record<Layout, { p50: n
             role="radio"
             aria-checked={layout === k}
             onClick={() => setLayout(k)}
-            className={`rounded px-3 py-1 text-[0.8rem] ${layout === k ? "bg-accent-soft font-medium text-ink" : "text-muted hover:text-ink"}`}
+            className={`cursor-pointer py-1 text-[0.95rem] ${layout === k ? "font-semibold text-ink" : "text-accent underline decoration-2 underline-offset-4"}`}
           >
             {LAYOUTS[k].title}
           </button>
@@ -53,19 +53,19 @@ export function PrefixCacheLab({ measured }: { measured: Record<Layout, { p50: n
             <span
               key={b.index}
               title={`Block ${b.index + 1}: tokens ${b.start + 1}-${b.end}${b.hit ? ", reused" : ", computed again"}`}
-              className={`relative size-3.5 rounded-[3px] ${b.hit ? "bg-viz-1" : "border border-line-strong bg-paper"}`}
+              className={`relative size-3.5 ${b.hit ? "bg-viz-1" : "border border-line-strong bg-paper"}`}
             >
-              {unique ? <span className="absolute inset-x-0 bottom-0 h-[3px] rounded-b-[2px] bg-viz-2" /> : null}
+              {unique ? <span className="absolute inset-x-0 bottom-0 h-[3px] bg-viz-2" /> : null}
             </span>
           );
         })}
       </div>
-      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[0.72rem] text-muted">
+      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[0.84rem] text-muted">
         <li className="flex items-center gap-1.5">
-          <span aria-hidden className="inline-block size-2.5 rounded-sm bg-viz-1" /> reused from the cache
+          <span aria-hidden className="inline-block size-2.5 bg-viz-1" /> reused from the cache
         </li>
         <li className="flex items-center gap-1.5">
-          <span aria-hidden className="inline-block size-2.5 rounded-sm border border-line-strong bg-paper" /> computed again
+          <span aria-hidden className="inline-block size-2.5 border border-line-strong bg-paper" /> computed again
         </li>
         <li className="flex items-center gap-1.5">
           <span aria-hidden className="inline-block h-[3px] w-2.5 bg-viz-2" /> holds per-request text
@@ -77,13 +77,13 @@ export function PrefixCacheLab({ measured }: { measured: Record<Layout, { p50: n
           ["predicted / measured reuse", `${(100 * r.rate).toFixed(1)}% / ${(100 * m.cache_rate).toFixed(1)}%`],
           ["measured TTFT p50", `${m.p50.toFixed(0)} ms`],
         ].map(([l, v]) => (
-          <div key={l} className="rounded-lg border border-line bg-paper px-2 py-2.5">
+          <div key={l}>
             <p className="text-[1.05rem] font-semibold leading-tight text-ink sm:text-[1.2rem]">{v}</p>
-            <p className="text-[0.7rem] leading-tight text-muted">{l}</p>
+            <p className="text-[0.82rem] leading-tight text-muted">{l}</p>
           </div>
         ))}
       </div>
-      <p className="mt-3 text-[0.72rem] leading-snug text-muted">
+      <p className="mt-3 text-[0.84rem] leading-snug text-muted">
         The runbook is 1,500 tokens; the 1,508 here includes the chat template, my estimate from the measured token counts.
         Measured values are medians of three runs on a 4 GB laptop GPU.
       </p>

@@ -47,22 +47,22 @@ export default async function TopicPage({ params }: Props) {
         </p>
       </PageHeader>
       {posts.length ? (
-        <Section id="t-posts" title="Writing">
+        <Section id="t-posts" title="Writing" hue="post">
           <PostList posts={posts} />
         </Section>
       ) : null}
       {notes.length ? (
-        <Section id="t-notes" title="Notes">
+        <Section id="t-notes" title="Notes" hue="note">
           <NoteList notes={notes} />
         </Section>
       ) : null}
       {prs.length ? (
-        <Section id="t-prs" title="Pull requests">
+        <Section id="t-prs" title="Pull requests" hue="merged">
           <PrList prs={prs} />
         </Section>
       ) : null}
       {reading.length ? (
-        <Section id="t-reading" title="Reading">
+        <Section id="t-reading" title="Reading" hue="reading">
           <ResourceList items={reading} />
         </Section>
       ) : null}

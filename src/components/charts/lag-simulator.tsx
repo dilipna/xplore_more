@@ -85,13 +85,13 @@ export function LagSimulator({ ns, curves, initial = 6 }: { ns: number[]; curves
         </div>
         <fieldset className="shrink-0">
           <legend className="text-[0.8rem] font-medium text-muted">Gateway scrape interval</legend>
-          <div className="mt-1 inline-flex rounded-md border border-line p-0.5">
+          <div className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
             {SCRAPES.map((s) => (
               <label
                 key={s.key}
                 title={s.note}
-                className={`cursor-pointer rounded px-2.5 py-1 text-[0.8rem] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${
-                  scrape === s.key ? "bg-accent-soft font-medium text-ink" : "text-muted hover:text-ink"
+                className={`cursor-pointer py-1 text-[0.95rem] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${
+                  scrape === s.key ? "font-semibold text-ink" : "text-accent underline decoration-2 underline-offset-4"
                 }`}
               >
                 <input
@@ -110,25 +110,25 @@ export function LagSimulator({ ns, curves, initial = 6 }: { ns: number[]; curves
       </div>
 
       <div aria-live="polite" className="mt-5 grid grid-cols-2 gap-3">
-        <div className="rounded-lg border border-line bg-surface px-4 py-3">
-          <p className="flex items-center text-[0.75rem] text-muted">
+        <div>
+          <p className="flex items-center text-[0.86rem] text-muted">
             <KeyLine color="var(--viz-2)" />
             Lifetime mean (before the fix)
           </p>
           <p className="mt-1 text-[1.6rem] font-semibold leading-tight text-ink">
             {row?.lifetime != null ? `${row.lifetime.toLocaleString("en-US")} s` : "n/a"}
           </p>
-          <p className="text-[0.75rem] text-muted">{row?.lifetime != null ? duration(row.lifetime).split(", ")[1] ?? " " : ""}</p>
+          <p className="text-[0.86rem] text-muted">{row?.lifetime != null ? duration(row.lifetime).split(", ")[1] ?? " " : ""}</p>
         </div>
-        <div className="rounded-lg border border-line bg-surface px-4 py-3">
-          <p className="flex items-center text-[0.75rem] text-muted">
+        <div>
+          <p className="flex items-center text-[0.86rem] text-muted">
             <KeyLine color="var(--viz-1)" />
             Last-minute window (the fix)
           </p>
           <p className="mt-1 text-[1.6rem] font-semibold leading-tight text-ink">
             {row?.recent != null ? `${row.recent.toLocaleString("en-US")} s` : "n/a"}
           </p>
-          <p className="text-[0.75rem] text-muted">{" "}</p>
+          <p className="text-[0.86rem] text-muted">{" "}</p>
         </div>
       </div>
       <p className="sr-only" aria-live="polite">
@@ -139,7 +139,7 @@ export function LagSimulator({ ns, curves, initial = 6 }: { ns: number[]; curves
 
       <div ref={ref} className="relative mt-5">
         {narrow ? (
-          <div className="mb-1 flex gap-4 text-[0.75rem] text-muted" aria-hidden>
+          <div className="mb-1 flex gap-4 text-[0.86rem] text-muted" aria-hidden>
             <span>
               <KeyLine color="var(--viz-2)" />
               lifetime mean

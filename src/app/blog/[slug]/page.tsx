@@ -1,9 +1,11 @@
 import "katex/dist/katex.min.css";
 import { notFound } from "next/navigation";
 import { DraftBanner, Neighbours, ReportIssue } from "@/components/article";
+import { Drawing } from "@/components/drawing";
 import { Container, FurtherReading, Tags } from "@/components/lists";
 import { Toc } from "@/components/toc";
 import { adjacent, getPost, getPosts, relatedPosts, seriesOf } from "@/lib/content";
+import { drawingFor } from "@/lib/drawings";
 import { longDate, rfc3339 } from "@/lib/format";
 import { loadPostBody } from "@/lib/mdx";
 import { jsonLd, pageMeta, personJsonLd } from "@/lib/meta";
@@ -41,6 +43,7 @@ export default async function PostPage({ params }: Props) {
   const series = seriesOf(post);
   const related = relatedPosts(post).filter((p) => !series.includes(p)); // the series list already has those
   const { newer, older } = adjacent(getPosts(), post.slug);
+  const strip = drawingFor(post.slug);
 
   return (
     <Container section="/blog">
@@ -62,33 +65,30 @@ export default async function PostPage({ params }: Props) {
           })}
         />
         <header className="article-head">
+          {strip ? <Drawing data={strip} /> : null}
           <h1>{post.title}</h1>
           <p className="lede">{post.summary}</p>
-        </header>
-        <div className="article-grid">
-          <aside className="article-side" aria-label="About this post">
-            <p>
-              <time dateTime={post.date}>{longDate(post.date)}</time>
-            </p>
+          <p className="facts">
+            <time dateTime={post.date}>{longDate(post.date)}</time>
             {post.updated ? (
-              <p>
-                Updated <time dateTime={post.updated}>{longDate(post.updated)}</time>
-              </p>
+              <span>
+                updated <time dateTime={post.updated}>{longDate(post.updated)}</time>
+              </span>
             ) : null}
-            <p>{post.readingMinutes} min read</p>
-            <p>
+            <span>{post.readingMinutes} min read</span>
+            <span>
               <Tags tags={post.tags} />
-            </p>
-            <Toc headings={post.headings} />
-          </aside>
-          <div className="article-main">
+            </span>
+          </p>
+          <Toc headings={post.headings} />
+        </header>
+        <div className="article-main">
             {post.draft ? <DraftBanner /> : null}
             <div className="body">
               <Body />
             </div>
             <FurtherReading items={resolveResources(post.resources, post.url)} />
             <footer data-no-print>
-              <hr />
               {series.length > 1 ? (
                 <>
                   <p>This is part of a series, {post.series}:</p>
@@ -114,7 +114,6 @@ export default async function PostPage({ params }: Props) {
               <Neighbours newer={newer} older={older} label="writing" />
               <ReportIssue title={post.title} path={post.url} />
             </footer>
-          </div>
         </div>
       </article>
     </Container>
