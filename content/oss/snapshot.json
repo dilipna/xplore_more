@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T07:55:52.619Z",
+  "generated_at": "2026-12-27T01:16:17.465Z",
   "user": "dilipna",
   "prs": {
     "basetenlabs/truss#2736": {
@@ -61,6 +61,21 @@
       "reviews": 7,
       "reviewThreads": 2,
       "comments": 1
+    },
+    "convex/convex-helpers#1115": {
+      "title": "fix(cli): handle bigint literals and int64 values in ts-api-spec and open-api-spec",
+      "state": "OPEN",
+      "url": "https://github.com/convex/convex-helpers/pull/1115",
+      "createdAt": "2026-12-22T08:34:31Z",
+      "mergedAt": null,
+      "closedAt": null,
+      "additions": 153,
+      "deletions": 24,
+      "changedFiles": 5,
+      "commits": 3,
+      "reviews": 2,
+      "reviewThreads": 1,
+      "comments": 0
     },
     "dbos-inc/dbos-transact-py#980": {
       "title": "Pick SQLite's millisecond timestamp by the SQLite library version, not the Python version",
@@ -270,7 +285,7 @@
       "commits": 1,
       "reviews": 0,
       "reviewThreads": 0,
-      "comments": 7
+      "comments": 8
     },
     "reflex-dev/reflex#8041": {
       "title": "fix(vars): compile title() with Python's str.title semantics",
@@ -566,73 +581,79 @@
       "language": "Python"
     },
     "braintrustdata/braintrust-sdk-python": {
-      "stars": 25,
+      "stars": 24,
       "description": "Python Tracing & Evals library for Braintrust",
       "url": "https://github.com/braintrustdata/braintrust-sdk-python",
       "language": "Python"
     },
     "ClickHouse/loom": {
-      "stars": 361,
+      "stars": 402,
       "description": "The context plane for coding agents: memory, code and docs linked on one self-hosted server. Lessons follow your code and get flagged when it changes.",
       "url": "https://github.com/ClickHouse/loom",
       "language": "Python"
     },
+    "convex/convex-helpers": {
+      "stars": 497,
+      "description": "A collection of useful code to complement the official packages.",
+      "url": "https://github.com/convex/convex-helpers",
+      "language": "TypeScript"
+    },
     "dbos-inc/dbos-transact-py": {
-      "stars": 1771,
+      "stars": 1784,
       "description": "Database-Backed Durable Python Workflows",
       "url": "https://github.com/dbos-inc/dbos-transact-py",
       "language": "Python"
     },
     "inngest/inngest": {
-      "stars": 6147,
+      "stars": 6156,
       "description": "The leading workflow orchestration platform.  Run stateful step functions and AI workflows on serverless, servers, or the edge.",
       "url": "https://github.com/inngest/inngest",
       "language": "Go"
     },
     "mlco2/codecarbon": {
-      "stars": 1966,
+      "stars": 1969,
       "description": "Track emissions from Compute and recommend ways to reduce their impact on the environment.",
       "url": "https://github.com/mlco2/codecarbon",
       "language": "Python"
     },
     "oumi-ai/oumi": {
-      "stars": 9450,
+      "stars": 9456,
       "description": "Easily fine-tune (SFT/RL), evaluate, and deploy Qwen, Gemma, or any open agentic LLM/VLM!",
       "url": "https://github.com/oumi-ai/oumi",
       "language": "Python"
     },
     "paradedb/paradedb": {
-      "stars": 9629,
+      "stars": 9638,
       "description": "One Postgres for your application data, full-text search, vector retrieval, and aggregations. Home of the pg_search extension.",
       "url": "https://github.com/paradedb/paradedb",
       "language": "Rust"
     },
     "pipecat-ai/pipecat": {
-      "stars": 18064,
+      "stars": 18206,
       "description": "Open Source framework for voice agents, multimodal apps, and realtime AI. Maintained by Daily and the community.",
       "url": "https://github.com/pipecat-ai/pipecat",
       "language": "Python"
     },
     "PrimeIntellect-ai/verifiers": {
-      "stars": 4893,
+      "stars": 4905,
       "description": "Our library for RL environments + evals",
       "url": "https://github.com/PrimeIntellect-ai/verifiers",
       "language": "Python"
     },
     "pytorch/torchtitan": {
-      "stars": 6112,
+      "stars": 6131,
       "description": "A PyTorch native platform for training generative AI models",
       "url": "https://github.com/pytorch/torchtitan",
       "language": "Python"
     },
     "ray-project/ray": {
-      "stars": 44605,
+      "stars": 44654,
       "description": "Ray is an AI compute engine. Ray consists of a core distributed runtime and a set of AI Libraries for accelerating ML workloads.",
       "url": "https://github.com/ray-project/ray",
       "language": "Python"
     },
     "reflex-dev/reflex": {
-      "stars": 29123,
+      "stars": 29127,
       "description": "🕸️ Web apps in pure Python 🐍",
       "url": "https://github.com/reflex-dev/reflex",
       "language": "Python"
@@ -650,37 +671,37 @@
       "language": "Python"
     },
     "temporalio/ai-integrations": {
-      "stars": 46,
+      "stars": 48,
       "description": "AI Integrations for Temporal",
       "url": "https://github.com/temporalio/ai-integrations",
       "language": "Python"
     },
     "unslothai/unsloth": {
-      "stars": 84916,
+      "stars": 85353,
       "description": "Run and train LLMs and diffusion models locally. Supports GGUF, MLX, Qwen4, DeepSeek-V4.1, Gemma 4, FLUX and more.",
       "url": "https://github.com/unslothai/unsloth",
       "language": "Python"
     },
     "vllm-project/aibrix": {
-      "stars": 5263,
+      "stars": 5275,
       "description": "Cost-efficient and pluggable Infrastructure components for GenAI inference",
       "url": "https://github.com/vllm-project/aibrix",
       "language": "Go"
     },
     "vllm-project/guidellm": {
-      "stars": 1866,
+      "stars": 1879,
       "description": "Evaluate and Enhance Your LLM Deployments for Real-World Inference Needs",
       "url": "https://github.com/vllm-project/guidellm",
       "language": "Python"
     },
     "vllm-project/vllm": {
-      "stars": 99316,
+      "stars": 99664,
       "description": "A high-throughput and memory-efficient inference and serving engine for LLMs",
       "url": "https://github.com/vllm-project/vllm",
       "language": "Python"
     },
     "wandb/rai-toolkit": {
-      "stars": 46,
+      "stars": 47,
       "description": null,
       "url": "https://github.com/wandb/rai-toolkit",
       "language": "Python"
@@ -694,6 +715,8 @@
   },
   "unlisted": {
     "merged": [],
-    "open": []
+    "open": [
+      "convex/convex-helpers#1115"
+    ]
   }
 }

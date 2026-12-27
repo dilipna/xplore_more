@@ -25,6 +25,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/search"),
     page("/lab"),
     page("/open-source"),
+    page("/projects"),
+    page("/resume"),
     page("/now"),
     page("/about"),
     page("/topics"),

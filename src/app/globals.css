@@ -24,6 +24,7 @@
   --c-lab: #d1006c;
   --c-time: #00757f;
   --c-me: #d0021b;
+  --c-project: #8a6100;
   --yellow: #ffd60a;
 
   --merged: var(--c-merged);
@@ -67,12 +68,17 @@
   --accent: var(--c-time);
 }
 .c-me,
-[data-section="/about"] {
+[data-section="/about"],
+[data-section="/resume"] {
   --accent: var(--c-me);
+}
+.c-project,
+[data-section="/projects"] {
+  --accent: var(--c-project);
 }
 :root,
 [data-section],
-:is(.c-post, .c-note, .c-merged, .c-reading, .c-lab, .c-time, .c-me) {
+:is(.c-post, .c-note, .c-merged, .c-reading, .c-lab, .c-time, .c-me, .c-project) {
   --accent-soft: color-mix(in srgb, var(--accent) 11%, #ffffff);
 }
 
@@ -189,6 +195,7 @@
 /* The current section, without JavaScript: each page's container names its section. */
 body:has([data-section="/blog"]) .site-header a[href="/blog"],
 body:has([data-section="/notes"]) .site-header a[href="/notes"],
+body:has([data-section="/projects"]) .site-header a[href="/projects"],
 body:has([data-section="/timeline"]) .site-header a[href="/timeline"],
 body:has([data-section="/resources"]) .site-header a[href="/resources"],
 body:has([data-section="/lab"]) .site-header a[href="/lab"],
@@ -537,6 +544,64 @@ body:has([data-section="/search"]) .site-header a[href="/search"] {
   line-height: 1;
   letter-spacing: 0.06em;
   overflow-wrap: anywhere;
+}
+
+/* ---------------------------------------------------------------- projects */
+/* Half a year of commits, one bar a week. */
+.prose .weeks {
+  display: block;
+  width: 100%;
+  max-width: 44rem;
+  height: 2.75rem;
+  margin: 0.6rem 0 0;
+}
+
+/* Project names in a run, sized by their stars (--weight runs from 0 to 1). */
+.prose .merged-into {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.7rem 1.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  --spread: 0.7rem;
+}
+.prose .merged-into li {
+  margin: 0;
+  padding: 0;
+  max-width: 100%;
+}
+.prose .merged-into a {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: calc(1.15rem + var(--weight) * var(--spread));
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.merged-into .owner {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--faint);
+}
+.merged-into .n {
+  font-size: 0.85rem;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 48rem) {
+  .prose .merged-into {
+    --spread: 1.8rem;
+  }
+}
+.prose .lately {
+  max-width: 44rem;
+  font-size: 1.32rem;
+  line-height: 1.55;
 }
 
 /* ---------------------------------------------------------------- timeline */
@@ -966,4 +1031,17 @@ a.metric:hover {
   .prose a {
     color: inherit;
   }
+  /* The résumé, tightened to fit one page. */
+  .prose[data-section="/resume"] .page-head { padding-block: 0; }
+  .prose[data-section="/resume"] { font-size: 9.5pt; line-height: 1.32; }
+  .prose[data-section="/resume"] .page-head h1 { font-size: 19pt; line-height: 1.1; }
+  .prose[data-section="/resume"] .page-head .lede { margin-top: 3pt; max-width: none; font-size: 9.5pt; line-height: 1.32; }
+  .prose[data-section="/resume"] p { max-width: none; margin-block: 1pt 0; line-height: 1.32; }
+  .prose[data-section="/resume"] .row { padding-top: 8pt; }
+  .prose[data-section="/resume"] .row-head h2 { font-size: 11.5pt; }
+  .prose[data-section="/resume"] .row-head { margin-bottom: 2pt; break-after: avoid; }
+  .prose[data-section="/resume"] .entries .title { font-size: 9.5pt; font-weight: 600; line-height: 1.32; }
+  .prose[data-section="/resume"] .entries .facts { margin: 0; font-size: 8.5pt; line-height: 1.32; }
+  .prose[data-section="/resume"] .entries > li { padding-bottom: 3.5pt; break-inside: avoid; }
+  .prose[data-section="/resume"] section[aria-labelledby="r-writing"] { display: none; }
 }

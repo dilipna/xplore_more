@@ -3,6 +3,7 @@ import { site } from "@/site.config";
 const NAV = [
   ["/blog", "Writing", "c-post"],
   ["/notes", "Notes", "c-note"],
+  ["/projects", "Projects", "c-project"],
   ["/timeline", "Timeline", "c-time"],
   ["/resources", "Resources", "c-reading"],
   ["/lab", "Lab", "c-lab"],

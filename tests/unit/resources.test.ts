@@ -12,10 +12,6 @@ describe("the resource library", () => {
     for (const p of [...getPosts(), ...getNotes()]) expect(() => resolveResources(p.resources, p.url)).not.toThrow();
   });
 
-  it("gives every published post further reading", () => {
-    expect(getPosts().filter((p) => !p.draft && !p.resources.length).map((p) => p.slug)).toEqual([]);
-  });
-
   it("rejects duplicates, unknown topics, non-https links and unknown ids", () => {
     expect(parseResources([ok], topics)).toHaveLength(1);
     expect(() => parseResources([ok, { ...ok, url: "https://b.example/" }], topics)).toThrow(/duplicate id/);

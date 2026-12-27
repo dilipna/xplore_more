@@ -23,7 +23,8 @@
     "privacy:build": "node scripts/privacy-scan.ts --build",
     "drafts:check": "node scripts/check-drafts.ts",
     "data:vendor": "node scripts/vendor-data.ts",
-    "oss:sync": "node scripts/oss-sync.ts",
+    "sync": "node scripts/oss-sync.ts",
+    "note": "node scripts/new-note.ts",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm privacy && pnpm drafts:check && pnpm build && pnpm privacy:build"
   },
   "dependencies": {

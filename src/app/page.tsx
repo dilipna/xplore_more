@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ActivityLegend, ActivityStrip } from "@/components/activity";
 import { Drawing, RequestNumbers } from "@/components/drawing";
 import { Container, NoteList, PostList, PrList, Section } from "@/components/lists";
+import { Lately, MergedInto } from "@/components/projects";
 import { getNotes, getNowEntries, getPosts, getTopics, tagCounts } from "@/lib/content";
 import { shelf } from "@/lib/drawings";
 import { monthYear, plural, shortDate } from "@/lib/format";
@@ -58,6 +59,10 @@ export default function HomePage() {
             More about me
           </a>
           , my{" "}
+          <a href="/resume" className="c-me">
+            résumé
+          </a>
+          ,{" "}
           <a href={githubUrl()} rel="me noopener" className="c-merged">
             GitHub
           </a>{" "}
@@ -68,6 +73,27 @@ export default function HomePage() {
           .
         </p>
       </header>
+
+      <Section
+        id="merged-into"
+        title="Projects that have merged my code"
+        hue="merged"
+        aside={
+          <p>
+            {plural(stats.merged, "pull request")} in {plural(stats.mergedRepos, "project")} I don&apos;t maintain. Each name opens
+            them on GitHub, and a bigger name has more stars.
+          </p>
+        }
+      >
+        <MergedInto />
+      </Section>
+
+      <Section id="lately" title="Lately" hue="project" aside={<p>Updated from GitHub by itself.</p>}>
+        <Lately />
+        <p className="more">
+          <a href="/projects">All my projects</a>
+        </p>
+      </Section>
 
       <RequestNumbers />
 
@@ -118,8 +144,7 @@ export default function HomePage() {
         hue="merged"
         aside={
           <p>
-            {plural(stats.merged, "pull request")} merged in {plural(stats.mergedRepos, "repository", "repositories")} I
-            don&apos;t maintain, and {stats.open} in review, counted from GitHub on {shortDate(stats.asOf)}. These are the latest.
+            The latest merged, with {stats.open} more in review, counted from GitHub on {shortDate(stats.asOf)}.
           </p>
         }
       >

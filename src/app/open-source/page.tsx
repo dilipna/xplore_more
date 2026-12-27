@@ -16,10 +16,11 @@ export default function OpenSourcePage() {
   const merged = all.filter((c) => c.status === "merged");
   const open = all.filter((c) => c.status === "open");
   const featured = merged.filter((c) => c.featured);
+  const newest = merged.filter((c) => c.auto);
   const topics = getTopics();
   // Group merged PRs by their first area, in the order topics.yaml lists them.
   const groups = topics
-    .map((t) => ({ topic: t, items: merged.filter((c) => c.areas[0] === t.slug && !c.featured) }))
+    .map((t) => ({ topic: t, items: merged.filter((c) => c.areas[0] === t.slug && !c.featured && !c.auto) }))
     .filter((g) => g.items.length);
 
   return (
@@ -40,6 +41,12 @@ export default function OpenSourcePage() {
       {featured.length ? (
         <Section id="featured" title="Highlights">
           <PrList prs={featured} />
+        </Section>
+      ) : null}
+
+      {newest.length ? (
+        <Section id="newest" title="Newest" aside={<p>Added from GitHub by itself; my notes on these are still to come.</p>}>
+          <PrList prs={newest} />
         </Section>
       ) : null}
 

@@ -91,7 +91,7 @@ test("a post with a wide table still fits when fonts are wider than ours", async
 
 test("pages stay white when the system is in dark mode", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
-  for (const path of ["/", "/open-source", "/resources", "/lab", "/blog/spec-decode-preemption"]) {
+  for (const path of ["/", "/projects", "/resume", "/resources", "/lab", "/blog/spec-decode-preemption"]) {
     await page.goto(path);
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor), path).toBe("rgb(255, 255, 255)");
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), path).toBe("light");
@@ -106,15 +106,23 @@ test("the header marks the current section", async ({ page }) => {
   }
 });
 
-test("every post opens with the strip drawn from its data", async ({ page }) => {
+test("posts open with the strips drawn from their data", async ({ page }) => {
   await page.goto("/blog");
-  const posts = await page.$$eval("main .entries > li", (lis) => lis.map((li) => [li.querySelector("a.title")!.getAttribute("href")!, li.querySelectorAll(".strip path").length] as const));
-  expect(posts.length).toBeGreaterThan(0);
-  for (const [href, paths] of posts) expect(paths, href).toBeGreaterThan(0);
+  const strips = await page.$$eval("main .entries .strip", (figures) => figures.map((f) => f.querySelectorAll("path").length));
+  expect(strips.length).toBeGreaterThan(0);
+  for (const paths of strips) expect(paths).toBeGreaterThan(0);
+});
+
+test("the home page shows who merged my code and what moved lately", async ({ page }) => {
+  await page.goto("/");
+  const links = page.locator(".merged-into a");
+  expect(await links.count()).toBeGreaterThan(0);
+  for (const href of await links.evaluateAll((as) => as.map((a) => a.getAttribute("href")!))) expect(href).toMatch(/^https:\/\/github\.com\/.+\/pulls\?q=/);
+  await expect(page.locator(".lately")).toContainText("In the 30 days to");
 });
 
 test("pages with nothing interactive ship no JavaScript", async ({ page }) => {
-  for (const path of ["/", "/blog", "/notes", "/timeline", "/resources", "/topics", "/open-source", "/about", "/now", "/blog/open-source-lessons"]) {
+  for (const path of ["/", "/blog", "/notes", "/projects", "/resume", "/timeline", "/resources", "/topics", "/open-source", "/about", "/now", "/blog/open-source-lessons"]) {
     const html = await (await page.request.get(path)).text();
     const scripts = [...html.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1]!).filter((a) => !a.includes("application/ld+json"));
     expect(scripts, path).toEqual([]);

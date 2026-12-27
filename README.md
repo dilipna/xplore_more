@@ -1,13 +1,26 @@
 # Technical blog
 
-The source of my technical blog: long-form posts, short notes, a timeline, a library of papers, docs and essays, and a ledger of my open-source pull requests.
+The source of my technical blog: long-form posts, short notes, a timeline, my projects, a printable résumé, a library of papers, docs and essays, and a ledger of my open-source pull requests.
 
 The pages are plain HTML and CSS. Next.js generates them, then `scripts/plain-html.ts` removes React from every page with nothing interactive on it. JavaScript loads only for search, the lab, and posts with an interactive chart.
 
 Two rules shape most of the code:
 
 - **Numbers come with receipts.** Posts don't type headline numbers. `<Metric src="xploremore/search" path="/summary/hybrid/ndcg@10/mean" />` reads the value from a data file vendored into `content/data/`, renders it, and links to the exact line of that file at the commit it came from. A wrong path fails the build, and a unit test re-hashes every data file against its manifest.
-- **Statuses come from GitHub.** `content/oss/contributions.yaml` only says which PRs to list and what they were about. State, title, dates and sizes come from `content/oss/snapshot.json`, which `scripts/oss-sync.ts` refreshes on every deploy, so an open PR can't be shown as merged.
+- **Statuses come from GitHub.** `content/oss/contributions.yaml` only says which PRs to list and what they were about. State, title, dates and sizes come from `content/oss/snapshot.json`, which `scripts/oss-sync.ts` refreshes before every deploy, so an open PR can't be shown as merged.
+
+## What updates by itself
+
+The deploy workflow runs `scripts/oss-sync.ts` every six hours, using public data only:
+
+- A merged or open pull request in someone else's project appears on the site with its GitHub title. Add it to `content/oss/contributions.yaml` to give it a summary and a topic.
+- A new public repository appears on `/projects` once it has a description on GitHub. The ones named in `content/about.yaml` come first.
+- Commit counts and the weekly bars count commits I authored, so bot commits are left out.
+- To keep something off the site, name it in `content/github.yaml`.
+
+To see the latest data locally, run `pnpm sync` with a `GITHUB_TOKEN` set (PowerShell: `$env:GITHUB_TOKEN = gh auth token; pnpm sync`), then `pnpm build`.
+
+GitHub pauses scheduled workflows in a public repository after 60 days without a commit.
 
 ## Run it
 
@@ -23,6 +36,8 @@ pnpm build && pnpm e2e   # Playwright + axe at 1280 and 390 px
 
 ## Writing
 
+`pnpm note "What I learned" kv-cache` starts a draft note with today's date.
+
 | What | Where | Published when |
 |---|---|---|
 | Post | `content/blog/<slug>/index.mdx` | the folder has no `.draft` suffix |
@@ -33,7 +48,7 @@ pnpm build && pnpm e2e   # Playwright + axe at 1280 and 390 px
 
 To show library entries under a post or note as further reading, list their ids in its frontmatter: `resources: [pagedattention, gqa]`. An unknown id fails the build.
 
-The strip above a post is drawn from its data in `src/lib/drawings.ts`; a post without an entry there has no strip. A note can name the number or characters it's about with `mark: "3.42"` (up to 8 characters), shown large beside its title.
+A post can have a strip drawn from its data in `src/lib/drawings.ts`; one without an entry there just has no strip. A note can name the number or characters it's about with `mark: "3.42"` (up to 8 characters), shown large beside its title.
 
 Drafts (`<slug>.draft/`, `<name>.draft.mdx`) and per-draft `CHECKLIST.md` files are git-ignored and only render with `SHOW_DRAFTS=1`. To publish, rename the draft to drop `.draft`. CI fails if a draft is ever committed.
 
@@ -51,7 +66,7 @@ Frontmatter is validated with zod, tags must exist in `content/topics.yaml`, and
 
 ## Deploy
 
-GitHub Actions builds and deploys to Vercel with the Vercel CLI (`.github/workflows/deploy.yml`), only after CI passes on the commit. `vercel.json` turns off Vercel's own Git deploys. A daily scheduled run refreshes pull-request statuses. Secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. Set `NEXT_PUBLIC_SITE_URL` in the Vercel project.
+GitHub Actions builds and deploys to Vercel with the Vercel CLI (`.github/workflows/deploy.yml`), only after CI passes on the commit. `vercel.json` turns off Vercel's own Git deploys. A scheduled run every six hours refreshes the GitHub data. Secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. Set `NEXT_PUBLIC_SITE_URL` in the Vercel project.
 
 ## License
 

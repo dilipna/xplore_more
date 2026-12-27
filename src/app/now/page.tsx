@@ -1,5 +1,6 @@
 import { DraftBanner } from "@/components/article";
 import { Container, PageHeader, Section } from "@/components/lists";
+import { Lately } from "@/components/projects";
 import { getNowEntries } from "@/lib/content";
 import { monthYear } from "@/lib/format";
 import { loadNowBody } from "@/lib/mdx";
@@ -31,6 +32,9 @@ export default async function NowPage() {
       ) : (
         <p>Nothing here yet.</p>
       )}
+      <Section id="lately" title="Lately" hue="project" aside={<p>Updated from GitHub by itself.</p>}>
+        <Lately />
+      </Section>
       {older.map((e, i) => {
         const Body = bodies[i + 1]!;
         return (

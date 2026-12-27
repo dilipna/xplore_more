@@ -27,7 +27,7 @@ export function PageHeader({ title, children }: { title: string; children?: Reac
 }
 
 /** The colour a section or list takes: blue posts, orange notes, green pull requests, violet reading. */
-export type Hue = "post" | "note" | "merged" | "reading" | "lab" | "time" | "me";
+export type Hue = "post" | "note" | "merged" | "reading" | "lab" | "time" | "me" | "project";
 
 /** A heading, an optional sentence under it, and the content. */
 export function Section({ id, title, aside, hue, children }: { id: string; title: string; aside?: ReactNode; hue?: Hue; children: ReactNode }) {
@@ -134,7 +134,7 @@ export function PrList({ prs, summaries = true }: { prs: Contribution[]; summari
               {summaries && c.stars >= 100 ? <span>{compactNumber(c.stars)} stars</span> : null}
             </p>
             <DiffStat additions={c.additions} deletions={c.deletions} />
-            {summaries || writeup ? (
+            {(summaries && c.summary) || writeup ? (
               <p className="about">
                 {summaries ? c.summary : null}
                 {writeup ? (

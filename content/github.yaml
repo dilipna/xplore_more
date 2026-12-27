@@ -1,0 +1,10 @@
+# The site reads your public GitHub by itself (scripts/oss-sync.ts). Anything listed here is
+# left off the site. Private repositories are never read, so they don't need listing.
+#
+#   hide_repos: owner/name, e.g. dilipna/some-experiment
+#   hide_prs:   owner/name#123
+
+hide_repos:
+  - dilipna/dilipna # the GitHub profile README
+
+hide_prs: []

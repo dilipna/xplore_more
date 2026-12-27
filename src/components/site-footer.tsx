@@ -7,6 +7,7 @@ export function SiteFooter() {
         <nav aria-label="Footer">
           <a href="/topics">Topics</a>
           <a href="/now">Now</a>
+          <a href="/resume">Résumé</a>
           <a href="/rss.xml">RSS</a>
           <a href={githubUrl()} rel="me noopener">
             GitHub

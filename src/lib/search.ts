@@ -25,8 +25,10 @@ const PAGES: SearchDoc[] = [
   { id: "page:timeline", type: "page", title: "Timeline", summary: "Everything in date order.", url: "/timeline", tags: "archive history", headings: "" },
   { id: "page:resources", type: "page", title: "Resources", summary: "Papers, docs, code, books and essays by topic.", url: "/resources", tags: "library reading list links bookmarks", headings: "" },
   { id: "page:oss", type: "page", title: "Open source", summary: "Every pull request I've opened in projects I don't maintain.", url: "/open-source", tags: "github pr contributions", headings: "" },
+  { id: "page:projects", type: "page", title: "Projects", summary: "What I'm building, read from GitHub.", url: "/projects", tags: "repositories code github", headings: "" },
+  { id: "page:resume", type: "page", title: "Résumé", summary: "Experience, open-source work, projects and education on one printable page.", url: "/resume", tags: "resume cv hire", headings: "" },
   { id: "page:now", type: "page", title: "Now", summary: "What I'm working on and learning this month.", url: "/now", tags: "learning", headings: "" },
-  { id: "page:about", type: "page", title: "About", summary: "Experience, education and publications.", url: "/about", tags: "resume cv experience education", headings: "" },
+  { id: "page:about", type: "page", title: "About", summary: "Experience, education and publications.", url: "/about", tags: "experience education", headings: "" },
   { id: "page:topics", type: "page", title: "Topics", summary: "Posts, notes and PRs by topic.", url: "/topics", tags: "tags", headings: "" },
   { id: "page:colophon", type: "page", title: "Colophon", summary: "How this site is built.", url: "/colophon", tags: "stack", headings: "" },
 ];

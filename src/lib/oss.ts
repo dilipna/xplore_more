@@ -1,5 +1,6 @@
 // The open-source ledger: curated list (contributions.yaml) joined with facts from GitHub
-// (snapshot.json). Status always comes from the snapshot, never from the YAML.
+// (snapshot.json). Status always comes from the snapshot, never from the YAML. Merged and open
+// PRs that nobody has listed yet are in the snapshot too, and show up with their GitHub titles.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -7,10 +8,11 @@ import { cache } from "react";
 import YAML from "yaml";
 import { z } from "zod";
 import { topicMap } from "./content";
+import { getHidden, type Hidden } from "./github";
 
 const OSS_DIR = path.join(process.cwd(), "content", "oss");
 
-const Listed = z
+export const Listed = z
   .object({
     pr: z.string().regex(/^[\w.-]+\/[\w.-]+#\d+$/),
     areas: z.array(z.string()).min(1),
@@ -21,7 +23,7 @@ const Listed = z
   })
   .strict();
 
-const Snapshot = z.object({
+export const Snapshot = z.object({
   generated_at: z.string(),
   user: z.string(),
   prs: z.record(
@@ -71,6 +73,9 @@ export type Contribution = {
   summary: string;
   writeup?: string;
   featured: boolean;
+  /** Found on GitHub, with no summary of mine yet. */
+  auto: boolean;
+  hidden: boolean;
   stars: number;
   repoDescription: string | null;
   language: string | null;
@@ -87,23 +92,31 @@ export const getSnapshot = cache(() =>
   Snapshot.parse(JSON.parse(fs.readFileSync(path.join(OSS_DIR, "snapshot.json"), "utf8"))),
 );
 
-/** Every listed PR joined with GitHub facts; throws if one is missing from the snapshot. */
-export const getAllContributions = cache((): Contribution[] => {
-  const listed = z.array(Listed).parse(YAML.parse(fs.readFileSync(path.join(OSS_DIR, "contributions.yaml"), "utf8")));
-  const snap = getSnapshot();
-  const topics = topicMap();
+type Entry = z.infer<typeof Listed> & { auto?: boolean };
+
+/**
+ * Every listed PR joined with GitHub facts, followed by the unlisted merged and open ones.
+ * Throws if a listed PR is missing from the snapshot.
+ */
+export function joinContributions(
+  listed: Entry[],
+  snap: z.infer<typeof Snapshot>,
+  topics: { has(slug: string): boolean },
+  hidden: Hidden,
+): Contribution[] {
   const seen = new Set<string>();
-  return listed.map((e) => {
-    if (seen.has(e.pr)) throw new Error(`contributions.yaml lists ${e.pr} twice`);
-    seen.add(e.pr);
-    const unknown = e.areas.filter((a) => !topics.has(a));
-    if (unknown.length) throw new Error(`contributions.yaml ${e.pr}: unknown area(s) ${unknown.join(", ")}`);
+  const urls = new Set<string>();
+  const repoFacts = (repo: string) =>
+    snap.repos[repo] ?? Object.entries(snap.repos).find(([k]) => k.toLowerCase() === repo.toLowerCase())?.[1];
+
+  const join = (e: Entry): Contribution => {
     const pr = snap.prs[e.pr];
-    if (!pr) throw new Error(`${e.pr} is in contributions.yaml but not in snapshot.json. Run: node scripts/oss-sync.ts`);
+    if (!pr) throw new Error(`${e.pr} is in contributions.yaml but not in snapshot.json. Run: pnpm sync`);
     const [repo, num] = e.pr.split("#") as [string, string];
-    const r = snap.repos[repo] ?? Object.entries(snap.repos).find(([k]) => k.toLowerCase() === repo.toLowerCase())?.[1];
+    const r = repoFacts(repo);
     const status = prStatus(pr.state);
     const date = (status === "merged" ? pr.mergedAt : status === "closed" ? pr.closedAt : pr.createdAt) ?? pr.createdAt;
+    urls.add(pr.url.toLowerCase());
     return {
       key: e.pr,
       repo,
@@ -123,19 +136,44 @@ export const getAllContributions = cache((): Contribution[] => {
       summary: e.summary,
       writeup: e.writeup,
       featured: e.featured ?? false,
+      auto: e.auto ?? false,
+      // closed-unmerged PRs stay hidden unless explicitly shown
+      hidden:
+        e.show === false ||
+        (status === "closed" && e.show !== true) ||
+        hidden.prs.has(e.pr.toLowerCase()) ||
+        hidden.repos.has(repo.toLowerCase()),
       stars: r?.stars ?? 0,
       repoDescription: r?.description ?? null,
       language: r?.language ?? null,
-      // closed-unmerged PRs stay hidden unless explicitly shown
-      ...(status === "closed" && e.show !== true ? { hidden: true } : {}),
-      ...(e.show === false ? { hidden: true } : {}),
-    } as Contribution & { hidden?: boolean };
+    };
+  };
+
+  const out = listed.map((e) => {
+    if (seen.has(e.pr.toLowerCase())) throw new Error(`contributions.yaml lists ${e.pr} twice`);
+    seen.add(e.pr.toLowerCase());
+    const unknown = e.areas.filter((a) => !topics.has(a));
+    if (unknown.length) throw new Error(`contributions.yaml ${e.pr}: unknown area(s) ${unknown.join(", ")}`);
+    return join(e);
   });
+
+  // An unlisted PR takes the topic of its repository's listed ones, so it lands on the right topic page.
+  const areaOf = new Map(listed.map((e) => [e.pr.split("#")[0]!.toLowerCase(), e.areas]));
+  for (const [key, pr] of Object.entries(snap.prs)) {
+    if (seen.has(key.toLowerCase()) || urls.has(pr.url.toLowerCase()) || pr.state === "CLOSED") continue;
+    out.push(join({ pr: key, areas: areaOf.get(key.split("#")[0]!.toLowerCase()) ?? ["open-source"], summary: "", auto: true }));
+  }
+  return out;
+}
+
+export const getAllContributions = cache((): Contribution[] => {
+  const listed = z.array(Listed).parse(YAML.parse(fs.readFileSync(path.join(OSS_DIR, "contributions.yaml"), "utf8")));
+  return joinContributions(listed, getSnapshot(), topicMap(), getHidden());
 });
 
 /** What the ledger shows: everything except hidden rows, newest first. */
 export function getContributions(): Contribution[] {
-  return (getAllContributions() as Array<Contribution & { hidden?: boolean }>)
+  return getAllContributions()
     .filter((c) => !c.hidden)
     .sort((a, b) => b.date.localeCompare(a.date) || a.key.localeCompare(b.key));
 }

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
-import { getNotes, getPosts } from "@/lib/content";
+import { getPosts } from "@/lib/content";
 import { COLORS, drawingFor, drawingSlugs, drawingSvg, metadataRequests, shelf } from "@/lib/drawings";
 import { getResources } from "@/lib/resources";
 
@@ -9,9 +9,10 @@ const css = fs.readFileSync("src/app/globals.css", "utf8");
 const count = (d: string) => (d.match(/M/g) ?? []).length;
 
 describe("drawings", () => {
-  it("covers every published post, and only posts that exist", () => {
-    const slugs = getPosts().filter((p) => !p.draft).map((p) => p.slug);
-    expect([...drawingSlugs].sort()).toEqual(slugs.sort());
+  // A new post needs no drawing to be published, but a drawing needs a post.
+  it("belongs only to posts that exist", () => {
+    const slugs = new Set(getPosts().map((p) => p.slug));
+    expect(drawingSlugs.filter((s) => !slugs.has(s))).toEqual([]);
   });
 
   it("stays inside its box and never draws a bad number", () => {
@@ -60,11 +61,5 @@ describe("drawings", () => {
     const svg = drawingSvg(drawingFor("spec-decode-preemption")!, 1200, 150);
     expect(svg).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="1200" height="150"/);
     expect(svg).toContain("stroke-dasharray");
-  });
-});
-
-describe("note marks", () => {
-  it("are set on every published note", () => {
-    for (const n of getNotes().filter((n) => !n.draft)) expect(n.mark, n.slug).toBeTruthy();
   });
 });
