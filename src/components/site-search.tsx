@@ -15,11 +15,20 @@ const TYPE_LABEL: Record<SearchDoc["type"], string> = {
 
 const TYPE_COLOR: Partial<Record<SearchDoc["type"], string>> = { post: "c-post", note: "c-note", pr: "c-merged", resource: "c-reading" };
 
+/** My own writing and work come before the reading I link to. */
+const WEIGHT: Record<string, number> = { post: 4, note: 3, pr: 2, page: 1.5, topic: 1.5 };
+
 function buildIndex(docs: SearchDoc[]) {
   const ms = new MiniSearch<SearchDoc>({
-    fields: ["title", "summary", "headings", "tags", "meta"],
+    fields: ["title", "summary", "headings", "tags", "meta", "body"],
     storeFields: ["id"],
-    searchOptions: { boost: { title: 3, tags: 1.5, headings: 1.2 }, prefix: true, fuzzy: 0.2, combineWith: "AND" },
+    searchOptions: {
+      boost: { title: 3, tags: 1.5, headings: 1.2, body: 0.5 },
+      boostDocument: (id) => WEIGHT[String(id).split(":")[0]!] ?? 1,
+      prefix: true,
+      fuzzy: 0.2,
+      combineWith: "AND",
+    },
   });
   ms.addAll(docs);
   return ms;
@@ -49,7 +58,10 @@ export function SiteSearch() {
     const byId = new Map(docs.map((d) => [d.id, d]));
     let hits = index.search(q);
     if (!hits.length) hits = index.search(q, { combineWith: "OR" });
-    return hits.slice(0, 30).flatMap((h) => byId.get(h.id as string) ?? []);
+    const found = hits.flatMap((h) => byId.get(h.id as string) ?? []);
+    // Typing a page or title in full puts it first.
+    const exact = (d: SearchDoc) => Number(d.title.toLowerCase() === q.toLowerCase());
+    return found.sort((a, b) => exact(b) - exact(a)).slice(0, 30);
   }, [docs, index, q]);
 
   return (
@@ -67,15 +79,20 @@ export function SiteSearch() {
       </p>
       <ul className="entries compact">
         {results.map((r) => (
-          <li key={r.id} className={TYPE_COLOR[r.type]}>
-            <a href={r.url} className="title">
-              {r.title}
-            </a>
-            <p className="facts">
-              <span>{TYPE_LABEL[r.type]}</span>
-              {r.meta ? <span>{r.meta}</span> : null}
-            </p>
-            <p className="about">{r.summary}</p>
+          <li key={r.id} className={`card ${TYPE_COLOR[r.type] ?? ""}`}>
+            <div className="card-main">
+              <a href={r.url} className="title">
+                {r.title}
+              </a>
+              <p className="facts">
+                <span>{TYPE_LABEL[r.type]}</span>
+                {r.meta ? <span>{r.meta}</span> : null}
+              </p>
+              <p className="about">{r.summary}</p>
+            </div>
+            <span className="go" aria-hidden>
+              Open
+            </span>
           </li>
         ))}
       </ul>

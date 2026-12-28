@@ -7,19 +7,14 @@ import { site } from "@/site.config";
 import "./globals.css";
 
 // Self-hosted from npm packages, so builds work offline and no visitor data goes to a font service.
-const serif = localFont({
-  variable: "--font-source-serif",
-  adjustFontFallback: "Times New Roman",
-  src: [
-    { path: "../../node_modules/@fontsource/source-serif-4/files/source-serif-4-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "../../node_modules/@fontsource/source-serif-4/files/source-serif-4-latin-400-italic.woff2", weight: "400", style: "italic" },
-    { path: "../../node_modules/@fontsource/source-serif-4/files/source-serif-4-latin-600-normal.woff2", weight: "600 700", style: "normal" },
-  ],
-});
 const sans = localFont({
-  variable: "--font-plex-sans",
-  src: "../../node_modules/@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2",
-  weight: "100 700",
+  variable: "--font-open-sans",
+  src: [
+    { path: "../../node_modules/@fontsource/open-sans/files/open-sans-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../../node_modules/@fontsource/open-sans/files/open-sans-latin-400-italic.woff2", weight: "400", style: "italic" },
+    { path: "../../node_modules/@fontsource/open-sans/files/open-sans-latin-600-normal.woff2", weight: "500 600", style: "normal" },
+    { path: "../../node_modules/@fontsource/open-sans/files/open-sans-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
 });
 const mono = localFont({
   variable: "--font-jetbrains",
@@ -43,13 +38,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#0e141e",
   colorScheme: "light",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
       <body>
         <a href="#main" className="skip">
           Skip to content

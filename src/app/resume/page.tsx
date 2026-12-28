@@ -24,7 +24,7 @@ export default function ResumePage() {
 
   return (
     <Container section="/resume">
-      <PageHeader title={site.name}>
+      <PageHeader title={site.name} crumb="Résumé">
         <p>{site.tagline}</p>
         {site.openToWork.show ? <p>{site.openToWork.text}</p> : null}
         <p>

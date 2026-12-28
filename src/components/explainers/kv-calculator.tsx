@@ -87,7 +87,7 @@ export function KvCalculator({ models, measured }: { models: ModelShape[]; measu
           </select>
         </label>
         <label className={label}>
-          <span>
+          <span className="[overflow-wrap:anywhere]">
             gpu_memory_utilization <span className="font-mono text-ink">{util.toFixed(2)}</span>
           </span>
           <input type="range" min={0.5} max={0.95} step={0.05} value={util} onChange={(e) => setUtil(+e.target.value)} className="mt-1 w-full accent-[var(--accent)]" />

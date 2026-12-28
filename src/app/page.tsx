@@ -54,24 +54,38 @@ export default function HomePage() {
             <mark>{site.openToWork.text}</mark>
           </p>
         ) : null}
-        <p>
-          <a href="/about" className="c-me">
-            More about me
+        <div className="actions">
+          <a href="/blog" className="btn btn-primary">
+            Read the posts
           </a>
-          , my{" "}
-          <a href="/resume" className="c-me">
-            résumé
+          <a href="/projects" className="btn btn-ghost">
+            See my projects
           </a>
-          ,{" "}
-          <a href={githubUrl()} rel="me noopener" className="c-merged">
+        </div>
+        <p className="links">
+          <a href="/about">More about me</a>, my <a href="/resume">résumé</a>,{" "}
+          <a href={githubUrl()} rel="me noopener">
             GitHub
           </a>{" "}
           and my{" "}
-          <a href={site.linkedin} rel="me noopener" className="c-post">
+          <a href={site.linkedin} rel="me noopener">
             LinkedIn
           </a>
           .
         </p>
+        <dl className="stats">
+          {[
+            [stats.merged, "pull requests merged"],
+            [stats.mergedRepos, "projects that merged them"],
+            [posts.length, "posts"],
+            [notes.length, "notes"],
+          ].map(([n, label]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{n}</dd>
+            </div>
+          ))}
+        </dl>
       </header>
 
       <Section

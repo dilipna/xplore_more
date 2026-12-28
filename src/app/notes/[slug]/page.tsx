@@ -1,7 +1,7 @@
 import "katex/dist/katex.min.css";
 import { notFound } from "next/navigation";
 import { DraftBanner, Neighbours, ReportIssue } from "@/components/article";
-import { Container, FurtherReading, Tags } from "@/components/lists";
+import { Container, Crumbs, FurtherReading, Tags } from "@/components/lists";
 import { adjacent, getNote, getNotes } from "@/lib/content";
 import { longDate, rfc3339 } from "@/lib/format";
 import { loadNoteBody } from "@/lib/mdx";
@@ -51,6 +51,7 @@ export default async function NotePage({ params }: Props) {
           })}
         />
         <header className="article-head">
+          <Crumbs trail={[{ href: "/notes", label: "Notes" }]} />
           {note.mark ? (
             <p className="note-mark" aria-hidden>
               {note.mark}

@@ -1,4 +1,4 @@
-import { Container, NoteList, PageHeader, Section } from "@/components/lists";
+import { Container, NoteList, PageHeader, Section, TopicSide } from "@/components/lists";
 import { getNotes } from "@/lib/content";
 import { year } from "@/lib/format";
 import { pageMeta } from "@/lib/meta";
@@ -18,11 +18,16 @@ export default function NotesIndex() {
         <p>Short things I learned, usually the hard way. Smaller than a post.</p>
       </PageHeader>
       {notes.length === 0 ? <p>No notes yet.</p> : null}
-      {years.map((y) => (
-        <Section key={y} id={`n-${y}`} title={String(y)}>
-          <NoteList notes={notes.filter((n) => year(n.date) === y)} />
-        </Section>
-      ))}
+      <div className="with-side">
+        <div>
+          {years.map((y) => (
+            <Section key={y} id={`n-${y}`} title={String(y)}>
+              <NoteList notes={notes.filter((n) => year(n.date) === y)} />
+            </Section>
+          ))}
+        </div>
+        <TopicSide items={notes} />
+      </div>
     </Container>
   );
 }

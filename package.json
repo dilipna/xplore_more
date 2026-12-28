@@ -28,9 +28,8 @@
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm privacy && pnpm drafts:check && pnpm build && pnpm privacy:build"
   },
   "dependencies": {
-    "@fontsource-variable/ibm-plex-sans": "5.3.1",
     "@fontsource/jetbrains-mono": "5.3.1",
-    "@fontsource/source-serif-4": "5.3.2",
+    "@fontsource/open-sans": "5.3.1",
     "@mdx-js/loader": "3.1.1",
     "@mdx-js/react": "3.1.1",
     "@next/mdx": "16.5.1",

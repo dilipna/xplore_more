@@ -1,7 +1,22 @@
 {
-  "generated_at": "2026-12-27T01:16:17.465Z",
+  "generated_at": "2026-12-27T08:54:13.482Z",
   "user": "dilipna",
   "prs": {
+    "ai-dynamo/aiperf#1938": {
+      "title": "fix(orchestrator): count clean runs as zero in aggregated error totals",
+      "state": "OPEN",
+      "url": "https://github.com/ai-dynamo/aiperf/pull/1938",
+      "createdAt": "2026-12-27T06:30:25Z",
+      "mergedAt": null,
+      "closedAt": null,
+      "additions": 124,
+      "deletions": 0,
+      "changedFiles": 3,
+      "commits": 1,
+      "reviews": 2,
+      "reviewThreads": 2,
+      "comments": 3
+    },
     "basetenlabs/truss#2736": {
       "title": "fix(performance-client): don't let a failed hedge cancel the original request",
       "state": "CLOSED",
@@ -574,6 +589,12 @@
     }
   },
   "repos": {
+    "ai-dynamo/aiperf": {
+      "stars": 1001,
+      "description": "AIPerf is a comprehensive benchmarking tool that measures the performance of generative AI models served by your preferred inference solution.",
+      "url": "https://github.com/ai-dynamo/aiperf",
+      "language": "Rust"
+    },
     "basetenlabs/truss": {
       "stars": 1263,
       "description": "The simplest way to serve AI/ML models in production",
@@ -605,7 +626,7 @@
       "language": "Python"
     },
     "inngest/inngest": {
-      "stars": 6156,
+      "stars": 6160,
       "description": "The leading workflow orchestration platform.  Run stateful step functions and AI workflows on serverless, servers, or the edge.",
       "url": "https://github.com/inngest/inngest",
       "language": "Go"
@@ -623,13 +644,13 @@
       "language": "Python"
     },
     "paradedb/paradedb": {
-      "stars": 9638,
+      "stars": 9639,
       "description": "One Postgres for your application data, full-text search, vector retrieval, and aggregations. Home of the pg_search extension.",
       "url": "https://github.com/paradedb/paradedb",
       "language": "Rust"
     },
     "pipecat-ai/pipecat": {
-      "stars": 18206,
+      "stars": 18213,
       "description": "Open Source framework for voice agents, multimodal apps, and realtime AI. Maintained by Daily and the community.",
       "url": "https://github.com/pipecat-ai/pipecat",
       "language": "Python"
@@ -647,13 +668,13 @@
       "language": "Python"
     },
     "ray-project/ray": {
-      "stars": 44654,
+      "stars": 44653,
       "description": "Ray is an AI compute engine. Ray consists of a core distributed runtime and a set of AI Libraries for accelerating ML workloads.",
       "url": "https://github.com/ray-project/ray",
       "language": "Python"
     },
     "reflex-dev/reflex": {
-      "stars": 29127,
+      "stars": 29128,
       "description": "🕸️ Web apps in pure Python 🐍",
       "url": "https://github.com/reflex-dev/reflex",
       "language": "Python"
@@ -677,25 +698,25 @@
       "language": "Python"
     },
     "unslothai/unsloth": {
-      "stars": 85353,
+      "stars": 85388,
       "description": "Run and train LLMs and diffusion models locally. Supports GGUF, MLX, Qwen4, DeepSeek-V4.1, Gemma 4, FLUX and more.",
       "url": "https://github.com/unslothai/unsloth",
       "language": "Python"
     },
     "vllm-project/aibrix": {
-      "stars": 5275,
+      "stars": 5276,
       "description": "Cost-efficient and pluggable Infrastructure components for GenAI inference",
       "url": "https://github.com/vllm-project/aibrix",
       "language": "Go"
     },
     "vllm-project/guidellm": {
-      "stars": 1879,
+      "stars": 1880,
       "description": "Evaluate and Enhance Your LLM Deployments for Real-World Inference Needs",
       "url": "https://github.com/vllm-project/guidellm",
       "language": "Python"
     },
     "vllm-project/vllm": {
-      "stars": 99664,
+      "stars": 99676,
       "description": "A high-throughput and memory-efficient inference and serving engine for LLMs",
       "url": "https://github.com/vllm-project/vllm",
       "language": "Python"
@@ -716,6 +737,7 @@
   "unlisted": {
     "merged": [],
     "open": [
+      "ai-dynamo/aiperf#1938",
       "convex/convex-helpers#1115"
     ]
   }

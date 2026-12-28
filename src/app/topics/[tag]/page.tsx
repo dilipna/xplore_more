@@ -41,7 +41,7 @@ export default async function TopicPage({ params }: Props) {
   const reading = resourcesFor(tag);
   return (
     <Container>
-      <PageHeader title={topic.label}>
+      <PageHeader title={topic.label} trail={[{ href: "/topics", label: "Topics" }]}>
         <p>
           {topic.description} <a href="/topics">All topics</a>
         </p>

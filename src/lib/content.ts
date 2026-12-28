@@ -80,7 +80,7 @@ const TopicsSchema = z.record(
 
 export type Heading = { depth: 2 | 3; text: string; id: string };
 
-type Analysis = { headings: Heading[]; words: number; readingMinutes: number; excerpt: string };
+type Analysis = { headings: Heading[]; words: number; readingMinutes: number; excerpt: string; /** Each distinct word of the prose once, for search. */ terms: string };
 
 export type Post = Analysis & {
   kind: "post";
@@ -157,6 +157,7 @@ export function analyze(body: string, file = "(inline)"): Analysis {
   const slugger = new GithubSlugger();
   const headings: Heading[] = [];
   let words = 0;
+  const terms = new Set<string>();
   let codeLines = 0;
   let fence: string | null = null;
   let excerpt = "";
@@ -207,7 +208,9 @@ export function analyze(body: string, file = "(inline)"): Analysis {
       flushParagraph();
       continue;
     }
-    words += stripped.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+    const found = stripped.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w));
+    words += found.length;
+    for (const w of found) terms.add(w.toLowerCase());
     // The excerpt is the first plain paragraph: not a component, table, quote or list.
     if (jsxDepth > 0 || /^([<{|>!]|[-*+]\s|\d+\.\s)/.test(t)) flushParagraph();
     else paragraph.push(stripped);
@@ -215,7 +218,7 @@ export function analyze(body: string, file = "(inline)"): Analysis {
   flushParagraph();
 
   const minutes = words / WORDS_PER_MINUTE + codeLines / CODE_LINES_PER_MINUTE;
-  return { headings, words, readingMinutes: Math.max(1, Math.round(minutes)), excerpt };
+  return { headings, words, readingMinutes: Math.max(1, Math.round(minutes)), excerpt, terms: [...terms].join(" ") };
 }
 
 // ---------------------------------------------------------------------------------------

@@ -1,34 +1,20 @@
 {
-  "generated_at": "2026-12-27T01:16:17.465Z",
+  "generated_at": "2026-12-27T08:54:13.482Z",
   "user": "dilipna",
   "repos": [
     {
       "name": "regan-chess-research",
       "nameWithOwner": "dilipna/regan-chess-research",
-      "description": "MoveLens: compares a Regan-inspired statistical model, Qwen3-8B and Maia-3 on the same chess positions (independent research prototype).",
+      "description": "MoveLens: can you tell a human's choices from a machine's? Detecting engine moves in chess and AI-written text, and measuring when language models recite from memory.",
       "url": "https://github.com/dilipna/regan-chess-research",
       "homepage": "https://chessassistlens.vercel.app",
       "language": "TypeScript",
       "createdAt": "2026-10-15T22:55:49Z",
-      "pushedAt": "2026-12-27T01:12:03Z",
+      "pushedAt": "2026-12-27T04:18:12Z",
       "stars": 1,
       "archived": false,
-      "weeks": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,24,7,0,0,0,0,0,0,0,0,15],
-      "last30": 15
-    },
-    {
-      "name": "dilipna",
-      "nameWithOwner": "dilipna/dilipna",
-      "description": "Profile README",
-      "url": "https://github.com/dilipna/dilipna",
-      "homepage": null,
-      "language": "Python",
-      "createdAt": "2025-11-05T17:36:20Z",
-      "pushedAt": "2026-12-26T18:05:43Z",
-      "stars": 0,
-      "archived": false,
-      "weeks": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,14,0,0,3,0,0,1,0,0,1,0,0],
-      "last30": 1
+      "weeks": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,24,18,0,0,0,0,0,0,0,0,20],
+      "last30": 20
     },
     {
       "name": "xplore_more",
@@ -38,11 +24,39 @@
       "homepage": null,
       "language": "TypeScript",
       "createdAt": "2026-12-15T04:31:37Z",
-      "pushedAt": "2026-12-26T09:06:26Z",
+      "pushedAt": "2026-12-27T04:17:23Z",
       "stars": 0,
       "archived": false,
-      "weeks": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,4],
-      "last30": 10
+      "weeks": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,5],
+      "last30": 11
+    },
+    {
+      "name": "recall",
+      "nameWithOwner": "dilipna/recall",
+      "description": "Local-first project memory for coding assistants. Retrieve decisions, resume debugging sessions, and share context through MCP.",
+      "url": "https://github.com/dilipna/recall",
+      "homepage": null,
+      "language": "JavaScript",
+      "createdAt": "2026-12-27T04:15:55Z",
+      "pushedAt": "2026-12-27T04:16:15Z",
+      "stars": 0,
+      "archived": false,
+      "weeks": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+      "last30": 1
+    },
+    {
+      "name": "dilipna",
+      "nameWithOwner": "dilipna/dilipna",
+      "description": "Profile README",
+      "url": "https://github.com/dilipna/dilipna",
+      "homepage": null,
+      "language": "Python",
+      "createdAt": "2025-11-05T17:36:20Z",
+      "pushedAt": "2026-12-27T03:15:20Z",
+      "stars": 0,
+      "archived": false,
+      "weeks": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,14,0,0,3,0,0,1,0,0,1,0,0],
+      "last30": 1
     },
     {
       "name": "OPsVerse",
@@ -69,7 +83,7 @@
       "pushedAt": "2026-12-15T04:31:00Z",
       "stars": 0,
       "archived": false,
-      "weeks": [0,0,0,0,0,0,0,0,0,0,0,30,0,21,0,0,0,1,0,0,0,0,0,0,1,0],
+      "weeks": [0,0,0,0,0,0,0,0,0,0,11,19,0,21,0,0,0,1,0,0,0,0,0,0,1,0],
       "last30": 1
     },
     {
@@ -83,7 +97,7 @@
       "pushedAt": "2026-12-13T07:38:05Z",
       "stars": 0,
       "archived": false,
-      "weeks": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0],
+      "weeks": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0],
       "last30": 1
     },
     {
@@ -97,7 +111,7 @@
       "pushedAt": "2026-12-13T07:37:53Z",
       "stars": 0,
       "archived": false,
-      "weeks": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0],
+      "weeks": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0],
       "last30": 1
     },
     {
@@ -111,7 +125,7 @@
       "pushedAt": "2026-12-13T07:36:17Z",
       "stars": 0,
       "archived": false,
-      "weeks": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0],
+      "weeks": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0],
       "last30": 1
     },
     {
@@ -125,7 +139,7 @@
       "pushedAt": "2026-12-12T21:32:52Z",
       "stars": 0,
       "archived": false,
-      "weeks": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,57,81,6,1,0,27,68,133,54,6,0,0],
+      "weeks": [0,0,0,0,0,0,0,0,0,0,0,0,0,14,46,78,6,1,0,27,73,132,51,5,0,0],
       "last30": 94
     },
     {
@@ -195,7 +209,7 @@
       "pushedAt": "2026-12-10T06:53:40Z",
       "stars": 0,
       "archived": false,
-      "weeks": [0,0,0,0,0,0,0,0,0,0,0,11,44,21,0,0,6,8,32,0,0,0,0,0,0,0],
+      "weeks": [0,0,0,0,0,0,0,0,0,0,0,27,28,21,0,0,6,17,23,0,0,0,0,0,0,0],
       "last30": 0
     },
     {
@@ -265,7 +279,7 @@
       "pushedAt": "2026-12-10T06:53:25Z",
       "stars": 0,
       "archived": false,
-      "weeks": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0],
+      "weeks": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0],
       "last30": 0
     },
     {
@@ -279,7 +293,7 @@
       "pushedAt": "2026-12-09T03:44:24Z",
       "stars": 0,
       "archived": false,
-      "weeks": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,14,37,52,10,4,0,0],
+      "weeks": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,19,32,54,9,3,0,0],
       "last30": 31
     },
     {
@@ -321,7 +335,7 @@
       "pushedAt": "2026-10-31T22:20:12Z",
       "stars": 0,
       "archived": false,
-      "weeks": [0,21,8,0,0,0,0,0,0,0,0,3,0,0,0,0,0,1,0,0,0,0,0,0,0,0],
+      "weeks": [0,26,3,0,0,0,0,0,0,0,0,3,0,0,0,0,0,1,0,0,0,0,0,0,0,0],
       "last30": 0
     },
     {
@@ -335,7 +349,7 @@
       "pushedAt": "2026-10-31T22:20:11Z",
       "stars": 0,
       "archived": false,
-      "weeks": [23,11,12,0,0,0,0,0,0,0,0,6,0,0,0,0,0,1,0,0,0,0,0,0,0,0],
+      "weeks": [24,10,12,0,0,0,0,0,0,0,0,6,0,0,0,0,0,1,0,0,0,0,0,0,0,0],
       "last30": 0
     },
     {

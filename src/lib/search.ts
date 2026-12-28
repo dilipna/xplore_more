@@ -13,6 +13,8 @@ export type SearchDoc = {
   url: string;
   tags: string;
   headings: string;
+  /** The words in a post or note, so a search finds what it says and not only its title. */
+  body?: string;
   date?: string;
   meta?: string;
 };
@@ -48,6 +50,7 @@ export function buildSearchDocs(): SearchDoc[] {
       url: p.url,
       tags: tagText(p.tags),
       headings: p.headings.map((h) => h.text).join(" · "),
+      body: p.terms,
       date: p.date,
       meta: `${p.readingMinutes} min read`,
     })),
@@ -59,6 +62,7 @@ export function buildSearchDocs(): SearchDoc[] {
       url: n.url,
       tags: tagText(n.tags),
       headings: "",
+      body: n.terms,
       date: n.date,
     })),
     ...getContributions().map((c) => ({

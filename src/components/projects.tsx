@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { Go } from "@/components/lists";
 import { compactNumber, plural, shortDate } from "@/lib/format";
 import { busiestWeek, languageColor, mergedProjects, recentActivity, weekStrip, type Project, type Repo } from "@/lib/projects";
 
@@ -21,7 +22,8 @@ export function ProjectList({ projects }: { projects: Project[] }) {
       {projects.map((p) => {
         const commits = p.weeks.reduce((a, b) => a + b, 0);
         return (
-          <li key={p.nameWithOwner}>
+          <li key={p.nameWithOwner} className="card">
+            <div className="card-main">
             <a href={p.url} className="title">
               {p.title}
             </a>
@@ -34,8 +36,10 @@ export function ProjectList({ projects }: { projects: Project[] }) {
               </span>
               <span>last pushed {shortDate(p.pushedAt.slice(0, 10))}</span>
               {p.stars ? <span>{plural(p.stars, "star")}</span> : null}
-              {p.live ? <a href={p.live}>{p.title} live</a> : null}
+              {p.live ? <a href={p.live}>{p.title} website</a> : null}
             </p>
+            </div>
+            <Go>View code</Go>
           </li>
         );
       })}
@@ -86,7 +90,7 @@ export function Lately() {
           ? parts.map((p, i) => (
               <span key={p.text}>
                 {i ? (i === parts.length - 1 ? " and " : ", ") : ""}
-                <b style={{ color: `var(--c-${p.kind})` }}>{p.text}</b>
+                <b>{p.text}</b>
               </span>
             ))
           : "nothing public yet"}
@@ -95,7 +99,8 @@ export function Lately() {
       {r.active.length ? (
         <ul className="entries compact c-project">
           {r.active.slice(0, 4).map((repo) => (
-            <li key={repo.nameWithOwner}>
+            <li key={repo.nameWithOwner} className="card">
+              <div className="card-main">
               <a href={repo.url} className="title">
                 {repo.name}
               </a>
@@ -106,6 +111,8 @@ export function Lately() {
                 {repo.description ? <span>{repo.description}</span> : null}
               </p>
               <WeekStrip repo={repo} max={max} />
+              </div>
+              <Go>View code</Go>
             </li>
           ))}
         </ul>

@@ -8,14 +8,14 @@ import { getResources, KINDS, type Resource } from "./resources";
 
 export const COLORS = {
   blue: "#1a4dff",
-  orange: "#d63a00",
-  green: "#00854a",
+  orange: "#c23400",
+  green: "#007a44",
   violet: "#8b2bff",
   magenta: "#d1006c",
   yellow: "#ffd60a",
   sky: "#0077b6",
   gold: "#8a6100",
-  ink: "#16191b",
+  ink: "#0e141e",
 } as const;
 const C = COLORS;
 

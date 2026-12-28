@@ -2,7 +2,7 @@ import "katex/dist/katex.min.css";
 import { notFound } from "next/navigation";
 import { DraftBanner, Neighbours, ReportIssue } from "@/components/article";
 import { Drawing } from "@/components/drawing";
-import { Container, FurtherReading, Tags } from "@/components/lists";
+import { Container, Crumbs, FurtherReading, Tags } from "@/components/lists";
 import { Toc } from "@/components/toc";
 import { adjacent, getPost, getPosts, relatedPosts, seriesOf } from "@/lib/content";
 import { drawingFor } from "@/lib/drawings";
@@ -65,6 +65,7 @@ export default async function PostPage({ params }: Props) {
           })}
         />
         <header className="article-head">
+          <Crumbs trail={[{ href: "/blog", label: "Writing" }]} />
           {strip ? <Drawing data={strip} /> : null}
           <h1>{post.title}</h1>
           <p className="lede">{post.summary}</p>

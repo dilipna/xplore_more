@@ -22,7 +22,7 @@ export default function ProjectsPage() {
           year of my commits, week by week, on a square-root scale shared by all of them.
         </p>
       </PageHeader>
-      <Section id="main" title="Main projects" hue="project">
+      <Section id="main-projects" title="Main projects" hue="project">
         <ProjectList projects={main} />
       </Section>
       {more.length ? (
